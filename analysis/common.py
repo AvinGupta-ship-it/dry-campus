@@ -13,9 +13,15 @@ RAW, INTERIM, PROCESSED = (ROOT / "data" / n for n in ("raw", "interim", "proces
 RESULTS, FIGURES, TABLES = ROOT / "results", ROOT / "paper" / "figures", ROOT / "paper" / "tables"
 LES = RESULTS / "les"
 STATIONS = {
-    "Phoenix": "72278023183", "Waco": "72256013959", "Springfield": "72439093822",
-    "Dallas Fort Worth": "72259003927", "San Antonio": "72253012921", "Washington Dulles": "72403093738",
-    "Chicago O'Hare": "72530094846", "Omaha": "72550014942", "Columbus": "72428014821",
+    "Phoenix": "72278023183",
+    "Waco": "72256013959",
+    "Springfield": "72439093822",
+    "Dallas Fort Worth": "72259003927",
+    "San Antonio": "72253012921",
+    "Washington Dulles": "72403093738",
+    "Chicago O'Hare": "72530094846",
+    "Omaha": "72550014942",
+    "Columbus": "72428014821",
 }
 
 
@@ -36,10 +42,14 @@ def write_manifest(path: Path, inputs: list[Path] = (), seed: int = 0, mode: str
     from drywake import __version__
 
     manifest = {
-        "artifact": str(path.relative_to(ROOT)), "sha256": sha256(path),
+        "artifact": str(path.relative_to(ROOT)),
+        "sha256": sha256(path),
         "inputs": [{"path": str(p.relative_to(ROOT)), "sha256": sha256(p)} for p in inputs],
-        "code_version": __version__, "parameters_file": "analysis/common.py", "seed": seed,
-        "platform": platform.platform(), "mode": mode,
+        "code_version": __version__,
+        "parameters_file": "analysis/common.py",
+        "seed": seed,
+        "platform": platform.platform(),
+        "mode": mode,
     }
     folder = RESULTS / "manifests"
     folder.mkdir(parents=True, exist_ok=True)

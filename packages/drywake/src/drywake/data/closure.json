@@ -1,0 +1,75 @@
+{
+ "version": "0",
+ "intake": {
+  "median": {
+   "wind": 0.03,
+   "venting": 1.0,
+   "discharge": 0.3,
+   "capture": 0.8,
+   "side": 0.2,
+   "sheltering": 30.0,
+   "aligned": 1.5,
+   "pitch_m": 20.0,
+   "roof": 1.0,
+   "worst": 1.5,
+   "depth": "constant"
+  },
+  "sample_names": [
+   "wind",
+   "venting",
+   "discharge",
+   "capture",
+   "side",
+   "sheltering",
+   "aligned",
+   "pitch_m",
+   "roof"
+  ],
+  "samples": [
+   [
+    0.03,
+    1.0,
+    0.3,
+    0.8,
+    0.2,
+    30.0,
+    1.5,
+    20.0,
+    1.0
+   ],
+   [
+    0.03,
+    1.0,
+    0.3,
+    0.8,
+    0.2,
+    30.0,
+    1.5,
+    20.0,
+    1.0
+   ],
+   [
+    0.03,
+    1.0,
+    0.3,
+    0.8,
+    0.2,
+    30.0,
+    1.5,
+    20.0,
+    1.0
+   ]
+  ],
+  "residual_sd_ln": 0.15
+ },
+ "wake": {
+  "median": {
+   "lift": 6.0,
+   "power": 0.4,
+   "near": 0.037,
+   "growth": 0.03,
+   "spread": 0.1
+  },
+  "residual_sd_ln": 0.3
+ }
+}

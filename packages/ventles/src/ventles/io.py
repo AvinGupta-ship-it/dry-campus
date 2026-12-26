@@ -17,7 +17,9 @@ def write(result: Result, directory: str | Path) -> Path:
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=True)
     arrays = root / f"{result.case.name}.npz"
-    units = {f"units_{n}": u.astype(np.float32) for n, u in enumerate(result.unit_rise_k)}
+    units = {
+        f"units_{n}": u.astype(np.float32) for n, u in enumerate(result.unit_rise_k)
+    }
     np.savez_compressed(arrays, series=result.series, **units, **result.maps)
     summary = result.summary()
     summary["profile_artifact"] = arrays.name

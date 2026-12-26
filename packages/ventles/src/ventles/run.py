@@ -25,8 +25,12 @@ SERIES_STEP_S = 1.0
 
 
 def _call(
-    grid: Grid, fields: dict[str, np.ndarray], want: tuple[str, ...], n_group: int,
-    inflow: tuple[np.ndarray, ...] | None = None, **options: Any,
+    grid: Grid,
+    fields: dict[str, np.ndarray],
+    want: tuple[str, ...],
+    n_group: int,
+    inflow: tuple[np.ndarray, ...] | None = None,
+    **options: Any,
 ) -> dict[str, Any]:
     """Fill the kernel structures, run, and return outputs as arrays. Fields are updated in place."""
     c = _library.Config()
@@ -38,13 +42,23 @@ def _call(
 
     c.nx, c.ny, c.nz, c.dx, c.dy = grid.nx, grid.ny, grid.nz, grid.dx_m, grid.dx_m
     put("z_face", np.ascontiguousarray(grid.z_face, dtype=np.float64), ct.c_double)
-    arrays = {"u_target": (np.float64, ct.c_double), "strat": (np.float64, ct.c_double), "cell_type": (np.uint8, ct.c_uint8),
-              "w_unit": (np.float32, ct.c_float), "source_index": (np.int64, ct.c_int64),
-              "source_rate": (np.float32, ct.c_float), "probe_index": (np.int64, ct.c_int64),
-              "probe_group": (np.int32, ct.c_int32)}
+    arrays = {
+        "u_target": (np.float64, ct.c_double),
+        "strat": (np.float64, ct.c_double),
+        "cell_type": (np.uint8, ct.c_uint8),
+        "w_unit": (np.float32, ct.c_float),
+        "source_index": (np.int64, ct.c_int64),
+        "source_rate": (np.float32, ct.c_float),
+        "probe_index": (np.int64, ct.c_int64),
+        "probe_group": (np.int32, ct.c_int32),
+    }
     for name, (dtype, ctype) in arrays.items():
         value = options.pop(name, None)
-        put(name, None if value is None else np.ascontiguousarray(value, dtype=dtype), ctype)
+        put(
+            name,
+            None if value is None else np.ascontiguousarray(value, dtype=dtype),
+            ctype,
+        )
     c.n_source = 0 if keep[5] is None else len(keep[5])
     c.n_probe = 0 if keep[7] is None else len(keep[7])
     c.n_group = n_group
@@ -72,14 +86,25 @@ def _call(
     if r.status == 1:
         raise ConvergenceError(f"integration diverged after {r.steps} steps")
     if r.status == 2:
-        raise ConvergenceError("wall-clock limit reached before the averaging window was complete")
+        raise ConvergenceError(
+            "wall-clock limit reached before the averaging window was complete"
+        )
     if r.status == 3:
         raise MemoryError("kernel allocation failed")
     out["series"] = out["series"][: r.series_count]
     if "profile" in out:
         out["profile"] = out["profile"].reshape(grid.nz, 6)
-    for name in ("heat_flux", "storage_rate", "sponge_heat", "averaged_time", "dt_mean", "max_divergence", "solid_leak",
-                 "wall_seconds", "steps"):
+    for name in (
+        "heat_flux",
+        "storage_rate",
+        "sponge_heat",
+        "averaged_time",
+        "dt_mean",
+        "max_divergence",
+        "solid_leak",
+        "wall_seconds",
+        "steps",
+    ):
         out[name] = getattr(r, name)
     return out
 
@@ -95,7 +120,11 @@ def _refine(coarse: np.ndarray, source: Grid, target: Grid) -> np.ndarray:
     """Trilinear interpolation of a horizontally periodic field between grids of the same plan size."""
     out = coarse
     for axis, (a, b, period) in enumerate(
-        ((source.z, target.z, None), (source.y, target.y, source.ny * source.dx_m), (source.x, target.x, source.nx * source.dx_m)),
+        (
+            (source.z, target.z, None),
+            (source.y, target.y, source.ny * source.dx_m),
+            (source.x, target.x, source.nx * source.dx_m),
+        ),
         start=1,
     ):
         if period is None:
@@ -112,7 +141,9 @@ def _refine(coarse: np.ndarray, source: Grid, target: Grid) -> np.ndarray:
     return out.astype(np.float32)
 
 
-def precursor(grid: Grid, roughness_m: float, closure: str = "smagorinsky", *, cache: bool = True) -> np.ndarray:
+def precursor(
+    grid: Grid, roughness_m: float, closure: str = "smagorinsky", *, cache: bool = True
+) -> np.ndarray:
     """Developed neutral surface-layer turbulence as fluctuations over the friction velocity, shape (3, nz, ny, nx).
 
     The flow is Reynolds-number independent, so one field serves every wind speed on the same grid and roughness.
@@ -121,8 +152,21 @@ def precursor(grid: Grid, roughness_m: float, closure: str = "smagorinsky", *, c
     """
     if not cache:
         return _develop(grid, roughness_m, closure)
-    key = repr((grid.nx, grid.ny, grid.dx_m, grid.z_face.round(6).tolist(), roughness_m, closure, 3))
-    path = _cache_directory() / f"precursor-{hashlib.sha256(key.encode()).hexdigest()[:20]}.npy"
+    key = repr(
+        (
+            grid.nx,
+            grid.ny,
+            grid.dx_m,
+            grid.z_face.round(6).tolist(),
+            roughness_m,
+            closure,
+            3,
+        )
+    )
+    path = (
+        _cache_directory()
+        / f"precursor-{hashlib.sha256(key.encode()).hexdigest()[:20]}.npy"
+    )
     with open(path.with_suffix(".lock"), "w") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         if not path.exists():
@@ -135,27 +179,70 @@ def precursor(grid: Grid, roughness_m: float, closure: str = "smagorinsky", *, c
 def _develop(grid: Grid, roughness_m: float, closure: str) -> np.ndarray:
     """Integrate the empty domain until the turbulence is developed."""
     ustar = 0.5
-    target = ustar / KAPPA * np.log(np.maximum(grid.z, 1.01 * roughness_m) / roughness_m)
+    target = (
+        ustar / KAPPA * np.log(np.maximum(grid.z, 1.01 * roughness_m) / roughness_m)
+    )
     depth = min(grid.height_m, 100.0)
     if grid.dx_m < 1.2:
         base = float(max(grid.z[0] * 2, 1.0))
-        coarse = Grid(grid.nx * grid.dx_m, grid.ny * grid.dx_m, grid.height_m, 2 * grid.dx_m, base, z_uniform_m=grid.z_uniform_m)
+        coarse = Grid(
+            grid.nx * grid.dx_m,
+            grid.ny * grid.dx_m,
+            grid.height_m,
+            2 * grid.dx_m,
+            base,
+            z_uniform_m=grid.z_uniform_m,
+        )
         start = ustar * _refine(precursor(coarse, roughness_m, closure), coarse, grid)
         turnovers = 0.6
     else:
         rng = np.random.default_rng(1)
         shape = 2.5 * ustar * np.exp(-grid.z / 60.0)[:, None, None]
-        start = np.stack([a * shape * rng.uniform(-1, 1, grid.shape) for a in (1.0, 1.0, 0.5)]).astype(np.float32)
+        start = np.stack(
+            [a * shape * rng.uniform(-1, 1, grid.shape) for a in (1.0, 1.0, 0.5)]
+        ).astype(np.float32)
         turnovers = 4.0
-    fields = {"u": np.ascontiguousarray(start[0] + target[:, None, None], dtype=np.float32), "v": start[1].copy(),
-              "w": start[2].copy(), "s0": np.zeros(grid.shape, np.float32)}
+    fields = {
+        "u": np.ascontiguousarray(start[0] + target[:, None, None], dtype=np.float32),
+        "v": start[1].copy(),
+        "w": start[2].copy(),
+        "s0": np.zeros(grid.shape, np.float32),
+    }
     code, coefficient = CLOSURES[closure]
-    _call(grid, fields, (), 0, z0=roughness_m, gbeta=0.0, u_target=target, force_x=0.0, fringe_start=grid.nx,
-          fringe_rate=0.0, nudge_rate=2 * ustar / depth, smagorinsky=coefficient, closure=code, prandtl_t=0.5, courant=1.3,
-          dt_max=5.0, n_scalars=1, surface_flux=0.0, sponge_base=1e9, sponge_rate=0.0, t_spin=turnovers * depth / ustar,
-          t_average=0.0, t_series=1e9, budget_column=grid.nx // 2, wall_limit=0.0)
-    mean = [f.mean(axis=(1, 2), keepdims=True) for f in (fields["u"], fields["v"], fields["w"])]
-    return np.stack([(fields[n] - m) / ustar for n, m in zip(("u", "v", "w"), mean, strict=True)]).astype(np.float32)
+    _call(
+        grid,
+        fields,
+        (),
+        0,
+        z0=roughness_m,
+        gbeta=0.0,
+        u_target=target,
+        force_x=0.0,
+        fringe_start=grid.nx,
+        fringe_rate=0.0,
+        nudge_rate=2 * ustar / depth,
+        smagorinsky=coefficient,
+        closure=code,
+        prandtl_t=0.5,
+        courant=1.3,
+        dt_max=5.0,
+        n_scalars=1,
+        surface_flux=0.0,
+        sponge_base=1e9,
+        sponge_rate=0.0,
+        t_spin=turnovers * depth / ustar,
+        t_average=0.0,
+        t_series=1e9,
+        budget_column=grid.nx // 2,
+        wall_limit=0.0,
+    )
+    mean = [
+        f.mean(axis=(1, 2), keepdims=True)
+        for f in (fields["u"], fields["v"], fields["w"])
+    ]
+    return np.stack(
+        [(fields[n] - m) / ustar for n, m in zip(("u", "v", "w"), mean, strict=True)]
+    ).astype(np.float32)
 
 
 @dataclass
@@ -179,13 +266,21 @@ class Result:
     def summary(self) -> dict[str, Any]:
         """Scalar results with the case definition, ready for JSON."""
         return {
-            "case_id": self.case.name, "campaign": self.case.campaign, "split": self.case.split,
-            "case": self.case.to_dict(), "case_sha256": self.case.digest(),
-            "theta_mean_k": self.intake_mean_k.tolist(), "theta_worst_k": self.intake_worst_k.tolist(),
-            "theta_mean_se_k": self.intake_error_k.tolist(), "receptor_k": self.receptor_k,
-            "receptor_se_k": self.receptor_error_k, "heat_closure": self.heat_closure,
-            "inflow_theta_k": self.inflow_rise_k, "wind_10m_m_s": self.wind_10m_m_s,
-            "diagnostics": self.diagnostics, "platform": platform.platform(),
+            "case_id": self.case.name,
+            "campaign": self.case.campaign,
+            "split": self.case.split,
+            "case": self.case.to_dict(),
+            "case_sha256": self.case.digest(),
+            "theta_mean_k": self.intake_mean_k.tolist(),
+            "theta_worst_k": self.intake_worst_k.tolist(),
+            "theta_mean_se_k": self.intake_error_k.tolist(),
+            "receptor_k": self.receptor_k,
+            "receptor_se_k": self.receptor_error_k,
+            "heat_closure": self.heat_closure,
+            "inflow_theta_k": self.inflow_rise_k,
+            "wind_10m_m_s": self.wind_10m_m_s,
+            "diagnostics": self.diagnostics,
+            "platform": platform.platform(),
         }
 
 
@@ -196,7 +291,9 @@ def _receptor_cells(case: Case) -> list[np.ndarray]:
         i = int(np.argmin(np.abs(g.x - r.x_m)))
         j = np.flatnonzero(np.abs(g.y - r.y_m) <= r.width_m / 2)
         j = j if len(j) else np.array([int(np.argmin(np.abs(g.y - r.y_m)))])
-        out.append(np.ravel_multi_index((np.full(len(j), k), j, np.full(len(j), i)), g.shape))
+        out.append(
+            np.ravel_multi_index((np.full(len(j), k), j, np.full(len(j), i)), g.shape)
+        )
     return out
 
 
@@ -206,31 +303,79 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
     raster: Raster = rasterize(g, case.buildings, case.arrays, case.releases)
     target = case.wind_profile(g.z)
     if case.inflow == "turbulent":
-        turbulence = precursor(g, case.roughness_m, case.closure) * np.float32(case.friction_velocity)
+        turbulence = precursor(g, case.roughness_m, case.closure) * np.float32(
+            case.friction_velocity
+        )
         offset = np.random.default_rng(case.seed).integers(0, (g.ny, g.nx))
-        turbulence = np.ascontiguousarray(np.roll(turbulence, tuple(offset), axis=(2, 3)))
+        turbulence = np.ascontiguousarray(
+            np.roll(turbulence, tuple(offset), axis=(2, 3))
+        )
     else:
         turbulence = np.zeros((3, *g.shape), np.float32)
-    inflow = (turbulence[0] + target[:, None, None].astype(np.float32), turbulence[1], turbulence[2])
-    fields = {"u": inflow[0].copy(), "v": inflow[1].copy(), "w": inflow[2].copy(), "s0": np.zeros(g.shape, np.float32)}
+    inflow = (
+        turbulence[0] + target[:, None, None].astype(np.float32),
+        turbulence[1],
+        turbulence[2],
+    )
+    fields = {
+        "u": inflow[0].copy(),
+        "v": inflow[1].copy(),
+        "w": inflow[2].copy(),
+        "s0": np.zeros(g.shape, np.float32),
+    }
     receptors = _receptor_cells(case)
     n_arrays = len(case.arrays)
-    index = np.concatenate([raster.probe_index, *receptors]) if receptors else raster.probe_index
-    group = np.concatenate([raster.probe_array, *(np.full(len(c), n_arrays + n, np.int32) for n, c in enumerate(receptors))])
+    index = (
+        np.concatenate([raster.probe_index, *receptors])
+        if receptors
+        else raster.probe_index
+    )
+    group = np.concatenate(
+        [
+            raster.probe_array,
+            *(np.full(len(c), n_arrays + n, np.int32) for n, c in enumerate(receptors)),
+        ]
+    )
     n_group = n_arrays + len(receptors)
     code, coefficient = CLOSURES[case.closure]
     length = g.nx * g.dx_m
     fringe = int(round(g.nx * (1 - case.fringe_fraction)))
     speed = max(case.wind_m_s, 1.0)
     out = _call(
-        g, fields, ("mean_s0", "mean_u", "mean_w"), n_group, inflow, z0=case.roughness_m, gbeta=case.gbeta, u_target=target,
-        force_x=0.0, fringe_start=fringe, fringe_rate=10.0 * speed / (length * case.fringe_fraction), nudge_rate=0.0,
-        inflow_speed=float(np.interp(20.0, g.z, target)), inflow_drift=0.1,
-        smagorinsky=coefficient, closure=code, prandtl_t=case.prandtl_t, courant=case.courant, dt_max=2.0, n_scalars=1,
-        surface_flux=0.0, sponge_base=0.75 * g.z_face[-1], sponge_rate=0.05, cell_type=raster.cell_type,
-        w_unit=raster.w_unit, source_index=raster.source_index, source_rate=raster.source_rate, probe_index=index,
-        probe_group=group, t_spin=case.spin_time, t_average=case.average_s, t_series=SERIES_STEP_S,
-        budget_column=fringe - 2, wall_limit=wall_limit_s,
+        g,
+        fields,
+        ("mean_s0", "mean_u", "mean_w"),
+        n_group,
+        inflow,
+        z0=case.roughness_m,
+        gbeta=case.gbeta,
+        u_target=target,
+        force_x=0.0,
+        fringe_start=fringe,
+        fringe_rate=10.0 * speed / (length * case.fringe_fraction),
+        nudge_rate=0.0,
+        inflow_speed=float(np.interp(20.0, g.z, target)),
+        inflow_drift=0.1,
+        smagorinsky=coefficient,
+        closure=code,
+        prandtl_t=case.prandtl_t,
+        courant=case.courant,
+        dt_max=2.0,
+        n_scalars=1,
+        surface_flux=0.0,
+        sponge_base=0.75 * g.z_face[-1],
+        sponge_rate=0.05,
+        cell_type=raster.cell_type,
+        w_unit=raster.w_unit,
+        source_index=raster.source_index,
+        source_rate=raster.source_rate,
+        probe_index=index,
+        probe_group=group,
+        t_spin=case.spin_time,
+        t_average=case.average_s,
+        t_series=SERIES_STEP_S,
+        budget_column=fringe - 2,
+        wall_limit=wall_limit_s,
     )
     start = int(np.ceil(case.spin_time / SERIES_STEP_S))
     window = out["series"][start:]
@@ -255,7 +400,12 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
     k10 = int(np.clip(np.searchsorted(g.z, 10.0), 1, g.nz - 1))
     upwind = mean_u[:, :, : max(2, g.nx // 20)].mean(axis=(1, 2))
     wind10 = float(np.interp(10.0, g.z[k10 - 1 : k10 + 1], upwind[k10 - 1 : k10 + 1]))
-    closure = (out["heat_flux"] + out["storage_rate"] + out["sponge_heat"]) / raster.heat_k_m3_s if raster.heat_k_m3_s else 1.0
+    closure = (
+        (out["heat_flux"] + out["storage_rate"] + out["sponge_heat"])
+        / raster.heat_k_m3_s
+        if raster.heat_k_m3_s
+        else 1.0
+    )
     maps: dict[str, np.ndarray] = {}
     if keep_maps:
         span = np.zeros(g.ny, dtype=bool)
@@ -265,19 +415,71 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
             span |= np.abs(g.y - b.y_m) < b.width_m / 2
         span = span if span.any() else np.ones(g.ny, dtype=bool)
         k2 = int(np.argmin(np.abs(g.z - 2.0)))
-        maps = {"x": g.x, "y": g.y, "z": g.z, "theta_xz": mean_s[:, span].mean(axis=1), "u_xz": mean_u[:, span].mean(axis=1),
-                "w_xz": mean_w[:, span].mean(axis=1), "theta_xy_2m": mean_s[k2], "cell_xz": raster.cell_type.max(axis=1)}
+        maps = {
+            "x": g.x,
+            "y": g.y,
+            "z": g.z,
+            "theta_xz": mean_s[:, span].mean(axis=1),
+            "u_xz": mean_u[:, span].mean(axis=1),
+            "w_xz": mean_w[:, span].mean(axis=1),
+            "theta_xy_2m": mean_s[k2],
+            "cell_xz": raster.cell_type.max(axis=1),
+        }
         if n_probe:
             k_in = int(np.unravel_index(raster.probe_index[0], g.shape)[0])
-            k_out = int(np.flatnonzero(raster.cell_type[:, raster.array_masks[0]].max(axis=1) == 2)[-1]) + 1
-            low = int(np.searchsorted(g.z_face, g.z_face[k_in + 1] - case.arrays[0].intake_m + 1e-6))
+            k_out = (
+                int(
+                    np.flatnonzero(
+                        raster.cell_type[:, raster.array_masks[0]].max(axis=1) == 2
+                    )[-1]
+                )
+                + 1
+            )
+            low = int(
+                np.searchsorted(
+                    g.z_face, g.z_face[k_in + 1] - case.arrays[0].intake_m + 1e-6
+                )
+            )
             maps["theta_xy_intake"] = mean_s[k_in]
             maps["theta_xy_above"], maps["w_xy_above"] = mean_s[k_out], mean_w[k_out]
-            maps["flux_xy_intake"] = (mean_u[low : k_in + 1] * g.dz[low : k_in + 1, None, None]).sum(axis=0)
-            maps["intake_mask"] = np.isin(np.arange(g.nx * g.ny) + k_in * g.nx * g.ny, raster.probe_index).reshape(g.ny, g.nx)
-        maps = {k: v.astype(np.uint8 if v.dtype == np.uint8 or v.dtype == bool else np.float32) for k, v in maps.items()}
-    keys = ("averaged_time", "dt_mean", "max_divergence", "solid_leak", "wall_seconds", "steps")
+            maps["flux_xy_intake"] = (
+                mean_u[low : k_in + 1] * g.dz[low : k_in + 1, None, None]
+            ).sum(axis=0)
+            maps["intake_mask"] = np.isin(
+                np.arange(g.nx * g.ny) + k_in * g.nx * g.ny, raster.probe_index
+            ).reshape(g.ny, g.nx)
+        maps = {
+            k: v.astype(
+                np.uint8 if v.dtype == np.uint8 or v.dtype == bool else np.float32
+            )
+            for k, v in maps.items()
+        }
+    keys = (
+        "averaged_time",
+        "dt_mean",
+        "max_divergence",
+        "solid_leak",
+        "wall_seconds",
+        "steps",
+    )
     diagnostics = {k: float(out[k]) for k in keys} | {"cells": float(g.cells)}
-    diagnostics |= {"sponge_fraction": float(out["sponge_heat"] / raster.heat_k_m3_s) if raster.heat_k_m3_s else 0.0}
-    return Result(case, np.array(means), np.array(worst), np.array(errors), units, rec, rec_error, float(closure),
-                  float(inlet.mean()), wind10, diagnostics, out["series"].astype(np.float32), maps)
+    diagnostics |= {
+        "sponge_fraction": float(out["sponge_heat"] / raster.heat_k_m3_s)
+        if raster.heat_k_m3_s
+        else 0.0
+    }
+    return Result(
+        case,
+        np.array(means),
+        np.array(worst),
+        np.array(errors),
+        units,
+        rec,
+        rec_error,
+        float(closure),
+        float(inlet.mean()),
+        wind10,
+        diagnostics,
+        out["series"].astype(np.float32),
+        maps,
+    )

@@ -8,11 +8,10 @@ import re
 import time
 from pathlib import Path
 
-import ventles
-from ventles.io import write
-
 import campaigns
+import ventles
 from common import LES
+from ventles.io import write
 
 
 def alive(pid: int) -> bool:
@@ -58,9 +57,19 @@ def main() -> None:
             result = ventles.run(case)
             write(result, LES)
             d = result.diagnostics
-            print(case.name, result.intake_mean_k.round(2), result.intake_worst_k.round(2), result.intake_error_k.round(2),
-                  "closure", round(result.heat_closure, 3), "wind", round(result.wind_10m_m_s, 2), "seconds", round(d["wall_seconds"]),
-                  flush=True)
+            print(
+                case.name,
+                result.intake_mean_k.round(2),
+                result.intake_worst_k.round(2),
+                result.intake_error_k.round(2),
+                "closure",
+                round(result.heat_closure, 3),
+                "wind",
+                round(result.wind_10m_m_s, 2),
+                "seconds",
+                round(d["wall_seconds"]),
+                flush=True,
+            )
         except ventles.VentlesError as error:
             (LES / f"{case.name}.failed").write_text(str(error))
             print(case.name, "failed:", error, flush=True)

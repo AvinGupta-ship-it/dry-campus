@@ -1,0 +1,15 @@
+{
+ "artifact": "results/climate_summary.json",
+ "sha256": "842f41088d8ed665ee6ac5adc5edf0b2ba1d9c1f363f606bdbe386d6c26c7b70",
+ "inputs": [
+  {
+   "path": "data/raw/isd/checksums.json",
+   "sha256": "29a3005c3259a5572234fa4870edd970f73c05f2894a9310d14f9db76e554c23"
+  }
+ ],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 0,
+ "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+ "mode": "full"
+}

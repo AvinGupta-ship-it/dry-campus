@@ -39,8 +39,13 @@ class Array:
         require("discharge_fraction", self.discharge_fraction, 0.05, 0.95)
         require("height_m", self.height_m, 0.0, 60.0)
         if self.heat_w:
-            require("heat density", self.heat_w / (self.length_m * self.width_m), 200.0, 2e5,
-                    "Heat must be given in watts and dimensions in metres.")
+            require(
+                "heat density",
+                self.heat_w / (self.length_m * self.width_m),
+                200.0,
+                2e5,
+                "Heat must be given in watts and dimensions in metres.",
+            )
 
     @property
     def area_m2(self) -> float:

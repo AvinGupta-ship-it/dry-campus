@@ -1,0 +1,15 @@
+{
+ "artifact": "data/processed/climate_72278023183.parquet",
+ "sha256": "46c935797651126d38456e5b47d58751b11051e778ba0b20ffa6734700cc09f5",
+ "inputs": [
+  {
+   "path": "data/raw/isd/checksums.json",
+   "sha256": "29a3005c3259a5572234fa4870edd970f73c05f2894a9310d14f9db76e554c23"
+  }
+ ],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 0,
+ "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+ "mode": "full"
+}

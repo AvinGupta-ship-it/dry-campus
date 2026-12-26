@@ -20,8 +20,16 @@ def fetch(station: str, year: int, root: Path) -> Path:
     path = root / f"{station}_{year}.csv"
     if path.exists() and path.stat().st_size > 1000:
         return path
-    query = urlencode({"dataset": "global-hourly", "stations": station, "startDate": f"{year}-01-01",
-                       "endDate": f"{year}-12-31", "dataTypes": "TMP,WND,DEW,CIG", "format": "csv"})
+    query = urlencode(
+        {
+            "dataset": "global-hourly",
+            "stations": station,
+            "startDate": f"{year}-01-01",
+            "endDate": f"{year}-12-31",
+            "dataTypes": "TMP,WND,DEW,CIG",
+            "format": "csv",
+        }
+    )
     for attempt in range(6):
         try:
             data = urlopen(API + query, timeout=600).read()

@@ -30,15 +30,26 @@ def mean_error(x: np.ndarray, dt: float, batches: int = 12) -> float:
     return float(max(batch, spectral))
 
 
-def grid_convergence(fine: float, medium: float, coarse: float, ratio: float, safety: float = 1.25) -> dict[str, float]:
+def grid_convergence(
+    fine: float, medium: float, coarse: float, ratio: float, safety: float = 1.25
+) -> dict[str, float]:
     """Observed order, extrapolated value and grid convergence index of the medium grid (Roache, 1994).
 
     The order is limited to the interval [0.5, 2]; oscillatory sequences use order 1 and are flagged.
     """
     e21, e32 = medium - fine, coarse - medium
     oscillatory = e21 * e32 <= 0
-    order = 1.0 if oscillatory or e21 == 0 else float(np.log(abs(e32 / e21)) / np.log(ratio))
+    order = (
+        1.0
+        if oscillatory or e21 == 0
+        else float(np.log(abs(e32 / e21)) / np.log(ratio))
+    )
     order = float(np.clip(order, 0.5, 2.0))
     extrapolated = fine - e21 / (ratio**order - 1)
     index = safety * abs(e21) * ratio**order / (ratio**order - 1) / abs(medium)
-    return {"order": order, "extrapolated": extrapolated, "gci_medium": index, "oscillatory": float(oscillatory)}
+    return {
+        "order": order,
+        "extrapolated": extrapolated,
+        "gci_medium": index,
+        "oscillatory": float(oscillatory),
+    }

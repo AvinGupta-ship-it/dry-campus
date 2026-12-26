@@ -23,26 +23,55 @@ def grid(domain: str, roof: float = 0.0, dx: float = 1.5, dz: float = 1.0) -> Gr
 
 def sampling(wind: float, domain_length: float) -> dict[str, float]:
     """Spin-up and averaging windows scaled with the advection time."""
-    return {"spin_s": float(np.clip(domain_length / wind, 70.0, 160.0)), "average_s": float(np.clip(500.0 / wind, 90.0, 200.0))}
+    return {
+        "spin_s": float(np.clip(domain_length / wind, 70.0, 160.0)),
+        "average_s": float(np.clip(500.0 / wind, 90.0, 200.0)),
+    }
 
 
-def compound_case(name: str, wind: float, q_kw: float, *, length: float = 63.0, width: float = 63.0, rise: float = 12.0,
-                  strip: float = STRIP, lane: float = STRIP, base: float = 0.0, angle: float = 0.0, domain: str | None = None,
-                  campaign: str = "C2", split: str = "train", dx: float = 1.5, dz: float = 1.0, intake: float = 2.0,
-                  screen: float = 0.0, layout: str = "side", **options) -> Case:
+def compound_case(
+    name: str,
+    wind: float,
+    q_kw: float,
+    *,
+    length: float = 63.0,
+    width: float = 63.0,
+    rise: float = 12.0,
+    strip: float = STRIP,
+    lane: float = STRIP,
+    base: float = 0.0,
+    angle: float = 0.0,
+    domain: str | None = None,
+    campaign: str = "C2",
+    split: str = "train",
+    dx: float = 1.5,
+    dz: float = 1.0,
+    intake: float = 2.0,
+    screen: float = 0.0,
+    layout: str = "side",
+    **options,
+) -> Case:
     """Single array, in a yard or on a roof with a 6 m margin."""
     along, across = (length, width) if angle % 180 < 60 else (width, length)
     if angle % 90:
         along = across = abs(length * np.cos(np.deg2rad(angle))) + abs(width * np.sin(np.deg2rad(angle)))
     if domain is None:
-        domain = "S" if along <= 66 and across <= 66 and base <= 12 else "M" if along <= 100 and across <= 90 else \
-            "L" if along <= 160 else "X"
+        domain = (
+            "S"
+            if along <= 66 and across <= 66 and base <= 12
+            else "M"
+            if along <= 100 and across <= 90
+            else "L"
+            if along <= 160
+            else "X"
+        )
     g = grid(domain, base, dx, dz)
     fetch = 45.0 if base == 0 else 45.0 + 3.0 * base
     x0, y0 = fetch + along / 2, g.ny * g.dx_m / 2
     unit = {**UNIT, "intake_m": intake}
-    array = Compound(x0, y0, length, width, 1e3 * q_kw, rise, strip, lane, base, angle_deg=angle, screen_m=screen,
-                     intake=layout, **unit)
+    array = Compound(
+        x0, y0, length, width, 1e3 * q_kw, rise, strip, lane, base, angle_deg=angle, screen_m=screen, intake=layout, **unit
+    )
     actual = array.rows * array.pitch_m
     buildings = ()
     if base:
@@ -52,10 +81,23 @@ def compound_case(name: str, wind: float, q_kw: float, *, length: float = 63.0, 
     limit = g.nx * g.dx_m * 0.8 - 6.0
     receptors = tuple(
         Receptor(f"d{int(d)}_z{int(z)}", edge + d, y0, across, z)
-        for d in DOWNWIND if edge + d < limit for z in ((2.0,) if base == 0 else (2.0, base + 2.0)))
+        for d in DOWNWIND
+        if edge + d < limit
+        for z in ((2.0,) if base == 0 else (2.0, base + 2.0))
+    )
     window = sampling(wind, g.nx * g.dx_m) | {k: options.pop(k) for k in ("spin_s", "average_s") if k in options}
-    return Case(name, g, wind, arrays=(array,), buildings=buildings, receptors=receptors, campaign=campaign, split=split,
-                **window, **options)
+    return Case(
+        name,
+        g,
+        wind,
+        arrays=(array,),
+        buildings=buildings,
+        receptors=receptors,
+        campaign=campaign,
+        split=split,
+        **window,
+        **options,
+    )
 
 
 def e07() -> list[Case]:
@@ -67,8 +109,19 @@ def e07() -> list[Case]:
             g = Grid(162.0, 108.0, 80.0, dx, dz, z_uniform_m=9.0)
             a = Compound(30 + 18, 54, 36, 36, 1e3 * q, 12.0, STRIP, STRIP, **UNIT)
             rec = (Receptor("d20_z2", 86.0, 54.0, 36.0),)
-            out.append(Case(f"E07_grid_{tag}_dx{dx:g}", g, u, arrays=(a,), receptors=rec, campaign="C2", split="convergence",
-                            spin_s=60.0, average_s=120.0 if dx > 0.8 else 90.0))
+            out.append(
+                Case(
+                    f"E07_grid_{tag}_dx{dx:g}",
+                    g,
+                    u,
+                    arrays=(a,),
+                    receptors=rec,
+                    campaign="C2",
+                    split="convergence",
+                    spin_s=60.0,
+                    average_s=120.0 if dx > 0.8 else 90.0,
+                )
+            )
     for tag, (q, u) in {"a": (20.0, 5.0), "e": (20.0, 2.0)}.items():
         out.append(compound_case(f"E07_domain_{tag}_M", u, q, domain="M", split="convergence"))
         out.append(compound_case(f"E07_domain_{tag}_L", u, q, domain="L", split="convergence"))
@@ -89,10 +142,18 @@ U_LEVELS = (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0)
 def e08() -> list[Case]:
     """Heat density and wind speed at fixed geometry; air-side rise; lane width; no-buoyancy control."""
     out = [compound_case(f"E08_q{q:g}_U{u:g}", u, q) for q in Q_LEVELS for u in U_LEVELS]
-    out += [compound_case(f"E08_dT{r:g}_q{q:g}_U{u:g}", u, q, rise=r)
-            for r in (8.0, 16.0) for q in (7.0, 14.0, 22.0) for u in (2.0, 3.5, 5.0, 7.0, 10.0) if not (q == 22.0 and u == 2.0)]
-    out += [compound_case(f"E08_lane9_q{q:g}_U{u:g}", u, q, lane=9.0, length=67.5)
-            for q in (4.0, 11.0, 22.0) for u in (2.0, 3.5, 5.0, 7.0, 10.0)]
+    out += [
+        compound_case(f"E08_dT{r:g}_q{q:g}_U{u:g}", u, q, rise=r)
+        for r in (8.0, 16.0)
+        for q in (7.0, 14.0, 22.0)
+        for u in (2.0, 3.5, 5.0, 7.0, 10.0)
+        if not (q == 22.0 and u == 2.0)
+    ]
+    out += [
+        compound_case(f"E08_lane9_q{q:g}_U{u:g}", u, q, lane=9.0, length=67.5)
+        for q in (4.0, 11.0, 22.0)
+        for u in (2.0, 3.5, 5.0, 7.0, 10.0)
+    ]
     out += [compound_case(f"E08_passive_U{u:g}", u, 18.0, buoyancy=False) for u in (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0)]
     return out
 
@@ -100,9 +161,16 @@ def e08() -> list[Case]:
 def e09() -> list[Case]:
     """Array length at fixed width and with width equal to length."""
     lengths = (18.0, 36.0, 99.0, 144.0, 198.0)
-    out = [compound_case(f"E09_L{length:g}_q20_U{u:g}", u, 20.0, length=length) for u in (4.0, 7.0, 10.0) for length in (*lengths, 63.0)]
+    out = [
+        compound_case(f"E09_L{length:g}_q20_U{u:g}", u, 20.0, length=length)
+        for u in (4.0, 7.0, 10.0)
+        for length in (*lengths, 63.0)
+    ]
     out += [compound_case(f"E09_L{length:g}_q10_U7", 7.0, 10.0, length=length) for length in (*lengths, 63.0)]
-    out += [compound_case(f"E09_sq{length:g}_q20_U7", 7.0, 20.0, length=length, width=length) for length in (18.0, 36.0, 99.0, 144.0)]
+    out += [
+        compound_case(f"E09_sq{length:g}_q20_U7", 7.0, 20.0, length=length, width=length)
+        for length in (18.0, 36.0, 99.0, 144.0)
+    ]
     return out
 
 
@@ -112,8 +180,18 @@ def e10() -> list[Case]:
     for q, length, rise, lane in ((20, 27, 6, 9), (27, 27, 6, 13.5), (27, 18, 6, 13.5), (12, 27, 6, 9), (40, 27, 6, 13.5)):
         pitch = STRIP + lane
         n = max(1, round(length / pitch))
-        out += [compound_case(f"E10_q{q}_L{length}_dT{rise}_lane{lane:g}_U{u:g}", u, float(q), length=n * pitch, width=36.0, rise=float(rise),
-                              lane=lane) for u in (4.0, 8.0)]
+        out += [
+            compound_case(
+                f"E10_q{q}_L{length}_dT{rise}_lane{lane:g}_U{u:g}",
+                u,
+                float(q),
+                length=n * pitch,
+                width=36.0,
+                rise=float(rise),
+                lane=lane,
+            )
+            for u in (4.0, 8.0)
+        ]
     return out
 
 
@@ -121,19 +199,27 @@ def e11() -> list[Case]:
     """Lane width, intake height, screens and wind direction at equal heat density and airflow."""
     out = []
     for u in (4.0, 8.0):
-        out += [compound_case(f"E11_lane{lane:g}_U{u:g}", u, 15.0, lane=lane, length=round(63.0 / (STRIP + lane)) * (STRIP + lane))
-                for lane in (3.0, 4.5, 6.0, 12.0)]
+        out += [
+            compound_case(
+                f"E11_lane{lane:g}_U{u:g}", u, 15.0, lane=lane, length=round(63.0 / (STRIP + lane)) * (STRIP + lane)
+            )
+            for lane in (3.0, 4.5, 6.0, 12.0)
+        ]
         out += [compound_case(f"E11_intake{h:g}_U{u:g}", u, 15.0, intake=h) for h in (3.0, 4.0, 6.0)]
         out += [compound_case(f"E11_screen{s:g}_U{u:g}", u, 15.0, screen=s) for s in (1.0, 3.0)]
-        out += [compound_case(f"E11_dir90_U{u:g}", u, 15.0, angle=90.0),
-                compound_case(f"E11_dir45_U{u:g}", u, 15.0, angle=45.0, dx=1.125, domain="M"),
-                compound_case(f"E11_dir0fine_U{u:g}", u, 15.0, dx=1.125, domain="M")]
+        out += [
+            compound_case(f"E11_dir90_U{u:g}", u, 15.0, angle=90.0),
+            compound_case(f"E11_dir45_U{u:g}", u, 15.0, angle=45.0, dx=1.125, domain="M"),
+            compound_case(f"E11_dir0fine_U{u:g}", u, 15.0, dx=1.125, domain="M"),
+        ]
     return out
 
 
 def e12() -> list[Case]:
     """Mounting height, side intake and open deck."""
-    out = [compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h in (6.0, 12.0, 20.0) for u in (3.0, 6.0, 10.0)]
+    out = [
+        compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h in (6.0, 12.0, 20.0) for u in (3.0, 6.0, 10.0)
+    ]
     out += [compound_case(f"E12_H0_U{u:g}", u, 15.0, domain="M") for u in (3.0, 6.0, 10.0)]
     return out
 
@@ -145,7 +231,9 @@ def pitch() -> list[Case]:
         g = Grid(144.0, 81.0, 65.0, 0.5625, 0.5, z_uniform_m=7.0)
         length = round(36 / (2 * strip)) * 2 * strip
         a = Compound(27 + length / 2, 40.5, length, 36.0, 20e3, 12.0, strip, strip, **UNIT)
-        out.append(Case(f"E11_pitch{strip:g}", g, 6.0, arrays=(a,), campaign="C2", split="convergence", spin_s=50.0, average_s=90.0))
+        out.append(
+            Case(f"E11_pitch{strip:g}", g, 6.0, arrays=(a,), campaign="C2", split="convergence", spin_s=50.0, average_s=90.0)
+        )
     return out
 
 
@@ -166,8 +254,22 @@ def c1() -> list[Case]:
             angle = 90.0 if p[7] > 0.67 else 0.0
             if base:
                 length = min(length, pitch_m * int(130 // pitch_m))
-            out.append(compound_case(f"C1_{split}_{m:02d}", round(u, 3), round(q, 3), length=length, width=width, rise=round(rise, 2),
-                                     lane=lane, base=base, angle=angle, campaign="C1", split=split, seed=100 + m))
+            out.append(
+                compound_case(
+                    f"C1_{split}_{m:02d}",
+                    round(u, 3),
+                    round(q, 3),
+                    length=length,
+                    width=width,
+                    rise=round(rise, 2),
+                    lane=lane,
+                    base=base,
+                    angle=angle,
+                    campaign="C1",
+                    split=split,
+                    seed=100 + m,
+                )
+            )
     return out
 
 
@@ -184,10 +286,24 @@ def v3() -> list[Case]:
         flux = np.pi * f * wind**3 * 2 * height
         heat = flux * RHO_CP * 313.0 / 9.81
         edge = 65.0 + depth
-        rec = tuple(Receptor(f"x{x:g}", edge + x * height, 80.0, 0.4 * height, 0.4) for x in (1.2, 3.0, 6.0, 12.0, 20.0, 40.0))
+        rec = tuple(
+            Receptor(f"x{x:g}", edge + x * height, 80.0, 0.4 * height, 0.4) for x in (1.2, 3.0, 6.0, 12.0, 20.0, 40.0)
+        )
         block = Building(65.0 + depth / 2, 80.0, depth, 2 * height, height)
-        return Case(name, g, wind, z0, buildings=(block,), releases=(SurfaceSource(0, heat),), receptors=rec, closure=closure,
-                    spin_s=125.0, average_s=160.0, campaign="V", split="validation")
+        return Case(
+            name,
+            g,
+            wind,
+            z0,
+            buildings=(block,),
+            releases=(SurfaceSource(0, heat),),
+            receptors=rec,
+            closure=closure,
+            spin_s=125.0,
+            average_s=160.0,
+            campaign="V",
+            split="validation",
+        )
 
     for z0, tag in ((0.04, "smooth"), (0.12, "rough")):
         out += [case(f"V3_{tag}_F{f:g}", f, z0) for f in WIND_TUNNEL_F]
@@ -205,11 +321,39 @@ def v5() -> list[Case]:
     def case(n: int, u: float, direction: int) -> Case:
         long, wide = n * (9.52 + 1.1), n * 4.5
         along = long if direction == 1 else wide
-        g = Grid(35.0 + along + 75.0 if along > 40 else 126.0, 81.0 if direction == 1 else 126.0, 60.0, 0.5625, 0.5, z_uniform_m=6.0)
-        a = Compound(27.0 + along / 2, g.ny * g.dx_m / 2, wide, long, heat / unit_area, heat / (RHO_CP * airflow), 2.25, 2.25,
-                     angle_deg=90.0 if direction == 1 else 0.0, intake_m=1.5, casing_m=1.0, unit_length_m=10.62)
-        return Case(f"V5_N{n}_dir{direction}_U{u:g}", g, u, arrays=(a,), campaign="V", split="validation", spin_s=45.0, average_s=75.0,
-                    fringe_fraction=0.15)
+        g = Grid(
+            35.0 + along + 75.0 if along > 40 else 126.0,
+            81.0 if direction == 1 else 126.0,
+            60.0,
+            0.5625,
+            0.5,
+            z_uniform_m=6.0,
+        )
+        a = Compound(
+            27.0 + along / 2,
+            g.ny * g.dx_m / 2,
+            wide,
+            long,
+            heat / unit_area,
+            heat / (RHO_CP * airflow),
+            2.25,
+            2.25,
+            angle_deg=90.0 if direction == 1 else 0.0,
+            intake_m=1.5,
+            casing_m=1.0,
+            unit_length_m=10.62,
+        )
+        return Case(
+            f"V5_N{n}_dir{direction}_U{u:g}",
+            g,
+            u,
+            arrays=(a,),
+            campaign="V",
+            split="validation",
+            spin_s=45.0,
+            average_s=75.0,
+            fringe_fraction=0.15,
+        )
 
     for n in (2, 3, 4, 6):
         out.append(case(n, 10.0, 1))
@@ -232,25 +376,64 @@ def v6() -> list[Case]:
             for u in CONDENSER_WINDS if not buoyant else (2.19, 3.979, 6.527, 10.0):
                 g = Grid(576.0, 288.0, 220.0, 3.0, 2.0, z_uniform_m=36.0)
                 rise = 16.0
-                a = Compound(200.0, 144.0, 59.0, 71.0, flow * RHO_CP * rise / area, rise, 59.0, 0.0, 19.2, 1.5, 8.4, angle,
-                             intake="deck", unit_length_m=12.0)
+                a = Compound(
+                    200.0,
+                    144.0,
+                    59.0,
+                    71.0,
+                    flow * RHO_CP * rise / area,
+                    rise,
+                    59.0,
+                    0.0,
+                    19.2,
+                    1.5,
+                    8.4,
+                    angle,
+                    intake="deck",
+                    unit_length_m=12.0,
+                )
                 blocks = (Building(130.0, 144.0, 36.0, 72.0, 26.0),) if direction == "N" else ()
                 tag = "buoyant" if buoyant else "neutral"
-                out.append(Case(f"V6_{tag}_{direction}_U{u:g}", g, u, 0.5, arrays=(a,), buildings=blocks, buoyancy=buoyant,
-                                campaign="V", split="validation", spin_s=float(np.clip(500 / u, 80, 260)), average_s=200.0))
+                out.append(
+                    Case(
+                        f"V6_{tag}_{direction}_U{u:g}",
+                        g,
+                        u,
+                        0.5,
+                        arrays=(a,),
+                        buildings=blocks,
+                        buoyancy=buoyant,
+                        campaign="V",
+                        split="validation",
+                        spin_s=float(np.clip(500 / u, 80, 260)),
+                        average_s=200.0,
+                    )
+                )
     return out
 
 
 BLOCK = dict(length=36.0, width=72.0, height=12.0)
 
 
-def campus_case(name: str, centres: list[tuple[float, float]], q_kw: float, wind: float, *, array_length: float = 27.0,
-                receptors: tuple[Receptor, ...] = (), length: float = BLOCK["length"], split: str = "train") -> Case:
+def campus_case(
+    name: str,
+    centres: list[tuple[float, float]],
+    q_kw: float,
+    wind: float,
+    *,
+    array_length: float = 27.0,
+    receptors: tuple[Receptor, ...] = (),
+    length: float = BLOCK["length"],
+    split: str = "train",
+) -> Case:
     """Identical roof-mounted blocks at the given plan positions relative to the first block."""
     g = Grid(594.0, 270.0, 200.0, 2.25, 1.5, z_uniform_m=18.0)
     x0, y0 = 72.0 + length / 2, g.ny * g.dx_m / 2
     buildings = tuple(Building(x0 + x, y0 + y, length, BLOCK["width"], BLOCK["height"]) for x, y in centres)
-    arrays = tuple(Compound(x0 + x, y0 + y, array_length, 63.0, 1e3 * q_kw, 12.0, 4.5, 4.5, BLOCK["height"], 1.5, 1.5) for x, y in centres)
+    arrays = tuple(
+        Compound(x0 + x, y0 + y, array_length, 63.0, 1e3 * q_kw, 12.0, 4.5, 4.5, BLOCK["height"], 1.5, 1.5)
+        for x, y in centres
+    )
     window = {"spin_s": float(np.clip(594 / wind, 90, 200)), "average_s": float(np.clip(800 / wind, 120, 200))}
     return Case(name, g, wind, buildings=buildings, arrays=arrays, receptors=receptors, campaign="C3", split=split, **window)
 
@@ -258,8 +441,16 @@ def campus_case(name: str, centres: list[tuple[float, float]], q_kw: float, wind
 def e13() -> list[Case]:
     """Warming downwind of one roof-mounted block as a function of heat and wind."""
     height, edge = BLOCK["height"], 72.0 + BLOCK["length"]
-    rec = tuple(Receptor(f"x{x:g}_z{z:g}", edge + x * height, 135.0, 36.0, z) for x in (1.0, 2.0, 4.0, 8.0, 15.0, 28.0) for z in (2.0, 13.0))
-    return [campus_case(f"E13_q{q:g}_U{u:g}", [(0.0, 0.0)], q, u, receptors=rec) for u in (3.0, 5.0, 8.0, 12.0) for q in (4.0, 8.0, 16.0, 32.0)]
+    rec = tuple(
+        Receptor(f"x{x:g}_z{z:g}", edge + x * height, 135.0, 36.0, z)
+        for x in (1.0, 2.0, 4.0, 8.0, 15.0, 28.0)
+        for z in (2.0, 13.0)
+    )
+    return [
+        campus_case(f"E13_q{q:g}_U{u:g}", [(0.0, 0.0)], q, u, receptors=rec)
+        for u in (3.0, 5.0, 8.0, 12.0)
+        for q in (4.0, 8.0, 16.0, 32.0)
+    ]
 
 
 def e14() -> list[Case]:
@@ -267,14 +458,21 @@ def e14() -> list[Case]:
     step = lambda s: BLOCK["length"] + s * BLOCK["height"]
     side = lambda s: BLOCK["width"] + s * BLOCK["height"]
     layouts = {
-        "line2_S2": [(0, 0), (step(2), 0)], "line2_S6": [(0, 0), (step(6), 0)], "line2_S12": [(0, 0), (step(12), 0)],
-        "line3_S2": [(0, 0), (step(2), 0), (2 * step(2), 0)], "line3_S6": [(0, 0), (step(6), 0), (2 * step(6), 0)],
-        "line4_S2": [(n * step(2), 0) for n in range(4)], "abreast2_S2": [(0, -side(2) / 2), (0, side(2) / 2)],
+        "line2_S2": [(0, 0), (step(2), 0)],
+        "line2_S6": [(0, 0), (step(6), 0)],
+        "line2_S12": [(0, 0), (step(12), 0)],
+        "line3_S2": [(0, 0), (step(2), 0), (2 * step(2), 0)],
+        "line3_S6": [(0, 0), (step(6), 0), (2 * step(6), 0)],
+        "line4_S2": [(n * step(2), 0) for n in range(4)],
+        "abreast2_S2": [(0, -side(2) / 2), (0, side(2) / 2)],
         "stagger3_S4": [(0, -side(4) / 2), (0, side(4) / 2), (step(4), 0)],
     }
     held = {"line2_S6", "line3_S6"}
-    out = [campus_case(f"E14_{name}_q15_U{u:g}", centres, 15.0, u, split="heldout" if name in held else "train")
-           for name, centres in layouts.items() for u in (4.0, 8.0)]
+    out = [
+        campus_case(f"E14_{name}_q15_U{u:g}", centres, 15.0, u, split="heldout" if name in held else "train")
+        for name, centres in layouts.items()
+        for u in (4.0, 8.0)
+    ]
     out += [campus_case(f"E14_merged2_q15_U{u:g}", [(0, 0)], 15.0, u, array_length=54.0, length=72.0) for u in (4.0, 8.0)]
     out += [campus_case(f"E14_dense2_q30_U{u:g}", [(0, 0)], 30.0, u) for u in (4.0, 8.0)]
     return out

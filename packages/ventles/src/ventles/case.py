@@ -58,9 +58,13 @@ class Case:
 
     def __post_init__(self) -> None:
         if self.wind_m_s <= 0:
-            raise CaseError("wind speed must be positive; calm is approached with small values")
+            raise CaseError(
+                "wind speed must be positive; calm is approached with small values"
+            )
         if not 0 < self.roughness_m < self.grid.z[0]:
-            raise CaseError("roughness length must be positive and below the first cell centre")
+            raise CaseError(
+                "roughness length must be positive and below the first cell centre"
+            )
         if self.average_s <= 0:
             raise CaseError("averaging time must be positive")
         for a in self.arrays:
@@ -78,7 +82,11 @@ class Case:
 
     def wind_profile(self, z: np.ndarray) -> np.ndarray:
         """Logarithmic mean wind."""
-        return self.friction_velocity / KAPPA * np.log(np.maximum(z, 1.01 * self.roughness_m) / self.roughness_m)
+        return (
+            self.friction_velocity
+            / KAPPA
+            * np.log(np.maximum(z, 1.01 * self.roughness_m) / self.roughness_m)
+        )
 
     @property
     def spin_time(self) -> float:
@@ -90,18 +98,29 @@ class Case:
 
     def to_dict(self) -> dict[str, Any]:
         out = dataclasses.asdict(self)
-        grid = {f.name: getattr(self.grid, f.name) for f in dataclasses.fields(Grid) if f.init}
+        grid = {
+            f.name: getattr(self.grid, f.name)
+            for f in dataclasses.fields(Grid)
+            if f.init
+        }
         out["grid"] = grid
         return json.loads(json.dumps(out))
 
     def digest(self) -> str:
         """SHA-256 of the canonical definition."""
-        return hashlib.sha256(json.dumps(self.to_dict(), sort_keys=True).encode()).hexdigest()
+        return hashlib.sha256(
+            json.dumps(self.to_dict(), sort_keys=True).encode()
+        ).hexdigest()
 
     @staticmethod
     def from_dict(data: dict[str, Any]) -> Case:
         d = dict(data)
-        kinds = {"buildings": Building, "arrays": Compound, "releases": SurfaceSource, "receptors": Receptor}
+        kinds = {
+            "buildings": Building,
+            "arrays": Compound,
+            "releases": SurfaceSource,
+            "receptors": Receptor,
+        }
         try:
             d["grid"] = Grid(**d["grid"])
             for key, kind in kinds.items():

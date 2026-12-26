@@ -6,9 +6,26 @@ import pytest
 from ventles import Building, Case, Compound, Grid
 from ventles.run import _call, run
 
-BASE = dict(z0=0.0, gbeta=0.0, u_target=None, force_x=0.0, fringe_rate=0.0, nudge_rate=0.0, smagorinsky=0.0, closure=2,
-            prandtl_t=1.0, courant=0.3, dt_max=10.0, n_scalars=1, surface_flux=0.0, sponge_base=1e9, sponge_rate=0.0,
-            t_average=0.0, t_series=1e9, wall_limit=0.0)
+BASE = dict(
+    z0=0.0,
+    gbeta=0.0,
+    u_target=None,
+    force_x=0.0,
+    fringe_rate=0.0,
+    nudge_rate=0.0,
+    smagorinsky=0.0,
+    closure=2,
+    prandtl_t=1.0,
+    courant=0.3,
+    dt_max=10.0,
+    n_scalars=1,
+    surface_flux=0.0,
+    sponge_base=1e9,
+    sponge_rate=0.0,
+    t_average=0.0,
+    t_series=1e9,
+    wall_limit=0.0,
+)
 
 
 def uniform_grid(n, m, length=64.0):
@@ -17,11 +34,21 @@ def uniform_grid(n, m, length=64.0):
 
 def solve(grid, u=None, v=None, w=None, s0=None, s1=None, **options):
     zero = np.zeros(grid.shape, np.float32)
-    fields = {k: np.ascontiguousarray(zero if a is None else a, dtype=np.float32).copy()
-              for k, a in (("u", u), ("v", v), ("w", w), ("s0", s0))}
+    fields = {
+        k: np.ascontiguousarray(zero if a is None else a, dtype=np.float32).copy()
+        for k, a in (("u", u), ("v", v), ("w", w), ("s0", s0))
+    }
     if s1 is not None:
         fields["s1"] = np.ascontiguousarray(s1, dtype=np.float32).copy()
-    out = _call(grid, fields, ("profile",), 0, fringe_start=grid.nx, budget_column=grid.nx // 2, **{**BASE, **options})
+    out = _call(
+        grid,
+        fields,
+        ("profile",),
+        0,
+        fringe_start=grid.nx,
+        budget_column=grid.nx // 2,
+        **{**BASE, **options},
+    )
     return fields, out
 
 
@@ -38,12 +65,21 @@ def taylor_green(n, plane, viscosity=0.05, time=20.0):
     k = 2 * np.pi / 64.0
     drift = 1.0 if plane == "xy" else 0.0
     if plane == "xy":
+
         def exact(t):
             f = np.exp(-2 * viscosity * k * k * t)
-            u = drift + f * np.sin(k * (xf - drift * t))[None, None, :] * np.cos(k * yc)[None, :, None] * np.ones((g.nz, 1, 1))
-            v = -f * np.cos(k * (xc - drift * t))[None, None, :] * np.sin(k * yf)[None, :, None] * np.ones((g.nz, 1, 1))
+            u = drift + f * np.sin(k * (xf - drift * t))[None, None, :] * np.cos(
+                k * yc
+            )[None, :, None] * np.ones((g.nz, 1, 1))
+            v = (
+                -f
+                * np.cos(k * (xc - drift * t))[None, None, :]
+                * np.sin(k * yf)[None, :, None]
+                * np.ones((g.nz, 1, 1))
+            )
             return u, v, np.zeros(g.shape)
     else:
+
         def exact(t):
             f = np.exp(-2 * viscosity * k * k * t)
             along, across = (xf, xc) if plane == "xz" else (yf, yc)
@@ -53,10 +89,13 @@ def taylor_green(n, plane, viscosity=0.05, time=20.0):
             if plane == "xz":
                 return a[:, None, :] + zero, zero, b[:, None, :] + zero
             return zero, a[:, :, None] + zero, b[:, :, None] + zero
+
     u, v, w = exact(0.0)
     fields, out = solve(g, u, v, w, smagorinsky=viscosity, t_spin=time)
     end = exact(time)
-    error = np.sqrt(sum(np.mean((fields[c] - e) ** 2) for c, e in zip("uvw", end, strict=True)))
+    error = np.sqrt(
+        sum(np.mean((fields[c] - e) ** 2) for c, e in zip("uvw", end, strict=True))
+    )
     return error, out
 
 
@@ -75,7 +114,14 @@ def test_rotational_symmetry():
     u, v, w, s = (rng.uniform(-1, 1, g.shape).astype(np.float32) for _ in range(4))
     options = dict(closure=0, smagorinsky=0.13, gbeta=0.03, z0=0.1, t_spin=3.0)
     a, _ = solve(g, u, v, w, s, **options)
-    b, _ = solve(g, v.swapaxes(1, 2), u.swapaxes(1, 2), w.swapaxes(1, 2), s.swapaxes(1, 2), **options)
+    b, _ = solve(
+        g,
+        v.swapaxes(1, 2),
+        u.swapaxes(1, 2),
+        w.swapaxes(1, 2),
+        s.swapaxes(1, 2),
+        **options,
+    )
     assert np.abs(a["u"] - b["v"].swapaxes(1, 2)).max() < 2e-3
     assert np.abs(a["w"] - b["w"].swapaxes(1, 2)).max() < 2e-3
     assert np.abs(a["s0"] - b["s0"].swapaxes(1, 2)).max() < 2e-3
@@ -84,15 +130,25 @@ def test_rotational_symmetry():
 def advect(n):
     g = uniform_grid(n, 8)
     kx = 2 * np.pi / 64.0
-    s = lambda t: (np.sin(kx * (g.x - t))[None, None, :] * np.cos(kx * (g.y - 0.5 * t))[None, :, None]) * np.ones((g.nz, 1, 1))
-    fields, _ = solve(g, np.ones(g.shape), 0.5 * np.ones(g.shape), None, s(0), t_spin=32.0)
+    s = lambda t: (
+        (
+            np.sin(kx * (g.x - t))[None, None, :]
+            * np.cos(kx * (g.y - 0.5 * t))[None, :, None]
+        )
+        * np.ones((g.nz, 1, 1))
+    )
+    fields, _ = solve(
+        g, np.ones(g.shape), 0.5 * np.ones(g.shape), None, s(0), t_spin=32.0
+    )
     return np.sqrt(np.mean((fields["s0"] - s(32.0)) ** 2))
 
 
 def test_scalar_advection_order_and_bounds():
     assert np.log2(advect(32) / advect(64)) > 1.8
     g = uniform_grid(32, 8)
-    box = ((np.abs(g.x - 32) < 10)[None, None, :] & (np.abs(g.y - 32) < 10)[None, :, None]) * np.ones((g.nz, 1, 1))
+    box = (
+        (np.abs(g.x - 32) < 10)[None, None, :] & (np.abs(g.y - 32) < 10)[None, :, None]
+    ) * np.ones((g.nz, 1, 1))
     fields, _ = solve(g, np.ones(g.shape), np.ones(g.shape), None, box, t_spin=20.0)
     assert fields["s0"].min() > -1e-3 and fields["s0"].max() < 1 + 1e-3
     assert fields["s0"].sum() == pytest.approx(box.sum(), rel=1e-5)
@@ -104,13 +160,36 @@ def test_internal_wave_frequency():
     k, m, n2 = 2 * np.pi / 64, np.pi / 64, 0.01
     omega = np.sqrt(n2) * k / np.hypot(k, m)
     gbeta = 0.03
-    amplitude = 0.02 * np.cos(k * g.x)[None, None, :] * np.sin(m * g.z)[:, None, None] * np.ones((1, g.ny, 1))
+    amplitude = (
+        0.02
+        * np.cos(k * g.x)[None, None, :]
+        * np.sin(m * g.z)[:, None, None]
+        * np.ones((1, g.ny, 1))
+    )
     strat = np.full(g.nz + 1, n2 / gbeta)
     period = 2 * np.pi / omega
-    fields, _ = solve(g, s1=amplitude, n_scalars=2, gbeta=gbeta, strat=strat, t_spin=period / 4, dt_max=0.2)
+    fields, _ = solve(
+        g,
+        s1=amplitude,
+        n_scalars=2,
+        gbeta=gbeta,
+        strat=strat,
+        t_spin=period / 4,
+        dt_max=0.2,
+    )
     assert np.abs(fields["s1"]).max() < 0.03 * 0.02
-    fields, _ = solve(g, s1=amplitude, n_scalars=2, gbeta=gbeta, strat=strat, t_spin=period / 2, dt_max=0.2)
-    assert np.sum(fields["s1"] * amplitude) / np.sum(amplitude**2) == pytest.approx(-1.0, abs=0.02)
+    fields, _ = solve(
+        g,
+        s1=amplitude,
+        n_scalars=2,
+        gbeta=gbeta,
+        strat=strat,
+        t_spin=period / 2,
+        dt_max=0.2,
+    )
+    assert np.sum(fields["s1"] * amplitude) / np.sum(amplitude**2) == pytest.approx(
+        -1.0, abs=0.02
+    )
 
 
 def test_buoyant_acceleration_of_uniform_layer():
@@ -124,6 +203,7 @@ def test_buoyant_acceleration_of_uniform_layer():
 @pytest.fixture(scope="module")
 def small(tmp_path_factory):
     import os
+
     os.environ["VENTLES_CACHE"] = str(tmp_path_factory.mktemp("cache"))
     g = Grid(160, 80, 60, 2.5, 1.5, z_uniform_m=12)
     array = Compound(50, 40, 20, 20, 15e3, strip_m=5, lane_m=5)
@@ -150,7 +230,15 @@ def test_no_buoyancy_velocity_similarity(tmp_path, monkeypatch):
     rises = []
     for scale in (1.0, 2.0):
         array = Compound(50, 40, 20, 20, 10e3 * scale, strip_m=5, lane_m=5)
-        case = Case("s", g, 4.0 * scale, arrays=(array,), buoyancy=False, average_s=120 / scale, spin_s=80 / scale)
+        case = Case(
+            "s",
+            g,
+            4.0 * scale,
+            arrays=(array,),
+            buoyancy=False,
+            average_s=120 / scale,
+            spin_s=80 / scale,
+        )
         rises.append(run(case, keep_maps=False).intake_mean_k[0])
     assert rises[1] == pytest.approx(rises[0], rel=0.05)
 
@@ -158,7 +246,16 @@ def test_no_buoyancy_velocity_similarity(tmp_path, monkeypatch):
 def test_building_blocks_flow(tmp_path, monkeypatch):
     monkeypatch.setenv("VENTLES_CACHE", str(tmp_path))
     g = Grid(160, 80, 60, 2.5, 1.5, z_uniform_m=12)
-    result = run(Case("b", g, 5.0, buildings=(Building(50, 40, 20, 20, 12),), average_s=60, spin_s=40))
+    result = run(
+        Case(
+            "b",
+            g,
+            5.0,
+            buildings=(Building(50, 40, 20, 20, 12),),
+            average_s=60,
+            spin_s=40,
+        )
+    )
     behind = result.maps["u_xz"][2, 26:30].mean()
     assert behind < 1.0
     assert result.diagnostics["solid_leak"] < 0.05

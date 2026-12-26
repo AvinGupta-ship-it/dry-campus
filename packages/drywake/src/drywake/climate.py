@@ -117,8 +117,14 @@ def fill_calms(hours: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
     return out
 
 
-def transfer_wind(speed: Any, from_m: float, to_m: float, roughness_from_m: float = 0.03, roughness_to_m: float = 0.1,
-                  blending_m: float = 60.0) -> Any:
+def transfer_wind(
+    speed: Any,
+    from_m: float,
+    to_m: float,
+    roughness_from_m: float = 0.03,
+    roughness_to_m: float = 0.1,
+    blending_m: float = 60.0,
+) -> Any:
     """Move a neutral logarithmic wind speed to another height and roughness through a common blending height."""
     if min(from_m, to_m) <= max(roughness_from_m, roughness_to_m):
         raise DomainError("heights must exceed the roughness length")
@@ -131,10 +137,22 @@ def solar_elevation(times: pd.DatetimeIndex, latitude: float, longitude: float) 
     utc = times.tz_convert("UTC")
     hour = utc.hour + utc.minute / 60
     gamma = 2 * np.pi / 365.25 * (utc.dayofyear - 1 + (hour - 12) / 24)
-    equation = 229.18 * (0.000075 + 0.001868 * np.cos(gamma) - 0.032077 * np.sin(gamma) - 0.014615 * np.cos(2 * gamma)
-                         - 0.040849 * np.sin(2 * gamma))
-    declination = (0.006918 - 0.399912 * np.cos(gamma) + 0.070257 * np.sin(gamma) - 0.006758 * np.cos(2 * gamma)
-                   + 0.000907 * np.sin(2 * gamma) - 0.002697 * np.cos(3 * gamma) + 0.00148 * np.sin(3 * gamma))
+    equation = 229.18 * (
+        0.000075
+        + 0.001868 * np.cos(gamma)
+        - 0.032077 * np.sin(gamma)
+        - 0.014615 * np.cos(2 * gamma)
+        - 0.040849 * np.sin(2 * gamma)
+    )
+    declination = (
+        0.006918
+        - 0.399912 * np.cos(gamma)
+        + 0.070257 * np.sin(gamma)
+        - 0.006758 * np.cos(2 * gamma)
+        + 0.000907 * np.sin(2 * gamma)
+        - 0.002697 * np.cos(3 * gamma)
+        + 0.00148 * np.sin(3 * gamma)
+    )
     angle = np.deg2rad((hour * 60 + equation + 4 * longitude) / 4 - 180)
     phi = np.deg2rad(latitude)
     sine = np.sin(phi) * np.sin(declination) + np.cos(phi) * np.cos(declination) * np.cos(angle)
@@ -152,8 +170,14 @@ def stability_class(hours: pd.DataFrame, elevation_deg: np.ndarray) -> np.ndarra
     knots = hours.wind_m_s.to_numpy(dtype=float) / 0.514444
     edges = np.array([1.5, 3.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5])
     row = np.searchsorted(edges, np.nan_to_num(knots, nan=10.0))
-    table = {4: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4], 3: [1, 2, 2, 2, 2, 3, 3, 3, 3, 4], 2: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4],
-             1: [3, 3, 3, 4, 4, 4, 4, 4, 4, 4], 0: [4] * 10, -2: [7, 7, 6, 6, 5, 5, 4, 4, 4, 4]}
+    table = {
+        4: [1, 1, 1, 2, 2, 2, 3, 3, 3, 4],
+        3: [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],
+        2: [2, 2, 2, 3, 3, 3, 3, 4, 4, 4],
+        1: [3, 3, 3, 4, 4, 4, 4, 4, 4, 4],
+        0: [4] * 10,
+        -2: [7, 7, 6, 6, 5, 5, 4, 4, 4, 4],
+    }
     out = np.full(len(row), 4)
     for index, values in table.items():
         mask = net == index
@@ -189,7 +213,11 @@ def return_value(maxima: Sequence[float], period: float = 20.0, level: float = 0
         return value if np.isfinite(value) else 1e6
 
     def profile(target: float) -> tuple[float, float]:
-        fits = [minimize(negative, (np.log(x.std() * s), xi0), args=(target,), method="Nelder-Mead") for s in (0.6, 1.0) for xi0 in (-0.15, 0.0)]
+        fits = [
+            minimize(negative, (np.log(x.std() * s), xi0), args=(target,), method="Nelder-Mead")
+            for s in (0.6, 1.0)
+            for xi0 in (-0.15, 0.0)
+        ]
         best = min(fits, key=lambda f: f.fun)
         return float(best.fun), float(best.x[1])
 

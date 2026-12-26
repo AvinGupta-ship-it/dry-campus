@@ -51,8 +51,12 @@ class Grid:
             faces.append(faces[-1] + d)
             if faces[-1] >= self.z_uniform_m:
                 d = min(d * self.stretch, max(self.dz_max_m, self.dz_m))
-        object.__setattr__(self, "nx", good_size(int(np.ceil(self.length_m / self.dx_m - 1e-9))))
-        object.__setattr__(self, "ny", good_size(int(np.ceil(self.width_m / self.dx_m - 1e-9))))
+        object.__setattr__(
+            self, "nx", good_size(int(np.ceil(self.length_m / self.dx_m - 1e-9)))
+        )
+        object.__setattr__(
+            self, "ny", good_size(int(np.ceil(self.width_m / self.dx_m - 1e-9)))
+        )
         object.__setattr__(self, "z_face", np.asarray(faces))
 
     @property

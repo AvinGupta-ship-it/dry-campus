@@ -10,10 +10,9 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-
 from ventles import Case, rasterize
 
-HEADER = 'FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class {cls};\n    object {obj};\n}}\n'
+HEADER = "FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class {cls};\n    object {obj};\n}}\n"
 
 
 def write(path: Path, cls: str, body: str) -> None:
@@ -32,10 +31,13 @@ def mesh(case: Case, columns: int, root: Path) -> dict[str, int]:
     keep = kind == 0
     label = np.full(keep.shape, -1, np.int64)
     label[keep] = np.arange(keep.sum())
-    point = lambda i, j, k: k * (ny + 1) * (nx + 1) + j * (nx + 1) + i  # noqa: E731
+    point = lambda i, j, k: k * (ny + 1) * (nx + 1) + j * (nx + 1) + i
     xs, ys = np.arange(nx + 1) * g.dx_m, np.arange(ny + 1) * g.dx_m
     points = [f"({x:.6g} {y:.6g} {z:.8g})" for z in g.z_face for y in ys for x in xs]
-    inner, groups = [], {n: [] for n in ("inlet", "outlet", "south", "north", "ground", "top", "intake", "exhaust", "casing")}
+    inner, groups = (
+        [],
+        {n: [] for n in ("inlet", "outlet", "south", "north", "ground", "top", "intake", "exhaust", "casing")},
+    )
     k, j, i = np.meshgrid(np.arange(nz), np.arange(ny), np.arange(nx), indexing="ij")
 
     def add(axis: int) -> None:
@@ -100,7 +102,10 @@ def fields(case: Case, columns: int, root: Path) -> None:
     initial = "\n".join(f"({u:.6g} 0 0)" for u in inside)
     sides = "south { type cyclic; } north { type cyclic; }"
     n_in = g.ny * g.nz
-    write(root / "0" / "U", "volVectorField", f"""
+    write(
+        root / "0" / "U",
+        "volVectorField",
+        f"""
 dimensions [0 1 -1 0 0 0 0];
 internalField nonuniform List<vector> {len(inside)} ({initial});
 boundaryField
@@ -114,9 +119,13 @@ boundaryField
     exhaust {{ type fixedValue; value uniform (0 0 {w0:.8g}); }}
     casing {{ type noSlip; }}
 }}
-""")
+""",
+    )
     t0 = case.temperature_k
-    write(root / "0" / "T", "volScalarField", f"""
+    write(
+        root / "0" / "T",
+        "volScalarField",
+        f"""
 dimensions [0 0 0 1 0 0 0];
 internalField uniform {t0};
 boundaryField
@@ -141,8 +150,12 @@ boundaryField
     }}
     casing {{ type zeroGradient; }}
 }}
-""")
-    write(root / "0" / "p_rgh", "volScalarField", f"""
+""",
+    )
+    write(
+        root / "0" / "p_rgh",
+        "volScalarField",
+        f"""
 dimensions [0 2 -2 0 0 0 0];
 internalField uniform 0;
 boundaryField
@@ -151,8 +164,12 @@ boundaryField
     outlet {{ type fixedValue; value uniform 0; }}
     {sides}
 }}
-""")
-    write(root / "0" / "nut", "volScalarField", f"""
+""",
+    )
+    write(
+        root / "0" / "nut",
+        "volScalarField",
+        f"""
 dimensions [0 2 -1 0 0 0 0];
 internalField uniform 0;
 boundaryField
@@ -162,8 +179,12 @@ boundaryField
     ground {{ type atmNutUWallFunction; z0 uniform {case.roughness_m}; boundNut false; value uniform 0; }}
     casing {{ type nutUSpaldingWallFunction; value uniform 0; }}
 }}
-""")
-    write(root / "0" / "alphat", "volScalarField", f"""
+""",
+    )
+    write(
+        root / "0" / "alphat",
+        "volScalarField",
+        f"""
 dimensions [0 2 -1 0 0 0 0];
 internalField uniform 0;
 boundaryField
@@ -171,13 +192,20 @@ boundaryField
     "(inlet|outlet|top|intake|exhaust|ground|casing)" {{ type calculated; value uniform 0; }}
     {sides}
 }}
-""")
+""",
+    )
     write(root / "constant" / "g", "uniformDimensionedVectorField", "\ndimensions [0 1 -2 0 0 0 0];\nvalue (0 0 -9.81);\n")
     ce = 1.048
     ck = (0.13**2 * np.sqrt(ce)) ** (2 / 3)
-    write(root / "constant" / "transportProperties", "dictionary",
-          f"\ntransportModel Newtonian;\nnu 1.7e-05;\nbeta {1 / t0:.8g};\nTRef {t0};\nPr 0.7;\nPrt {case.prandtl_t};\n")
-    write(root / "constant" / "turbulenceProperties", "dictionary", f"""
+    write(
+        root / "constant" / "transportProperties",
+        "dictionary",
+        f"\ntransportModel Newtonian;\nnu 1.7e-05;\nbeta {1 / t0:.8g};\nTRef {t0};\nPr 0.7;\nPrt {case.prandtl_t};\n",
+    )
+    write(
+        root / "constant" / "turbulenceProperties",
+        "dictionary",
+        f"""
 simulationType LES;
 LES
 {{
@@ -185,12 +213,16 @@ LES
     cubeRootVolCoeffs {{ deltaCoeff 1; }}
     SmagorinskyCoeffs {{ Ck {ck:.8g}; Ce {ce}; }}
 }}
-""")
+""",
+    )
 
 
 def controls(case: Case, root: Path) -> None:
     end = case.spin_time + case.average_s
-    write(root / "system" / "controlDict", "dictionary", f"""
+    write(
+        root / "system" / "controlDict",
+        "dictionary",
+        f"""
 application buoyantBoussinesqPimpleFoam;
 startFrom latestTime; startTime 0; stopAt endTime; endTime {end}; deltaT 0.02;
 writeControl adjustableRunTime; writeInterval {end}; purgeWrite 2; writeFormat ascii; writePrecision 7;
@@ -208,8 +240,12 @@ functions
         fields ( T {{ mean on; prime2Mean off; base time; }} U {{ mean on; prime2Mean off; base time; }} );
     }}
 }}
-""")
-    write(root / "system" / "fvSchemes", "dictionary", """
+""",
+    )
+    write(
+        root / "system" / "fvSchemes",
+        "dictionary",
+        """
 ddtSchemes { default backward; }
 gradSchemes { default Gauss linear; }
 divSchemes
@@ -222,8 +258,12 @@ divSchemes
 laplacianSchemes { default Gauss linear corrected; }
 interpolationSchemes { default linear; }
 snGradSchemes { default corrected; }
-""")
-    write(root / "system" / "fvSolution", "dictionary", """
+""",
+    )
+    write(
+        root / "system" / "fvSolution",
+        "dictionary",
+        """
 solvers
 {
     "p_rgh.*" { solver GAMG; smoother DICGaussSeidel; tolerance 1e-5; relTol 0.02; }
@@ -231,7 +271,8 @@ solvers
     "(U|T).*" { solver PBiCGStab; preconditioner DILU; tolerance 1e-6; relTol 0; }
 }
 PIMPLE { nOuterCorrectors 1; nCorrectors 2; nNonOrthogonalCorrectors 0; momentumPredictor yes; }
-""")
+""",
+    )
 
 
 def main() -> None:

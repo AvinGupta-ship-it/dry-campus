@@ -91,5 +91,12 @@ def heat_balance(site: Site, plant: CoolingPlant, it_w: float, t_intake_k: float
     load = it_w * (1 + site.indoor_overhead)
     cooling = float(plant.power_w(load, t_intake_k))
     yard = it_w * (site.overhead - site.indoor_overhead)
-    return {"it": it_w, "indoor_overhead": it_w * site.indoor_overhead, "yard_overhead": yard, "cooling": cooling,
-            "electricity_in": it_w * (1 + site.overhead) + cooling, "heat_to_array": load + cooling, "heat_other": yard}
+    return {
+        "it": it_w,
+        "indoor_overhead": it_w * site.indoor_overhead,
+        "yard_overhead": yard,
+        "cooling": cooling,
+        "electricity_in": it_w * (1 + site.overhead) + cooling,
+        "heat_to_array": load + cooling,
+        "heat_other": yard,
+    }

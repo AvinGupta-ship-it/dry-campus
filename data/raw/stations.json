@@ -1,0 +1,11 @@
+{
+ "72278023183": {"name": "Phoenix Sky Harbor International Airport", "latitude": 33.4278, "longitude": -112.0037, "utc_offset_h": -7},
+ "72256013959": {"name": "Waco Regional Airport", "latitude": 31.6189, "longitude": -97.2283, "utc_offset_h": -6},
+ "72439093822": {"name": "Springfield Abraham Lincoln Capital Airport", "latitude": 39.8453, "longitude": -89.6839, "utc_offset_h": -6},
+ "72259003927": {"name": "Dallas Fort Worth International Airport", "latitude": 32.8978, "longitude": -97.0189, "utc_offset_h": -6},
+ "72253012921": {"name": "San Antonio International Airport", "latitude": 29.5444, "longitude": -98.4839, "utc_offset_h": -6},
+ "72403093738": {"name": "Washington Dulles International Airport", "latitude": 38.9349, "longitude": -77.4473, "utc_offset_h": -5},
+ "72530094846": {"name": "Chicago O'Hare International Airport", "latitude": 41.9950, "longitude": -87.9336, "utc_offset_h": -6},
+ "72550014942": {"name": "Omaha Eppley Airfield", "latitude": 41.3103, "longitude": -95.8992, "utc_offset_h": -6},
+ "72428014821": {"name": "Columbus John Glenn International Airport", "latitude": 39.9914, "longitude": -82.8808, "utc_offset_h": -5}
+}
