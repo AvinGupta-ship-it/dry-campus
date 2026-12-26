@@ -1,0 +1,582 @@
+# Experiment register. Conventions and symbols follow RESEARCH_MANUAL.md and THEORY.md.
+- id: E01
+  question: Does the kernel solve its equations at the stated order and conserve heat?
+  hypotheses: []
+  independent_variables:
+  - grid spacing
+  dependent_variables:
+  - L2 error
+  - divergence
+  - heat closure
+  controls:
+  - fixed Courant number
+  configuration_and_sources: Taylor-Green vortex; manufactured scalar field; isolated heat source
+  ranges: four grids, ratio 2
+  numerical_method: double-precision build for order study
+  prerequisites: []
+  uncertainty_and_statistics: least-squares order estimate
+  baselines_or_alternatives: none
+  success_criteria: order at least 1.8; closure 1.00 +/- 0.02
+  outputs: results/e01.parquet; Table S1
+  interpretation:
+    supporting: solver admitted
+    contradicting: kernel corrected before any other run
+    inconclusive: not applicable
+- id: E02
+  question: Does the approach flow follow the logarithmic law?
+  hypotheses: []
+  independent_variables:
+  - roughness length
+  - wind speed
+  dependent_variables:
+  - dimensionless shear
+  - turbulence intensity
+  controls:
+  - no heat, no array
+  configuration_and_sources: empty domain
+  ranges: z0 0.03, 0.1, 0.5 m; U 3 and 10 m/s
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E01
+  uncertainty_and_statistics: batch means
+  baselines_or_alternatives: second subgrid model
+  success_criteria: shear within 15 percent of 1 between 3 cells and 0.2 of domain height
+  outputs: results/e02.parquet; Fig. S1
+  interpretation:
+    supporting: inflow admitted
+    contradicting: wall model or subgrid coefficient revised
+    inconclusive: report affected height range
+- id: E03
+  question: Are plume similarity exponents recovered in still air and crossflow?
+  hypotheses: []
+  independent_variables:
+  - height
+  - crossflow speed
+  dependent_variables:
+  - centerline velocity and buoyancy
+  - trajectory
+  controls:
+  - neutral ambient
+  configuration_and_sources: round and line sources; S14 to S18
+  ranges: source Froude number 1 to 5; crossflow ratio 0.1 to 1
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E01
+  uncertainty_and_statistics: log-log regression with batch-mean weights
+  baselines_or_alternatives: published exponents and coefficients
+  success_criteria: exponents within 10 percent; rise coefficient within 20 percent
+  outputs: results/e03.parquet; Fig. S2
+  interpretation:
+    supporting: buoyant transport admitted
+    contradicting: claims on lofting withheld until resolved
+    inconclusive: report range where similarity holds
+- id: E04
+  question: Does simulation reproduce the lofting of buoyant releases from a building wake?
+  hypotheses:
+  - H3
+  independent_variables:
+  - F** at eight values
+  dependent_variables:
+  - normalized ground concentration at x/H 1.2, 12, 40
+  controls:
+  - block shape W = 2H, uniform release from faces and roof
+  configuration_and_sources: digitized Fig. 4.1 of S02
+  ranges: F** 1e-4 to 0.3; z0/H 0.004 and 0.012
+  numerical_method: ventles production settings (MANUAL 5.C); second subgrid model on four conditions
+  prerequisites:
+  - E01
+  - E02
+  - E03
+  uncertainty_and_statistics: digitization variance and batch means in the log ratio; bootstrap over conditions for FAC2
+  baselines_or_alternatives: S02 Eq. 11; B3; B4; B5
+  success_criteria: FAC2 at least 0.7; mean log bias within +/-0.26; Lambda* inside measured bracket
+  outputs: results/e04.parquet; Fig. 2
+  interpretation:
+    supporting: P3 admitted for wake capture
+    contradicting: claims restricted to arrays without building wake
+    inconclusive: extend samples at failing conditions
+- id: E05
+  question: Do two codes and the 2019 compound study agree?
+  hypotheses: []
+  independent_variables:
+  - code
+  - compound length
+  dependent_variables:
+  - mean and worst intake rise
+  controls:
+  - identical geometry, heat, airflow
+  configuration_and_sources: S04 Table 3 selections, 2x2 to 6x6, 5 and 10 m/s, three directions; OpenFOAM on two cases
+  ranges: L 10 to 110 m as in S04
+  numerical_method: ventles production settings (MANUAL 5.C) at 0.55 m; OpenFOAM LES and steady RANS
+  prerequisites:
+  - E01
+  - E02
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature
+  baselines_or_alternatives: S04 Eq. 2 and 3
+  success_criteria: cross-code within 15 percent; median ratio to S04 0.67 to 1.5 for L 25 to 60 m
+  outputs: results/e05.parquet; Fig. S3
+  interpretation:
+    supporting: magnitude supported by independent simulation
+    contradicting: difference attributed by switching turbulence model and grid
+    inconclusive: reported as unresolved difference
+- id: E06
+  question: Is wind-only capture represented for an elevated condenser?
+  hypotheses: []
+  independent_variables:
+  - wind speed
+  - direction
+  dependent_variables:
+  - total re-entrainment rate
+  controls:
+  - no buoyancy, as in the experiment
+  configuration_and_sources: S05 geometry, 30 fans, wind-speed categories of its Table 3
+  ranges: U/w0 as in S05; five directions
+  numerical_method: ventles production settings (MANUAL 5.C), gbeta = 0
+  prerequisites:
+  - E01
+  - E02
+  uncertainty_and_statistics: digitization variance and batch means
+  baselines_or_alternatives: S05 Fig. 23; S06 range with buoyancy on
+  success_criteria: direction ranking reproduced; FAC2 at least 0.6; field range reproduced
+  outputs: results/e06.parquet; Fig. S4
+  interpretation:
+    supporting: capture admitted for raised decks
+    contradicting: validity limited to low-mounted units
+    inconclusive: direction-specific limits stated
+- id: E07
+  question: Are results converged?
+  hypotheses: []
+  independent_variables:
+  - grid
+  - domain
+  - averaging time
+  - Courant number
+  dependent_variables:
+  - mean and worst rise
+  - downwind rise
+  controls:
+  - twelve cases spanning C1 and C3
+  configuration_and_sources: subset of C1 and C3
+  ranges: spacing 1.0, 1.5, 2.25 m; domain factor 1.5; time factor 2; Courant 0.45 and 0.9
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E01
+  uncertainty_and_statistics: grid convergence index (S29)
+  baselines_or_alternatives: none
+  success_criteria: index at most 10 percent for mean and 15 percent for worst
+  outputs: results/e07.parquet; Table S2
+  interpretation:
+    supporting: numerical error bound adopted
+    contradicting: minimum lane width or grid revised
+    inconclusive: bound widened
+- id: E08
+  question: Do worst-wind rise and worst wind speed follow the predicted powers of heat density?
+  hypotheses:
+  - H1a
+  - H1b
+  - H1c
+  independent_variables:
+  - heat density
+  - wind speed
+  dependent_variables:
+  - mean rise
+  - theta_max
+  - U*
+  controls:
+  - geometry, air-side rise, direction, roughness
+  configuration_and_sources: base compound 60 x 60 m, lanes 4 m and 8 m, yard-mounted; evidence class 4
+  ranges: q 4, 7, 11, 14, 18, 22, 27 kW/m2 by seven wind speeds from 1 to 14 m/s at 12 K air-side rise; three heat densities by five wind speeds
+    at 8 and 16 K; ventilation number at U* reported for each
+  numerical_method: ventles production settings (MANUAL 5.C); quadratic fit of ln(rise) on ln(U) around the maximum
+  prerequisites:
+  - E04
+  - E05
+  - E07
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; weighted regression; bootstrap
+    of batch means for U*
+  baselines_or_alternatives: free exponent; exponents 0, 0.5, 1; gbeta = 0 control
+  success_criteria: half-width of n at most 0.10
+  outputs: results/e08.parquet; Fig. 3
+  interpretation:
+    supporting: P1 supported in the interior-ventilated range and in the approach to it
+    contradicting: report measured exponent and test mixed control
+    inconclusive: H1b declared non-identified if fewer than three interior maxima
+- id: E09
+  question: Does rise saturate with array length, and which exchange-depth closure holds?
+  hypotheses:
+  - H2
+  independent_variables:
+  - array length
+  - wind speed
+  dependent_variables:
+  - mean rise
+  - rise profile along the wind
+  - U* against length
+  controls:
+  - heat density, air-side rise, lane width, width-to-length ratio by case
+  configuration_and_sources: L 20 to 200 m at W 60 m and at W = L
+  ranges: q 20 kW/m2 at U 4, 7, 10 m/s; q 10 kW/m2 and the W = L series at 7 m/s
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E05
+  - E07
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; ratio with bootstrap interval
+  baselines_or_alternatives: B2 linear rule; intake-layer model with exchange depth L, min(L, W) and constant
+  success_criteria: interval of the ratio narrower than 0.15
+  outputs: results/e09.parquet; Fig. 4
+  interpretation:
+    supporting: P2 supported
+    contradicting: finite density limit follows; q_max computed
+    inconclusive: extend to L 300 m on the coarse grid
+- id: E10
+  question: When does discharge momentum take control?
+  hypotheses:
+  - H1c
+  independent_variables:
+  - array Froude number
+  dependent_variables:
+  - local exponent n
+  - rise
+  controls:
+  - heat density or geometry held while airflow and discharge fraction change
+  configuration_and_sources: compounds with L 20 to 60 m
+  ranges: Fr_a 0.2 to 3 through air-side rise 6 to 16 K and discharge fraction 0.2 to 0.6
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E08
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; segmented and smooth-transition
+    fits compared by held-out error
+  baselines_or_alternatives: single power law
+  success_criteria: transition located within a factor of 1.5 in Fr_a
+  outputs: results/e10.parquet; Fig. 3c
+  interpretation:
+    supporting: momentum regime confirmed
+    contradicting: n does not fall; closure c3 removed
+    inconclusive: range of Fr_a reported as undetermined
+- id: E11
+  question: How do lanes, intake height, screens and direction change the constants?
+  hypotheses: []
+  independent_variables:
+  - lane width
+  - strip pitch
+  - intake height
+  - screen height
+  - wind angle
+  dependent_variables:
+  - mean and worst rise
+  controls:
+  - heat, airflow, plan area
+  configuration_and_sources: base compound
+  ranges: lanes 3 to 12 m; strip pitch series 2.2 to 9 m at 0.55 m grid; intake 1 to 6 m; screens 0 to 1.2 of unit height; 0, 45, 90 degrees
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E07
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature
+  baselines_or_alternatives: P2 with a single constant set
+  success_criteria: effects above 3 combined standard errors identified
+  outputs: results/e11.parquet; Fig. S5
+  interpretation:
+    supporting: geometry enters through h_c and sheltering length only
+    contradicting: additional shape factor needed
+    inconclusive: pooled effect with wider interval
+- id: E12
+  question: What does mounting on a roof add?
+  hypotheses: []
+  independent_variables:
+  - mounting
+  - building height
+  dependent_variables:
+  - mean and worst rise
+  controls:
+  - array identical
+  configuration_and_sources: yard and roof cases
+  ranges: H 0, 6, 12, 20 m; U 3 to 12 m/s
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E04
+  - E07
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; paired differences
+  baselines_or_alternatives: yard case
+  success_criteria: paired difference resolved to 0.3 K
+  outputs: results/e12.parquet; Fig. S6
+  interpretation:
+    supporting: building term adopted
+    contradicting: term removed
+    inconclusive: bounded effect reported
+- id: E13
+  question: How does downwind warming respond to heat at fixed wind?
+  hypotheses:
+  - H3
+  independent_variables:
+  - upwind heat
+  - wind speed
+  - distance
+  dependent_variables:
+  - downwind rise at intake height and 2 m
+  - elasticity e
+  controls:
+  - block geometry
+  configuration_and_sources: single roof-mounted block with receptor line
+  ranges: F** 0.003 to 1; x/H 1 to 30
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E04
+  - E07
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; local quadratic elasticity
+  baselines_or_alternatives: B3; B4; S02 Eq. 11
+  success_criteria: elasticity interval half-width at most 0.15
+  outputs: results/e13.parquet; Fig. 5a
+  interpretation:
+    supporting: downwind effect bounded
+    contradicting: campus size limited by accumulation; q_max revised
+    inconclusive: distance range stated
+- id: E14
+  question: Do block influences add linearly or through pooled buoyancy?
+  hypotheses:
+  - H7
+  independent_variables:
+  - number of blocks
+  - spacing
+  - arrangement
+  dependent_variables:
+  - block rise
+  - superposition error
+  controls:
+  - total heat and airflow
+  configuration_and_sources: 2 to 6 blocks in line, abreast and staggered
+  ranges: S/H 1 to 12; F** 0.01 to 0.5
+  numerical_method: ventles production settings (MANUAL 5.C)
+  prerequisites:
+  - E13
+  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; paired error comparison
+  baselines_or_alternatives: linear closure; pooled closure; root-sum-square closure
+  success_criteria: best closure error at most 20 percent of rise
+  outputs: results/e14.parquet; Fig. 5b
+  interpretation:
+    supporting: closure selected by held-out blocks
+    contradicting: no closure adequate; campus results bounded by the envelope
+    inconclusive: both closures carried
+- id: E15
+  question: What holds heat near the ground in the field data?
+  hypotheses:
+  - H8
+  independent_variables:
+  - mechanism switches M1 to M4
+  dependent_variables:
+  - downwind minus upwind temperature at 2 m
+  controls:
+  - published wind, time and distance
+  configuration_and_sources: S01 five traverses; generic blocks scaled to published capacity and area; load 40 to 100 percent
+  ranges: surface heat flux 0 to 350 W/m2; discharge fragmentation 1 to 64 sources; surface temperature contrast 0 to 5 K
+  numerical_method: ventles production settings (MANUAL 5.C); convective boundary layer runs at 10 m
+  prerequisites:
+  - E04
+  - E13
+  uncertainty_and_statistics: Monte Carlo over load, wind and layout class; no fitting
+  baselines_or_alternatives: S02 Eq. 11; B3; B4
+  success_criteria: each mechanism classed as sufficient, contributory or insufficient
+  outputs: results/e15.parquet; Fig. 6
+  interpretation:
+    supporting: a mechanism reaches the observed range alone
+    contradicting: none do; discrepancy reported
+    inconclusive: M1 and M4 not separated
+- id: E16
+  question: How well does the reduced-order model predict unseen arrays and which terms matter?
+  hypotheses: []
+  independent_variables:
+  - model variant
+  dependent_variables:
+  - RMSE
+  - FAC2
+  - bias
+  - coverage
+  controls:
+  - same held-out set
+  configuration_and_sources: 24 held-out C1 runs; held-out C3 blocks
+  ranges: as C1 and C3
+  numerical_method: ensemble sampler; Gaussian-process discrepancy
+  prerequisites:
+  - E05
+  - E07
+  - E08
+  - E09
+  - E13
+  - E14
+  uncertainty_and_statistics: interval coverage; bootstrap over runs
+  baselines_or_alternatives: B0 to B5; ablations of each term
+  success_criteria: MANUAL 8.3
+  outputs: results/e16.parquet; Fig. 7; Table 2
+  interpretation:
+    supporting: model admitted for E17 to E21
+    contradicting: downstream experiments use direct interpolation of simulations with wider intervals
+    inconclusive: terms with overlapping effect merged
+- id: E17
+  question: Are hot hours also high-interference hours?
+  hypotheses:
+  - H4
+  independent_variables:
+  - temperature percentile
+  - climate
+  dependent_variables:
+  - Omega
+  - wind distribution at hot hours
+  controls:
+  - array archetype fixed
+  configuration_and_sources: S19, nine stations, 2006 to 2025
+  ranges: base and dense archetypes; three orientations
+  numerical_method: tabulated reduced-order model
+  prerequisites:
+  - E16
+  uncertainty_and_statistics: block bootstrap by year
+  baselines_or_alternatives: wind shuffled within month
+  success_criteria: interval on Omega narrower than 0.15
+  outputs: results/e17.parquet; Fig. 8
+  interpretation:
+    supporting: design rise must be computed at hot-hour wind
+    contradicting: annual mean rise is an adequate design value
+    inconclusive: climates listed individually
+- id: E18
+  question: How much usable IT power is lost at fixed site power?
+  hypotheses:
+  - H5
+  independent_variables:
+  - case
+  - archetype
+  - plant type
+  dependent_variables:
+  - delta
+  - PUE at peak
+  - binding constraint
+  controls:
+  - site power, cooling service, supply temperature
+  configuration_and_sources: R1, R2, R3; S20 curves; S04 rating range
+  ranges: q 10 to 25 kW/m2; chilled water 12 to 25 C
+  numerical_method: explicit solution of THEORY Eq. 13
+  prerequisites:
+  - E16
+  - E17
+  uncertainty_and_statistics: joint sampling; archetype envelope
+  baselines_or_alternatives: B0; B1 allowances; B2
+  success_criteria: interval reported for every case
+  outputs: results/e18.parquet; Fig. 9; Table 3
+  interpretation:
+    supporting: allowance must be computed
+    contradicting: fixed small allowance is adequate
+    inconclusive: case left undetermined
+- id: E19
+  question: How does self-heating move the chiller-free limit?
+  hypotheses:
+  - H6
+  independent_variables:
+  - supply temperature
+  - heat density
+  - climate
+  dependent_variables:
+  - hours above T_b
+  - leverage ratio
+  - q_max
+  controls:
+  - approach temperature, dry-cooler size
+  configuration_and_sources: S19; dry-cooler model
+  ranges: supply 35, 40, 45 C; approach 4 to 8 K; q 3 to 25 kW/m2
+  numerical_method: monotone root finding
+  prerequisites:
+  - E16
+  - E17
+  uncertainty_and_statistics: block bootstrap; posterior
+  baselines_or_alternatives: B0; B1
+  success_criteria: q_max interval within a factor of 1.5 or reported as unbounded in domain
+  outputs: results/e19.parquet; Fig. 10
+  interpretation:
+    supporting: density becomes a siting variable
+    contradicting: ambient alone decides feasibility
+    inconclusive: climate-specific statement
+- id: E20
+  question: Which inputs and structural choices drive the uncertainty?
+  hypotheses: []
+  independent_variables:
+  - all inputs
+  - closure variants
+  dependent_variables:
+  - Morris measures
+  - Sobol indices
+  controls:
+  - joint climate group
+  configuration_and_sources: reduced-order model
+  ranges: MANUAL 9.1
+  numerical_method: Morris 20 trajectories; Sobol N = 2048
+  prerequisites:
+  - E16
+  uncertainty_and_statistics: 1000 bootstrap resamples
+  baselines_or_alternatives: one-at-a-time perturbation for comparison
+  success_criteria: index half-width at most 0.05
+  outputs: results/e20.parquet; Fig. S7
+  interpretation:
+    supporting: drivers ranked
+    contradicting: not applicable
+    inconclusive: increase N
+- id: E21
+  question: When should plants be consolidated and when dispersed?
+  hypotheses:
+  - H7
+  independent_variables:
+  - block count
+  - block length
+  - spacing
+  - orientation
+  dependent_variables:
+  - heat-weighted rise
+  - delta
+  - land use
+  controls:
+  - total heat, site area, bounds on access
+  configuration_and_sources: R1 to R3 heat scales; class 5 layouts
+  ranges: 2e5 layouts per case at most
+  numerical_method: exhaustive enumeration
+  prerequisites:
+  - E14
+  - E16
+  - E17
+  uncertainty_and_statistics: sign stability over posterior
+  baselines_or_alternatives: uniform dispersion; single block
+  success_criteria: 90 percent sign stability
+  outputs: results/e21.parquet; Fig. 11
+  interpretation:
+    supporting: design boundary reported
+    contradicting: single rule holds across the domain
+    inconclusive: band where sign is undetermined
+- id: E22
+  question: Do results transfer, and do negative controls stay null?
+  hypotheses:
+  - H1a
+  - H2
+  - H3
+  - H4
+  - H5
+  - H6
+  - H7
+  independent_variables:
+  - climate
+  - scale
+  - control type
+  dependent_variables:
+  - all headline quantities
+  controls:
+  - frozen model
+  configuration_and_sources: six transfer climates; 1 GW operator-neutral case; four negative controls of MANUAL 10
+  ranges: as the parent experiments
+  numerical_method: as the parent experiments
+  prerequisites:
+  - E08
+  - E17
+  - E18
+  - E19
+  - E21
+  uncertainty_and_statistics: as the parent experiments
+  baselines_or_alternatives: anchor cases
+  success_criteria: controls null within uncertainty; transfer differences explained by climate or scale
+  outputs: results/e22.parquet; Table S3
+  interpretation:
+    supporting: general conclusions retained
+    contradicting: conclusion downgraded to conditional
+    inconclusive: stated per case

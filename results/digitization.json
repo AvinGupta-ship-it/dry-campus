@@ -1,0 +1,12 @@
+{
+ "hall_waters": {
+  "grid_points": 30,
+  "axis_rms_decades": 0.0045469507286143495,
+  "model_check_bias_decades": -0.011804247271111538,
+  "model_check_rms_decades": 0.01965126597504225,
+  "points": 32
+ },
+ "condenser": {
+  "points": 20
+ }
+}

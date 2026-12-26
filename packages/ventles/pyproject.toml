@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77", "wheel", "numpy>=1.26"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ventles"
+version = "1.0.0"
+description = "Large-eddy simulation of heat-rejection arrays in the atmospheric surface layer"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{ name = "Avin Gupta" }]
+keywords = ["large-eddy simulation", "heat rejection", "air-cooled chiller", "recirculation", "data center"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX",
+  "Programming Language :: C",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = ["numpy>=1.26"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+ventles = "ventles.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ventles = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: verification runs longer than about ten seconds"]

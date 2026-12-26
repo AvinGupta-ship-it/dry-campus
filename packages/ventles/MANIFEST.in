@@ -1,0 +1,2 @@
+include csrc/*.h
+include LICENSE

@@ -1,0 +1,779 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Data contracts for drywake and ventles",
+ "description": "Temperatures in kelvin, power in watts, lengths in metres. Each record type is addressed as #/$defs/<name>.",
+ "$defs": {
+  "source_record": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^S[0-9]{2}$"
+    },
+    "citation": {
+     "type": "string"
+    },
+    "identifier": {
+     "type": "string"
+    },
+    "role": {
+     "type": "string"
+    },
+    "evidence_kind": {
+     "type": "string"
+    },
+    "access_date": {
+     "type": "string",
+     "format": "date"
+    },
+    "access_result": {
+     "type": "string"
+    },
+    "reading_depth": {
+     "type": "string"
+    },
+    "terms": {
+     "type": "string"
+    },
+    "limitations": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "citation",
+    "identifier",
+    "role",
+    "evidence_kind",
+    "access_date",
+    "access_result",
+    "reading_depth",
+    "terms",
+    "limitations"
+   ],
+   "additionalProperties": false
+  },
+  "context_record": {
+   "type": "object",
+   "properties": {
+    "record_id": {
+     "type": "string",
+     "pattern": "^C[0-9]{2}$"
+    },
+    "statement": {
+     "type": "string"
+    },
+    "scope": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "source_id": {
+     "type": "string"
+    },
+    "source_date": {
+     "type": "string"
+    },
+    "locator": {
+     "type": "string"
+    },
+    "evidence_class": {
+     "enum": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    "not_established": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "record_id",
+    "statement",
+    "scope",
+    "value",
+    "unit",
+    "source_id",
+    "source_date",
+    "locator",
+    "evidence_class",
+    "not_established"
+   ],
+   "additionalProperties": false
+  },
+  "parameter": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "evidence_class": {
+     "enum": [
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    },
+    "origin": {
+     "enum": [
+      "measurement",
+      "company_reported",
+      "published_simulation",
+      "published_specification",
+      "digitized",
+      "inference",
+      "assumption",
+      "new_simulation",
+      "model_prediction",
+      "derived"
+     ]
+    },
+    "source_id": {
+     "type": "string"
+    },
+    "uncertainty": {
+     "$ref": "#/$defs/uncertainty"
+    }
+   },
+   "required": [
+    "name",
+    "value",
+    "unit",
+    "evidence_class",
+    "origin",
+    "source_id",
+    "uncertainty"
+   ],
+   "additionalProperties": false
+  },
+  "uncertainty": {
+   "oneOf": [
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "normal"
+      },
+      "std": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     "required": [
+      "kind",
+      "std"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "lognormal"
+      },
+      "log_std": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     },
+     "required": [
+      "kind",
+      "log_std"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "uniform"
+      },
+      "low": {
+       "type": "number"
+      },
+      "high": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "kind",
+      "low",
+      "high"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "bounds"
+      },
+      "low": {
+       "type": "number"
+      },
+      "high": {
+       "type": "number"
+      }
+     },
+     "required": [
+      "kind",
+      "low",
+      "high"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "posterior"
+      },
+      "artifact": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "kind",
+      "artifact"
+     ],
+     "additionalProperties": false
+    },
+    {
+     "type": "object",
+     "properties": {
+      "kind": {
+       "const": "exact"
+      }
+     },
+     "required": [
+      "kind"
+     ],
+     "additionalProperties": false
+    }
+   ]
+  },
+  "archetype": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "length_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "width_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "height_m": {
+     "type": "number",
+     "minimum": 0
+    },
+    "mounting": {
+     "enum": [
+      "yard",
+      "roof"
+     ]
+    },
+    "heat_density_w_m2": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "air_rise_k": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "discharge_fraction": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "exclusiveMaximum": 1
+    },
+    "intake_height_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "lane_width_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "evidence_class": {
+     "enum": [
+      4,
+      5
+     ]
+    }
+   },
+   "required": [
+    "id",
+    "length_m",
+    "width_m",
+    "height_m",
+    "mounting",
+    "heat_density_w_m2",
+    "air_rise_k",
+    "discharge_fraction",
+    "intake_height_m",
+    "lane_width_m",
+    "evidence_class"
+   ],
+   "additionalProperties": false
+  },
+  "climate_hour": {
+   "type": "object",
+   "properties": {
+    "station_id": {
+     "type": "string"
+    },
+    "time_utc": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "t_dry_k": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 200,
+     "maximum": 335
+    },
+    "t_dew_k": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "wind_m_s": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 60
+    },
+    "direction_deg": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 360
+    },
+    "calm": {
+     "type": "boolean"
+    },
+    "ceiling_m": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "quality": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "station_id",
+    "time_utc",
+    "t_dry_k",
+    "t_dew_k",
+    "wind_m_s",
+    "direction_deg",
+    "calm",
+    "ceiling_m",
+    "quality"
+   ],
+   "additionalProperties": false
+  },
+  "les_case": {
+   "type": "object",
+   "properties": {
+    "case_id": {
+     "type": "string"
+    },
+    "campaign": {
+     "enum": [
+      "V",
+      "C1",
+      "C2",
+      "C3",
+      "C4"
+     ]
+    },
+    "split": {
+     "enum": [
+      "train",
+      "heldout",
+      "validation",
+      "convergence"
+     ]
+    },
+    "arrays": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/archetype"
+     }
+    },
+    "wind_m_s": {
+     "type": "number",
+     "minimum": 0
+    },
+    "direction_deg": {
+     "type": "number"
+    },
+    "roughness_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "surface_heat_flux_w_m2": {
+     "type": "number"
+    },
+    "buoyancy_on": {
+     "type": "boolean"
+    },
+    "subgrid": {
+     "enum": [
+      "smagorinsky",
+      "amd"
+     ]
+    },
+    "spacing_m": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "cells": {
+     "type": "array",
+     "items": {
+      "type": "integer"
+     },
+     "minItems": 3,
+     "maxItems": 3
+    },
+    "averaging_s": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "seed": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "case_id",
+    "campaign",
+    "split",
+    "arrays",
+    "wind_m_s",
+    "direction_deg",
+    "roughness_m",
+    "surface_heat_flux_w_m2",
+    "buoyancy_on",
+    "subgrid",
+    "spacing_m",
+    "cells",
+    "averaging_s",
+    "seed"
+   ],
+   "additionalProperties": false
+  },
+  "les_result": {
+   "type": "object",
+   "properties": {
+    "case_id": {
+     "type": "string"
+    },
+    "theta_mean_k": {
+     "type": "number"
+    },
+    "theta_worst_k": {
+     "type": "number"
+    },
+    "theta_mean_se_k": {
+     "type": "number",
+     "minimum": 0
+    },
+    "heat_closure": {
+     "type": "number",
+     "minimum": 0.98,
+     "maximum": 1.02
+    },
+    "inflow_theta_k": {
+     "type": "number"
+    },
+    "profile_artifact": {
+     "type": "string"
+    },
+    "manifest": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "case_id",
+    "theta_mean_k",
+    "theta_worst_k",
+    "theta_mean_se_k",
+    "heat_closure",
+    "inflow_theta_k",
+    "profile_artifact",
+    "manifest"
+   ],
+   "additionalProperties": false
+  },
+  "benchmark_point": {
+   "type": "object",
+   "properties": {
+    "benchmark_id": {
+     "type": "string"
+    },
+    "source_id": {
+     "type": "string"
+    },
+    "locator": {
+     "type": "string"
+    },
+    "quantity": {
+     "type": "string"
+    },
+    "value": {
+     "type": "number"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "std": {
+     "type": "number",
+     "minimum": 0
+    },
+    "conditions": {
+     "type": "object"
+    },
+    "origin": {
+     "enum": [
+      "measurement",
+      "company_reported",
+      "published_simulation",
+      "published_specification",
+      "digitized",
+      "inference",
+      "assumption",
+      "new_simulation",
+      "model_prediction",
+      "derived"
+     ]
+    },
+    "role": {
+     "enum": [
+      "validation",
+      "bound",
+      "context"
+     ]
+    }
+   },
+   "required": [
+    "benchmark_id",
+    "source_id",
+    "locator",
+    "quantity",
+    "value",
+    "unit",
+    "std",
+    "conditions",
+    "origin",
+    "role"
+   ],
+   "additionalProperties": false
+  },
+  "calibration_result": {
+   "type": "object",
+   "properties": {
+    "model_version": {
+     "type": "string"
+    },
+    "parameter": {
+     "type": "string"
+    },
+    "mean": {
+     "type": "number"
+    },
+    "ci95": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "identified": {
+     "type": "boolean"
+    },
+    "ess": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "training_cases_sha256": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "model_version",
+    "parameter",
+    "mean",
+    "ci95",
+    "identified",
+    "ess",
+    "training_cases_sha256"
+   ],
+   "additionalProperties": false
+  },
+  "prediction": {
+   "type": "object",
+   "properties": {
+    "target_id": {
+     "type": "string"
+    },
+    "quantity": {
+     "type": "string"
+    },
+    "unit": {
+     "type": "string"
+    },
+    "median": {
+     "type": "number"
+    },
+    "pi90": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "minItems": 2,
+     "maxItems": 2
+    },
+    "extrapolated": {
+     "type": "boolean"
+    },
+    "model_version": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "target_id",
+    "quantity",
+    "unit",
+    "median",
+    "pi90",
+    "extrapolated",
+    "model_version"
+   ],
+   "additionalProperties": false
+  },
+  "experiment": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^E[0-9]{2}$"
+    },
+    "parameters_file": {
+     "type": "string"
+    },
+    "results_file": {
+     "type": "string"
+    },
+    "decision": {
+     "enum": [
+      "supported",
+      "contradicted",
+      "inconclusive",
+      "not_applicable"
+     ]
+    },
+    "decision_rule": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "parameters_file",
+    "results_file",
+    "decision",
+    "decision_rule"
+   ],
+   "additionalProperties": false
+  },
+  "result_manifest": {
+   "type": "object",
+   "properties": {
+    "artifact": {
+     "type": "string"
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string"
+       },
+       "sha256": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "path",
+       "sha256"
+      ],
+      "additionalProperties": false
+     }
+    },
+    "code_version": {
+     "type": "string"
+    },
+    "parameters_file": {
+     "type": "string"
+    },
+    "seed": {
+     "type": "integer"
+    },
+    "platform": {
+     "type": "string"
+    },
+    "mode": {
+     "enum": [
+      "check",
+      "full"
+     ]
+    }
+   },
+   "required": [
+    "artifact",
+    "sha256",
+    "inputs",
+    "code_version",
+    "parameters_file",
+    "seed",
+    "platform",
+    "mode"
+   ],
+   "additionalProperties": false
+  }
+ }
+}
