@@ -478,7 +478,75 @@ def e14() -> list[Case]:
     return out
 
 
-ORDER = ("e08", "v3", "e07", "e09", "c1", "e13", "v5", "e12", "e14", "e11", "v6", "e10", "pitch")
+# Conditions of the field traverses whose facilities have a published capacity. Surface heat fluxes are estimates for the
+# date and hour. Building arrangements are generic and do not represent the facilities.
+FIELD = {
+    "a": {"wind": 2.1, "flux": 300.0, "temperature": 315.9, "heat": 220e6, "blocks": 8, "mixed": 1500.0},
+    "b": {"wind": 1.5, "flux": 250.0, "temperature": 312.3, "heat": 220e6, "blocks": 8, "mixed": 1000.0},
+    "e": {"wind": 1.5, "flux": 150.0, "temperature": 298.0, "heat": 47e6, "blocks": 1, "mixed": 700.0},
+}
+
+
+def e15() -> list[Case]:
+    """Plume of a facility in the daytime boundary layer, with one mechanism changed at a time.
+
+    The passive variant releases one thousandth of the heat, so that the plume is a tracer in unchanged turbulence. Its
+    rise is multiplied by 1000 in the analysis.
+    """
+    out = []
+    for tag, f in FIELD.items():
+        for variant in ("full", "neutral", "flat", "fragmented", "passive"):
+            top = 1.4 * f["mixed"] if variant != "neutral" else 700.0
+            g = Grid(3000.0, 1500.0, top, 15.0, 7.5, z_uniform_m=45.0, stretch=1.08, dz_max_m=45.0)
+            y0 = g.ny * g.dx_m / 2
+            if f["blocks"] == 8:
+                centres = [(700.0 + 300.0 * i, y0 + dy) for i in range(2) for dy in (-225.0, -75.0, 75.0, 225.0)]
+                size, edge = (150.0, 75.0), 1075.0
+            else:
+                centres, size, edge = [(850.0, y0)], (105.0, 60.0), 905.0
+            height = 7.5 if variant == "flat" else 15.0
+            blocks = tuple(Building(x, y, *size, height) for x, y in centres)
+            if variant == "fragmented":
+                blocks = tuple(
+                    Building(bx + dx, by + dy, 30.0, 30.0, 7.5)
+                    for bx, by in centres
+                    for dx in (-45.0, 45.0)
+                    for dy in (-37.5, 37.5)
+                )
+            releases = tuple(
+                SurfaceSource(
+                    n,
+                    f["heat"] * (1e-3 if variant == "passive" else 1.0) / len(blocks),
+                    roof=True,
+                    walls=variant == "fragmented",
+                )
+                for n in range(len(blocks))
+            )
+            rec = tuple(Receptor(f"d{d}", edge + d, y0, 300.0, 2.0) for d in (100, 200, 300, 400, 500, 800, 1200))
+            convective = variant != "neutral"
+            out.append(
+                Case(
+                    f"E15_{tag}_{variant}",
+                    g,
+                    f["wind"],
+                    0.3,
+                    f["temperature"],
+                    blocks,
+                    (),
+                    releases,
+                    rec,
+                    surface_heat_flux_w_m2=f["flux"] if convective else 0.0,
+                    mixed_layer_m=f["mixed"] if convective else 1000.0,
+                    spin_s=1400.0,
+                    average_s=1800.0,
+                    campaign="C4",
+                    split="validation",
+                )
+            )
+    return out
+
+
+ORDER = ("e08", "v3", "e07", "e09", "c1", "e13", "v5", "e12", "e14", "e11", "v6", "e15", "e10", "pitch")
 
 
 def by_name() -> dict[str, Case]:

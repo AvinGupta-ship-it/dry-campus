@@ -103,9 +103,7 @@ def load():
     """Return the compiled ``vl_run`` function."""
     spec = importlib.util.find_spec("ventles._kernel")
     if spec is None or spec.origin is None:
-        raise ImportError(
-            "the compiled ventles kernel was not found; reinstall the package"
-        )
+        raise ImportError("the compiled ventles kernel was not found; reinstall the package")
     function = ct.CDLL(spec.origin).vl_run
     function.argtypes = [ct.POINTER(Config), ct.POINTER(Result)]
     function.restype = ct.c_int

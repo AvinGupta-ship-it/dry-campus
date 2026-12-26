@@ -83,30 +83,21 @@ def log_law(
 
 def _quiet(grid: Grid, seed: int = 0, amplitude: float = 0.02) -> dict[str, np.ndarray]:
     rng = np.random.default_rng(seed)
-    noise = {
-        k: (amplitude * rng.uniform(-1, 1, grid.shape)).astype(np.float32)
-        for k in ("u", "v", "w")
-    }
+    noise = {k: (amplitude * rng.uniform(-1, 1, grid.shape)).astype(np.float32) for k in ("u", "v", "w")}
     return noise | {"s0": np.zeros(grid.shape, np.float32)}
 
 
-def _disc(
-    grid: Grid, x0: float, y0: float, z0: float, radius: float, depth: float
-) -> tuple[np.ndarray, float]:
+def _disc(grid: Grid, x0: float, y0: float, z0: float, radius: float, depth: float) -> tuple[np.ndarray, float]:
     """Flat indices of a cylindrical source and its volume."""
     x, y = np.meshgrid(grid.x - x0, grid.y - y0)
     layers = np.flatnonzero(np.abs(grid.z - z0) < depth / 2)
     mask = np.zeros(grid.shape, dtype=bool)
     mask[layers] = np.hypot(x, y) < radius
     index = np.flatnonzero(mask)
-    return index, float(
-        (np.broadcast_to(grid.dz[:, None, None], grid.shape)[mask]).sum() * grid.dx_m**2
-    )
+    return index, float((np.broadcast_to(grid.dz[:, None, None], grid.shape)[mask]).sum() * grid.dx_m**2)
 
 
-def round_plume(
-    spacing_m: float = 1.0, heat_k_m3_s: float = 900.0, closure: str = "smagorinsky"
-) -> dict[str, Any]:
+def round_plume(spacing_m: float = 1.0, heat_k_m3_s: float = 900.0, closure: str = "smagorinsky") -> dict[str, Any]:
     """Plume above a round source in still air: centreline velocity and temperature against height."""
     grid = Grid(
         108.0 * spacing_m,
@@ -154,9 +145,7 @@ def round_plume(
     )
     x, y = np.meshgrid(grid.x - centre, grid.y - centre)
     core = np.hypot(x, y) < 1.5 * spacing_m
-    wc = 0.5 * (
-        out["mean_w"][:-1, core].mean(axis=1) + out["mean_w"][1:, core].mean(axis=1)
-    )
+    wc = 0.5 * (out["mean_w"][:-1, core].mean(axis=1) + out["mean_w"][1:, core].mean(axis=1))
     sc = out["mean_s0"][:-1, core].mean(axis=1)
     z = grid.z[:-1]
     fit = (z > 6 * radius) & (z < 0.7 * grid.height_m)
@@ -181,14 +170,8 @@ def round_plume(
         "temperature_exponent_no_offset": float(slopes(0.0)[1]),
         "velocity_exponent_no_offset": float(slopes(0.0)[0]),
         "temperature_exponent": float(table[pick, 1]),
-        "velocity_coefficient": float(
-            np.mean(wc[fit] * ((z[fit] + usable[pick]) / flux) ** (1 / 3))
-        ),
-        "temperature_coefficient": float(
-            np.mean(
-                GBETA * sc[fit] * (z[fit] + usable[pick]) ** (5 / 3) / flux ** (2 / 3)
-            )
-        ),
+        "velocity_coefficient": float(np.mean(wc[fit] * ((z[fit] + usable[pick]) / flux) ** (1 / 3))),
+        "temperature_coefficient": float(np.mean(GBETA * sc[fit] * (z[fit] + usable[pick]) ** (5 / 3) / flux ** (2 / 3))),
     }
 
 
@@ -242,17 +225,13 @@ def bent_plume(
         wall_limit=0.0,
     )
     weight = out["mean_s0"] * grid.dz[:, None, None]
-    height = (weight * grid.z[:, None, None]).sum(axis=(0, 1)) / weight.sum(
-        axis=(0, 1)
-    ) - z0
+    height = (weight * grid.z[:, None, None]).sum(axis=(0, 1)) / weight.sum(axis=(0, 1)) - z0
     x = grid.x - x0
     flux = GBETA * heat_k_m3_s / np.pi
     scale = flux / wind_m_s**3
     fit = (x > 6 * 2.5 * s) & (x < 0.8 * length - x0)
     exponent, _ = np.polyfit(np.log(x[fit]), np.log(height[fit]), 1)
-    coefficient_13 = float(
-        np.mean(height[fit] / (scale ** (1 / 3) * x[fit] ** (2 / 3)))
-    )
+    coefficient_13 = float(np.mean(height[fit] / (scale ** (1 / 3) * x[fit] ** (2 / 3))))
     return {
         "x": x,
         "rise": height,

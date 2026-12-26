@@ -105,9 +105,7 @@ class Raster:
     array_masks: list[np.ndarray]
 
 
-def _local(
-    grid: Grid, x0: float, y0: float, angle_deg: float
-) -> tuple[np.ndarray, np.ndarray]:
+def _local(grid: Grid, x0: float, y0: float, angle_deg: float) -> tuple[np.ndarray, np.ndarray]:
     """Plan coordinates of cell centres in the frame of a rotated object. Shapes are (ny, nx)."""
     a = np.deg2rad(angle_deg)
     dx, dy = np.meshgrid(grid.x - x0, grid.y - y0)
@@ -136,9 +134,7 @@ def rasterize(
         layers = _layers(grid, 0.0, b.height_m)
         if not plan.any() or not len(layers):
             raise CaseError("a building is not resolved on the grid")
-        kind[np.ix_(layers, np.arange(grid.ny), np.arange(grid.nx))] |= plan.astype(
-            np.uint8
-        )
+        kind[np.ix_(layers, np.arange(grid.ny), np.arange(grid.nx))] |= plan.astype(np.uint8)
         footprints.append(plan)
 
     probes, owner, unit, heat, masks = [], [], [], 0.0, []
@@ -146,9 +142,7 @@ def rasterize(
     for number, a in enumerate(arrays):
         lx, ly = _local(grid, a.x_m, a.y_m, a.angle_deg)
         along = lx + a.rows * a.pitch_m / 2
-        inside = (
-            (along >= 0) & (along < a.rows * a.pitch_m) & (np.abs(ly) < a.width_m / 2)
-        )
+        inside = (along >= 0) & (along < a.rows * a.pitch_m) & (np.abs(ly) < a.width_m / 2)
         strip = inside & (np.mod(along, a.pitch_m) < a.strip_m - 1e-9)
         masks.append(inside)
         low = _layers(grid, a.base_m, a.base_m + a.intake_m)
@@ -158,11 +152,7 @@ def rasterize(
             low = np.arange(max(0, cas[0] - 1), cas[0]) if len(cas) else cas
         if not strip.any() or not len(low) or not len(cas):
             raise CaseError("an array is not resolved on the grid")
-        if (
-            a.strip_m < 2 * grid.dx_m - 1e-9
-            or a.lane_m < 2 * grid.dx_m - 1e-9
-            and a.lane_m > 0
-        ):
+        if a.strip_m < 2 * grid.dx_m - 1e-9 or (a.lane_m < 2 * grid.dx_m - 1e-9 and a.lane_m > 0):
             raise CaseError("strips and lanes need at least two cells")
         w = a.airflow_m3_s / (strip.sum() * column)
         depth = grid.dz[cas].sum()
@@ -173,20 +163,12 @@ def rasterize(
             speed[k][strip] = w
             rate[k][strip] += w * a.air_rise_k / depth
         if a.screen_m > 0:
-            ring = (
-                (np.abs(lx) < a.rows * a.pitch_m / 2 + grid.dx_m)
-                & (np.abs(ly) < a.width_m / 2 + grid.dx_m)
-                & ~inside
-            )
+            ring = (np.abs(lx) < a.rows * a.pitch_m / 2 + grid.dx_m) & (np.abs(ly) < a.width_m / 2 + grid.dx_m) & ~inside
             start = cas[0] if a.intake == "deck" else cas[-1] + 1
-            for k in _layers(
-                grid, grid.z_face[start], grid.z_face[cas[-1] + 1] + a.screen_m
-            ):
+            for k in _layers(grid, grid.z_face[start], grid.z_face[cas[-1] + 1] + a.screen_m):
                 kind[k][ring] = 1
         j, i = np.nonzero(strip)
-        probes.append(
-            np.ravel_multi_index((np.full(len(i), low[-1]), j, i), grid.shape)
-        )
+        probes.append(np.ravel_multi_index((np.full(len(i), low[-1]), j, i), grid.shape))
         owner.append(np.full(len(i), number))
         row = np.floor(along[strip] / a.pitch_m).astype(int)
         segment = np.floor((ly[strip] + a.width_m / 2) / a.unit_length_m).astype(int)
@@ -216,15 +198,9 @@ def rasterize(
         w_unit=speed,
         source_index=index.astype(np.int64),
         source_rate=rate.ravel()[index].astype(np.float32),
-        probe_index=np.concatenate(probes).astype(np.int64)
-        if probes
-        else np.zeros(0, np.int64),
-        probe_array=np.concatenate(owner).astype(np.int32)
-        if owner
-        else np.zeros(0, np.int32),
-        probe_unit=np.concatenate(unit).astype(np.int64)
-        if unit
-        else np.zeros(0, np.int64),
+        probe_index=np.concatenate(probes).astype(np.int64) if probes else np.zeros(0, np.int64),
+        probe_array=np.concatenate(owner).astype(np.int32) if owner else np.zeros(0, np.int32),
+        probe_unit=np.concatenate(unit).astype(np.int64) if unit else np.zeros(0, np.int64),
         heat_k_m3_s=heat,
         array_masks=masks,
     )

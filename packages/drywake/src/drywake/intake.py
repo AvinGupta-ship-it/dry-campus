@@ -53,7 +53,8 @@ class IntakeClosure:
     depth: Depth = "constant"
 
     def updated(self, values: Mapping[str, float]) -> IntakeClosure:
-        return replace(self, **values)
+        changes: dict[str, Any] = dict(values)
+        return replace(self, **changes)
 
     @staticmethod
     def names() -> tuple[str, ...]:

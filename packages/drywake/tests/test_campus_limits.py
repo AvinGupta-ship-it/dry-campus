@@ -63,7 +63,7 @@ def test_wake_decays_off_axis():
 def test_density_limit_brackets_the_allowance():
     hours = record()
     plant = DryPlant(40.0)
-    layout = lambda q: Array(60, 60, q * 3600, intake_height_m=2.0)  # noqa: E731
+    layout = lambda q: Array(60, 60, q * 3600, intake_height_m=2.0)
     base = exceedance_hours(hours.t_c, 0.0, plant.limit_c)
     limit = chiller_free_density(plant, hours, layout, base * 1.6 + 5, closure=K)
     assert limit.feasible and limit.heat_density_w_m2 is not None

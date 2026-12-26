@@ -17,10 +17,9 @@ def write(result: Result, directory: str | Path) -> Path:
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=True)
     arrays = root / f"{result.case.name}.npz"
-    units = {
-        f"units_{n}": u.astype(np.float32) for n, u in enumerate(result.unit_rise_k)
-    }
-    np.savez_compressed(arrays, series=result.series, **units, **result.maps)
+    units = {f"units_{n}": u.astype(np.float32) for n, u in enumerate(result.unit_rise_k)}
+    contents: dict[str, Any] = {"series": result.series, **units, **result.maps}
+    np.savez_compressed(arrays, **contents)
     summary = result.summary()
     summary["profile_artifact"] = arrays.name
     summary["profile_sha256"] = hashlib.sha256(arrays.read_bytes()).hexdigest()

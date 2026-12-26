@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 
 from . import _library
-from .case import KAPPA, Case
+from .case import GRAVITY, KAPPA, Case
 from .errors import ConvergenceError
 from .geometry import Raster, rasterize
 from .grid import Grid
@@ -86,9 +86,7 @@ def _call(
     if r.status == 1:
         raise ConvergenceError(f"integration diverged after {r.steps} steps")
     if r.status == 2:
-        raise ConvergenceError(
-            "wall-clock limit reached before the averaging window was complete"
-        )
+        raise ConvergenceError("wall-clock limit reached before the averaging window was complete")
     if r.status == 3:
         raise MemoryError("kernel allocation failed")
     out["series"] = out["series"][: r.series_count]
@@ -141,9 +139,7 @@ def _refine(coarse: np.ndarray, source: Grid, target: Grid) -> np.ndarray:
     return out.astype(np.float32)
 
 
-def precursor(
-    grid: Grid, roughness_m: float, closure: str = "smagorinsky", *, cache: bool = True
-) -> np.ndarray:
+def precursor(grid: Grid, roughness_m: float, closure: str = "smagorinsky", *, cache: bool = True) -> np.ndarray:
     """Developed neutral surface-layer turbulence as fluctuations over the friction velocity, shape (3, nz, ny, nx).
 
     The flow is Reynolds-number independent, so one field serves every wind speed on the same grid and roughness.
@@ -163,10 +159,7 @@ def precursor(
             3,
         )
     )
-    path = (
-        _cache_directory()
-        / f"precursor-{hashlib.sha256(key.encode()).hexdigest()[:20]}.npy"
-    )
+    path = _cache_directory() / f"precursor-{hashlib.sha256(key.encode()).hexdigest()[:20]}.npy"
     with open(path.with_suffix(".lock"), "w") as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)
         if not path.exists():
@@ -179,9 +172,7 @@ def precursor(
 def _develop(grid: Grid, roughness_m: float, closure: str) -> np.ndarray:
     """Integrate the empty domain until the turbulence is developed."""
     ustar = 0.5
-    target = (
-        ustar / KAPPA * np.log(np.maximum(grid.z, 1.01 * roughness_m) / roughness_m)
-    )
+    target = ustar / KAPPA * np.log(np.maximum(grid.z, 1.01 * roughness_m) / roughness_m)
     depth = min(grid.height_m, 100.0)
     if grid.dx_m < 1.2:
         base = float(max(grid.z[0] * 2, 1.0))
@@ -198,9 +189,7 @@ def _develop(grid: Grid, roughness_m: float, closure: str) -> np.ndarray:
     else:
         rng = np.random.default_rng(1)
         shape = 2.5 * ustar * np.exp(-grid.z / 60.0)[:, None, None]
-        start = np.stack(
-            [a * shape * rng.uniform(-1, 1, grid.shape) for a in (1.0, 1.0, 0.5)]
-        ).astype(np.float32)
+        start = np.stack([a * shape * rng.uniform(-1, 1, grid.shape) for a in (1.0, 1.0, 0.5)]).astype(np.float32)
         turnovers = 4.0
     fields = {
         "u": np.ascontiguousarray(start[0] + target[:, None, None], dtype=np.float32),
@@ -236,13 +225,86 @@ def _develop(grid: Grid, roughness_m: float, closure: str) -> np.ndarray:
         budget_column=grid.nx // 2,
         wall_limit=0.0,
     )
-    mean = [
-        f.mean(axis=(1, 2), keepdims=True)
-        for f in (fields["u"], fields["v"], fields["w"])
-    ]
-    return np.stack(
-        [(fields[n] - m) / ustar for n, m in zip(("u", "v", "w"), mean, strict=True)]
-    ).astype(np.float32)
+    mean = [f.mean(axis=(1, 2), keepdims=True) for f in (fields["u"], fields["v"], fields["w"])]
+    return np.stack([(fields[n] - m) / ustar for n, m in zip(("u", "v", "w"), mean, strict=True)]).astype(np.float32)
+
+
+INVERSION_K_M = 0.01
+
+
+def convective_precursor(case: Case, duration_s: float = 4000.0) -> dict[str, np.ndarray]:
+    """Convective boundary layer without arrays: velocity and background temperature after ``duration_s``.
+
+    The mixed layer is capped by a stable gradient. The plane-mean wind is relaxed to the wind profile of the case,
+    which is held constant above 100 m.
+    """
+    g = case.grid
+    key = repr(
+        (
+            g.nx,
+            g.ny,
+            g.dx_m,
+            g.z_face.round(6).tolist(),
+            case.roughness_m,
+            case.closure,
+            case.wind_m_s,
+            case.surface_heat_flux_w_m2,
+            case.mixed_layer_m,
+            case.temperature_k,
+            duration_s,
+            1,
+        )
+    )
+    path = _cache_directory() / f"convective-{hashlib.sha256(key.encode()).hexdigest()[:20]}.npz"
+    with open(path.with_suffix(".lock"), "w") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        if not path.exists():
+            rng = np.random.default_rng(1)
+            target = case.wind_profile(np.minimum(g.z, 100.0))
+            decay = np.exp(-g.z / 300.0)[:, None, None]
+            noise = [(0.5 * decay * rng.uniform(-1, 1, g.shape)).astype(np.float32) for _ in range(4)]
+            background = INVERSION_K_M * np.maximum(g.z - case.mixed_layer_m, 0.0)
+            fields = {
+                "u": (target[:, None, None] + noise[0]).astype(np.float32),
+                "v": noise[1],
+                "w": noise[2],
+                "s0": np.zeros(g.shape, np.float32),
+                "s1": (background[:, None, None] + 0.2 * noise[3]).astype(np.float32),
+            }
+            code, coefficient = CLOSURES[case.closure]
+            _call(
+                g,
+                fields,
+                (),
+                0,
+                z0=case.roughness_m,
+                gbeta=GRAVITY / case.temperature_k,
+                u_target=target,
+                force_x=0.0,
+                fringe_start=g.nx,
+                fringe_rate=0.0,
+                nudge_rate=1 / 600.0,
+                smagorinsky=coefficient,
+                closure=code,
+                prandtl_t=case.prandtl_t,
+                courant=case.courant,
+                dt_max=10.0,
+                n_scalars=2,
+                surface_flux=case.surface_kinematic_flux,
+                sponge_base=1.2 * case.mixed_layer_m,
+                sponge_rate=0.01,
+                t_spin=duration_s,
+                t_average=0.0,
+                t_series=1e9,
+                budget_column=g.nx // 2,
+                wall_limit=0.0,
+            )
+            temporary = path.with_suffix(".tmp.npz")
+            contents: dict[str, Any] = {k: fields[k] for k in ("u", "v", "w", "s1")}
+            np.savez(temporary, **contents)
+            temporary.replace(path)
+    with np.load(path) as data:
+        return {k: data[k] for k in data.files}
 
 
 @dataclass
@@ -291,9 +353,7 @@ def _receptor_cells(case: Case) -> list[np.ndarray]:
         i = int(np.argmin(np.abs(g.x - r.x_m)))
         j = np.flatnonzero(np.abs(g.y - r.y_m) <= r.width_m / 2)
         j = j if len(j) else np.array([int(np.argmin(np.abs(g.y - r.y_m)))])
-        out.append(
-            np.ravel_multi_index((np.full(len(j), k), j, np.full(len(j), i)), g.shape)
-        )
+        out.append(np.ravel_multi_index((np.full(len(j), k), j, np.full(len(j), i)), g.shape))
     return out
 
 
@@ -302,34 +362,24 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
     g = case.grid
     raster: Raster = rasterize(g, case.buildings, case.arrays, case.releases)
     target = case.wind_profile(g.z)
-    if case.inflow == "turbulent":
-        turbulence = precursor(g, case.roughness_m, case.closure) * np.float32(
-            case.friction_velocity
-        )
-        offset = np.random.default_rng(case.seed).integers(0, (g.ny, g.nx))
-        turbulence = np.ascontiguousarray(
-            np.roll(turbulence, tuple(offset), axis=(2, 3))
-        )
+    convective = case.surface_heat_flux_w_m2 > 0
+    series_step = 10.0 if convective else SERIES_STEP_S
+    inflow: tuple[np.ndarray, ...] | None = None
+    if convective:
+        target = case.wind_profile(np.minimum(g.z, 100.0))
+        fields = convective_precursor(case) | {"s0": np.zeros(g.shape, np.float32)}
     else:
-        turbulence = np.zeros((3, *g.shape), np.float32)
-    inflow = (
-        turbulence[0] + target[:, None, None].astype(np.float32),
-        turbulence[1],
-        turbulence[2],
-    )
-    fields = {
-        "u": inflow[0].copy(),
-        "v": inflow[1].copy(),
-        "w": inflow[2].copy(),
-        "s0": np.zeros(g.shape, np.float32),
-    }
+        if case.inflow == "turbulent":
+            turbulence = precursor(g, case.roughness_m, case.closure) * np.float32(case.friction_velocity)
+            offset = np.random.default_rng(case.seed).integers(0, (g.ny, g.nx))
+            turbulence = np.ascontiguousarray(np.roll(turbulence, tuple(offset), axis=(2, 3)))
+        else:
+            turbulence = np.zeros((3, *g.shape), np.float32)
+        inflow = (turbulence[0] + target[:, None, None].astype(np.float32), turbulence[1], turbulence[2])
+        fields = {"u": inflow[0].copy(), "v": inflow[1].copy(), "w": inflow[2].copy(), "s0": np.zeros(g.shape, np.float32)}
     receptors = _receptor_cells(case)
     n_arrays = len(case.arrays)
-    index = (
-        np.concatenate([raster.probe_index, *receptors])
-        if receptors
-        else raster.probe_index
-    )
+    index = np.concatenate([raster.probe_index, *receptors]) if receptors else raster.probe_index
     group = np.concatenate(
         [
             raster.probe_array,
@@ -339,7 +389,7 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
     n_group = n_arrays + len(receptors)
     code, coefficient = CLOSURES[case.closure]
     length = g.nx * g.dx_m
-    fringe = int(round(g.nx * (1 - case.fringe_fraction)))
+    fringe = round(g.nx * (1 - case.fringe_fraction))
     speed = max(case.wind_m_s, 1.0)
     out = _call(
         g,
@@ -360,11 +410,11 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
         closure=code,
         prandtl_t=case.prandtl_t,
         courant=case.courant,
-        dt_max=2.0,
-        n_scalars=1,
-        surface_flux=0.0,
-        sponge_base=0.75 * g.z_face[-1],
-        sponge_rate=0.05,
+        dt_max=10.0 if convective else 2.0,
+        n_scalars=2 if convective else 1,
+        surface_flux=case.surface_kinematic_flux,
+        sponge_base=1.2 * case.mixed_layer_m if convective else 0.75 * g.z_face[-1],
+        sponge_rate=0.01 if convective else 0.05,
         cell_type=raster.cell_type,
         w_unit=raster.w_unit,
         source_index=raster.source_index,
@@ -373,11 +423,11 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
         probe_group=group,
         t_spin=case.spin_time,
         t_average=case.average_s,
-        t_series=SERIES_STEP_S,
+        t_series=series_step,
         budget_column=fringe - 2,
         wall_limit=wall_limit_s,
     )
-    start = int(np.ceil(case.spin_time / SERIES_STEP_S))
+    start = int(np.ceil(case.spin_time / series_step))
     window = out["series"][start:]
     means, worst, errors, units = [], [], [], []
     n_probe = len(raster.probe_index)
@@ -388,12 +438,12 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
         per_unit = np.array([values[labels == u].mean() for u in np.unique(labels)])
         means.append(values.mean())
         worst.append(per_unit.max())
-        errors.append(mean_error(window[:, a], SERIES_STEP_S))
+        errors.append(mean_error(window[:, a], series_step))
         units.append(per_unit)
     offset, rec, rec_error = n_probe, {}, {}
     for n, (r, cells) in enumerate(zip(case.receptors, receptors, strict=True)):
         rec[r.name] = float(out["probe_mean"][offset : offset + len(cells)].mean())
-        rec_error[r.name] = mean_error(window[:, n_arrays + n], SERIES_STEP_S)
+        rec_error[r.name] = mean_error(window[:, n_arrays + n], series_step)
         offset += len(cells)
     mean_s, mean_u, mean_w = out["mean_s0"], out["mean_u"], out["mean_w"]
     inlet = mean_s[: max(1, int(np.searchsorted(g.z, 20.0))), :, : max(2, g.nx // 40)]
@@ -401,10 +451,7 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
     upwind = mean_u[:, :, : max(2, g.nx // 20)].mean(axis=(1, 2))
     wind10 = float(np.interp(10.0, g.z[k10 - 1 : k10 + 1], upwind[k10 - 1 : k10 + 1]))
     closure = (
-        (out["heat_flux"] + out["storage_rate"] + out["sponge_heat"])
-        / raster.heat_k_m3_s
-        if raster.heat_k_m3_s
-        else 1.0
+        (out["heat_flux"] + out["storage_rate"] + out["sponge_heat"]) / raster.heat_k_m3_s if raster.heat_k_m3_s else 1.0
     )
     maps: dict[str, np.ndarray] = {}
     if keep_maps:
@@ -427,33 +474,15 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
         }
         if n_probe:
             k_in = int(np.unravel_index(raster.probe_index[0], g.shape)[0])
-            k_out = (
-                int(
-                    np.flatnonzero(
-                        raster.cell_type[:, raster.array_masks[0]].max(axis=1) == 2
-                    )[-1]
-                )
-                + 1
-            )
-            low = int(
-                np.searchsorted(
-                    g.z_face, g.z_face[k_in + 1] - case.arrays[0].intake_m + 1e-6
-                )
-            )
+            k_out = int(np.flatnonzero(raster.cell_type[:, raster.array_masks[0]].max(axis=1) == 2)[-1]) + 1
+            low = int(np.searchsorted(g.z_face, g.z_face[k_in + 1] - case.arrays[0].intake_m + 1e-6))
             maps["theta_xy_intake"] = mean_s[k_in]
             maps["theta_xy_above"], maps["w_xy_above"] = mean_s[k_out], mean_w[k_out]
-            maps["flux_xy_intake"] = (
-                mean_u[low : k_in + 1] * g.dz[low : k_in + 1, None, None]
-            ).sum(axis=0)
-            maps["intake_mask"] = np.isin(
-                np.arange(g.nx * g.ny) + k_in * g.nx * g.ny, raster.probe_index
-            ).reshape(g.ny, g.nx)
-        maps = {
-            k: v.astype(
-                np.uint8 if v.dtype == np.uint8 or v.dtype == bool else np.float32
+            maps["flux_xy_intake"] = (mean_u[low : k_in + 1] * g.dz[low : k_in + 1, None, None]).sum(axis=0)
+            maps["intake_mask"] = np.isin(np.arange(g.nx * g.ny) + k_in * g.nx * g.ny, raster.probe_index).reshape(
+                g.ny, g.nx
             )
-            for k, v in maps.items()
-        }
+        maps = {k: v.astype(np.uint8 if v.dtype == np.uint8 or v.dtype == bool else np.float32) for k, v in maps.items()}
     keys = (
         "averaged_time",
         "dt_mean",
@@ -463,11 +492,7 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
         "steps",
     )
     diagnostics = {k: float(out[k]) for k in keys} | {"cells": float(g.cells)}
-    diagnostics |= {
-        "sponge_fraction": float(out["sponge_heat"] / raster.heat_k_m3_s)
-        if raster.heat_k_m3_s
-        else 0.0
-    }
+    diagnostics |= {"sponge_fraction": float(out["sponge_heat"] / raster.heat_k_m3_s) if raster.heat_k_m3_s else 0.0}
     return Result(
         case,
         np.array(means),

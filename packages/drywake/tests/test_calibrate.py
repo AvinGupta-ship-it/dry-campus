@@ -24,7 +24,7 @@ def problem():
     x = np.linspace(1, 5, 40)
     y = np.log(2.0 * x**0.7) + 0.05 * rng.standard_normal(40)
     prior = Prior(("a", "b"), np.array([1.0, 1.0]), np.array([1.0, 1.0]), (np.array([0.05, 0.05]), np.array([20.0, 20.0])))
-    model = lambda p: p[..., :1] + np.exp(p[..., 1:2]) * np.log(x)  # noqa: E731
+    model = lambda p: p[..., :1] + np.exp(p[..., 1:2]) * np.log(x)
     return x, y, prior, model
 
 
@@ -32,7 +32,7 @@ def test_sampler_map_and_laplace_agree():
     _, y, prior, model = problem()
     log_posterior = lambda p: np.where(
         np.isfinite(prior.logpdf(p)), prior.logpdf(p) + student_t_loglik(model(p) - y, 0.05), -np.inf
-    )  # noqa: E731
+    )
     mode = maximum_a_posteriori(lambda p: (model(p) - y) / 0.05, prior, 5)
     assert np.exp(mode) == pytest.approx([2.0, 0.7], rel=0.05)
     chain = ensemble_sample(log_posterior, mode, 0.02, walkers=32, steps=4000, burn=500)
@@ -45,7 +45,7 @@ def test_sampler_map_and_laplace_agree():
 def test_profile_flags_an_unused_constant():
     _, y, prior, model = problem()
     bounds = (np.append(prior.bounds[0], 0.1), np.append(prior.bounds[1], 10.0))
-    objective = lambda p: -float(student_t_loglik((model(p[None]) - y), 0.05)[0])  # noqa: E731
+    objective = lambda p: -float(student_t_loglik((model(p[None]) - y), 0.05)[0])
     mode = np.append(maximum_a_posteriori(lambda p: (model(p) - y) / 0.05, prior, 3), 0.0)
     assert profile_interval(objective, mode, 0, "a", bounds).identified
     unused = profile_interval(objective, mode, 2, "c", bounds)

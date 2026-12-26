@@ -2,7 +2,6 @@
 
 import numpy as np
 import pytest
-
 from ventles import Building, Case, Compound, Grid
 from ventles.run import _call, run
 
@@ -68,15 +67,10 @@ def taylor_green(n, plane, viscosity=0.05, time=20.0):
 
         def exact(t):
             f = np.exp(-2 * viscosity * k * k * t)
-            u = drift + f * np.sin(k * (xf - drift * t))[None, None, :] * np.cos(
-                k * yc
-            )[None, :, None] * np.ones((g.nz, 1, 1))
-            v = (
-                -f
-                * np.cos(k * (xc - drift * t))[None, None, :]
-                * np.sin(k * yf)[None, :, None]
-                * np.ones((g.nz, 1, 1))
+            u = drift + f * np.sin(k * (xf - drift * t))[None, None, :] * np.cos(k * yc)[None, :, None] * np.ones(
+                (g.nz, 1, 1)
             )
+            v = -f * np.cos(k * (xc - drift * t))[None, None, :] * np.sin(k * yf)[None, :, None] * np.ones((g.nz, 1, 1))
             return u, v, np.zeros(g.shape)
     else:
 
@@ -93,9 +87,7 @@ def taylor_green(n, plane, viscosity=0.05, time=20.0):
     u, v, w = exact(0.0)
     fields, out = solve(g, u, v, w, smagorinsky=viscosity, t_spin=time)
     end = exact(time)
-    error = np.sqrt(
-        sum(np.mean((fields[c] - e) ** 2) for c, e in zip("uvw", end, strict=True))
-    )
+    error = np.sqrt(sum(np.mean((fields[c] - e) ** 2) for c, e in zip("uvw", end, strict=True)))
     return error, out
 
 
@@ -131,24 +123,16 @@ def advect(n):
     g = uniform_grid(n, 8)
     kx = 2 * np.pi / 64.0
     s = lambda t: (
-        (
-            np.sin(kx * (g.x - t))[None, None, :]
-            * np.cos(kx * (g.y - 0.5 * t))[None, :, None]
-        )
-        * np.ones((g.nz, 1, 1))
+        (np.sin(kx * (g.x - t))[None, None, :] * np.cos(kx * (g.y - 0.5 * t))[None, :, None]) * np.ones((g.nz, 1, 1))
     )
-    fields, _ = solve(
-        g, np.ones(g.shape), 0.5 * np.ones(g.shape), None, s(0), t_spin=32.0
-    )
+    fields, _ = solve(g, np.ones(g.shape), 0.5 * np.ones(g.shape), None, s(0), t_spin=32.0)
     return np.sqrt(np.mean((fields["s0"] - s(32.0)) ** 2))
 
 
 def test_scalar_advection_order_and_bounds():
     assert np.log2(advect(32) / advect(64)) > 1.8
     g = uniform_grid(32, 8)
-    box = (
-        (np.abs(g.x - 32) < 10)[None, None, :] & (np.abs(g.y - 32) < 10)[None, :, None]
-    ) * np.ones((g.nz, 1, 1))
+    box = ((np.abs(g.x - 32) < 10)[None, None, :] & (np.abs(g.y - 32) < 10)[None, :, None]) * np.ones((g.nz, 1, 1))
     fields, _ = solve(g, np.ones(g.shape), np.ones(g.shape), None, box, t_spin=20.0)
     assert fields["s0"].min() > -1e-3 and fields["s0"].max() < 1 + 1e-3
     assert fields["s0"].sum() == pytest.approx(box.sum(), rel=1e-5)
@@ -160,12 +144,7 @@ def test_internal_wave_frequency():
     k, m, n2 = 2 * np.pi / 64, np.pi / 64, 0.01
     omega = np.sqrt(n2) * k / np.hypot(k, m)
     gbeta = 0.03
-    amplitude = (
-        0.02
-        * np.cos(k * g.x)[None, None, :]
-        * np.sin(m * g.z)[:, None, None]
-        * np.ones((1, g.ny, 1))
-    )
+    amplitude = 0.02 * np.cos(k * g.x)[None, None, :] * np.sin(m * g.z)[:, None, None] * np.ones((1, g.ny, 1))
     strat = np.full(g.nz + 1, n2 / gbeta)
     period = 2 * np.pi / omega
     fields, _ = solve(
@@ -187,9 +166,7 @@ def test_internal_wave_frequency():
         t_spin=period / 2,
         dt_max=0.2,
     )
-    assert np.sum(fields["s1"] * amplitude) / np.sum(amplitude**2) == pytest.approx(
-        -1.0, abs=0.02
-    )
+    assert np.sum(fields["s1"] * amplitude) / np.sum(amplitude**2) == pytest.approx(-1.0, abs=0.02)
 
 
 def test_buoyant_acceleration_of_uniform_layer():
