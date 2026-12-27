@@ -2,6 +2,11 @@
 
 The casing cells are removed from the mesh. Their lower faces form an outflow patch at the unit airflow and their
 upper faces an inflow patch whose temperature is that of the matching lower face plus the unit air temperature rise.
+
+Momentum advection is the blend of 75 percent central and 25 percent second-order upwind that is common in large-eddy
+simulation with this code. A pure central scheme on the collocated grid leaves the velocity at the centres of the cells
+below the casing and next to the ground undamped. For the same reason a porous resistance acts on the vertical component
+in the cells below the casing. It does not change the airflow, which the boundary fixes.
 """
 
 from __future__ import annotations
@@ -10,7 +15,7 @@ import argparse
 from pathlib import Path
 
 import numpy as np
-from ventles import Case, rasterize
+from ventles import Case, precursor, rasterize
 
 HEADER = "FoamFile\n{{\n    version 2.0;\n    format ascii;\n    class {cls};\n    object {obj};\n}}\n"
 
@@ -87,8 +92,51 @@ def mesh(case: Case, columns: int, root: Path) -> dict[str, int]:
     write(where / "owner", "labelList", listing([str(o) for o in owner]))
     write(where / "neighbour", "labelList", listing([str(f[1]) for f in inner]))
     write(where / "boundary", "polyBoundaryMesh", listing(boundary))
+    below = np.zeros(keep.shape, dtype=bool)
+    below[:-1] = keep[:-1] & (kind[1:] == 2)
+    zone = label[below]
+    write(where / "cellZones", "regIOobject", "1\n(\nintakeCells\n{\n    type cellZone;\n    cellLabels List<label> "
+          + listing([str(c) for c in zone]) + ";\n}\n)\n")
     np.savez(root / "layout.npz", cell_j=j[keep], cell_i=i[keep], cell_k=k[keep], columns=nx)
     return {name: len(v) for name, v in groups.items()} | {"cells": int(keep.sum())}
+
+
+def approach_flow(case: Case) -> np.ndarray:
+    """Turbulent approach flow of the ventles run, shape (3, nz, ny, nx)."""
+    g = case.grid
+    flow = precursor(g, case.roughness_m, case.closure) * case.friction_velocity
+    offset = np.random.default_rng(case.seed).integers(0, (g.ny, g.nx))
+    flow = np.roll(flow, tuple(offset), axis=(2, 3))
+    flow[0] += case.wind_profile(g.z)[:, None, None]
+    return flow
+
+
+def inlet_series(case: Case, flow: np.ndarray, root: Path) -> None:
+    """Inlet velocity at a sequence of times: planes of the same field, carried past the inlet at the same speed."""
+    g = case.grid
+    speed = float(np.interp(20.0, g.z, case.wind_profile(g.z)))
+    where = root / "constant" / "boundaryData" / "inlet"
+    y, z = np.meshgrid(g.y, g.z)
+    # Points on the edges of the plane keep the interpolation from extrapolating.
+    ye, ze = np.r_[0.0, g.y, g.ny * g.dx_m], np.r_[0.0, g.z, g.z_face[-1]]
+    yy, zz = np.meshgrid(ye, ze)
+    where.mkdir(parents=True, exist_ok=True)
+    (where / "points").write_text(listing([f"(0 {a:.6g} {b:.6g})" for a, b in zip(yy.ravel(), zz.ravel(), strict=True)]))
+    end, step = case.spin_time + case.average_s, g.dx_m / speed
+    for n in range(int(end / step) + 3):
+        t = n * step
+        sx, sy = speed * t / g.dx_m, 0.1 * speed * t / g.dx_m
+        i = int(np.floor(-sx)) % g.nx
+        j = (np.arange(g.ny) - sy) % g.ny
+        j0 = np.floor(j).astype(int) % g.ny
+        w = j - np.floor(j)
+        plane = flow[:, :, j0, i] * (1 - w) + flow[:, :, (j0 + 1) % g.ny, i] * w
+        plane = np.pad(plane, ((0, 0), (1, 1), (1, 1)), mode="edge")
+        values = plane.reshape(3, -1).T
+        folder = where / f"{t:.6g}"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "U").write_text(listing([f"({a:.5g} {b:.5g} {c:.5g})" for a, b, c in values]))
+    del y, z
 
 
 def fields(case: Case, columns: int, root: Path) -> None:
@@ -100,8 +148,14 @@ def fields(case: Case, columns: int, root: Path) -> None:
     inside = np.broadcast_to(wind[:, None, None], wet.shape)[wet]
     inlet = "\n".join(f"({u:.6g} 0 0)" for u in np.repeat(wind, g.ny))
     initial = "\n".join(f"({u:.6g} 0 0)" for u in inside)
+    inlet_type = f"type fixedValue; value nonuniform List<vector> {g.ny * g.nz} ({inlet});"
+    if case.inflow == "turbulent":
+        flow = approach_flow(case)
+        inlet_series(case, flow, root)
+        start = flow[:, :, :, :columns][:, wet].T
+        initial = "\n".join(f"({a:.5g} {b:.5g} {c:.5g})" for a, b, c in start)
+        inlet_type = "type timeVaryingMappedFixedValue; setAverage off; offset (0 0 0); mapMethod planar;"
     sides = "south { type cyclic; } north { type cyclic; }"
-    n_in = g.ny * g.nz
     write(
         root / "0" / "U",
         "volVectorField",
@@ -110,7 +164,7 @@ dimensions [0 1 -1 0 0 0 0];
 internalField nonuniform List<vector> {len(inside)} ({initial});
 boundaryField
 {{
-    inlet {{ type fixedValue; value nonuniform List<vector> {n_in} ({inlet}); }}
+    inlet {{ {inlet_type} }}
     outlet {{ type inletOutlet; inletValue uniform (0 0 0); value uniform (0 0 0); }}
     {sides}
     ground {{ type noSlip; }}
@@ -195,6 +249,21 @@ boundaryField
 """,
     )
     write(root / "constant" / "g", "uniformDimensionedVectorField", "\ndimensions [0 1 -2 0 0 0 0];\nvalue (0 0 -9.81);\n")
+    write(root / "constant" / "fvOptions", "dictionary", """
+intakeResistance
+{
+    type explicitPorositySource; active yes;
+    explicitPorositySourceCoeffs
+    {
+        selectionMode cellZone; cellZone intakeCells; type DarcyForchheimer;
+        DarcyForchheimerCoeffs
+        {
+            d (0 0 1e6); f (0 0 0);
+            coordinateSystem { origin (0 0 0); rotation { type axes; e1 (1 0 0); e2 (0 1 0); } }
+        }
+    }
+}
+""")
     ce = 1.048
     ck = (0.13**2 * np.sqrt(ce)) ** (2 / 3)
     write(
@@ -251,7 +320,7 @@ gradSchemes { default Gauss linear; }
 divSchemes
 {
     default none;
-    div(phi,U) Gauss linear;
+    div(phi,U) Gauss LUST grad(U);
     div(phi,T) Gauss limitedLinear 1;
     div((nuEff*dev2(T(grad(U))))) Gauss linear;
 }

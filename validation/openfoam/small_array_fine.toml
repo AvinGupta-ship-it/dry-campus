@@ -1,0 +1,25 @@
+name = "V0f_small_array_fine"
+wind_m_s = 5.0
+roughness_m = 0.1
+closure = "smagorinsky-plain"
+spin_s = 40.0
+average_s = 50.0
+campaign = "V0"
+
+[grid]
+length_m = 150.0
+width_m = 80.0
+height_m = 60.0
+dx_m = 1.0
+dz_m = 0.75
+z_uniform_m = 9.0
+
+[[arrays]]
+x_m = 46.0
+y_m = 40.0
+length_m = 32.0
+width_m = 32.0
+heat_density_w_m2 = 20000.0
+air_rise_k = 12.0
+strip_m = 4.0
+lane_m = 4.0

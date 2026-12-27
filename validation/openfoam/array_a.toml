@@ -1,10 +1,9 @@
-name = "V0f_array_smooth_inflow_b"
-wind_m_s = 8.0
+name = "V0f_array"
+wind_m_s = 5.0
 roughness_m = 0.1
-inflow = "smooth"
 closure = "smagorinsky-plain"
-spin_s = 60.0
-average_s = 90.0
+spin_s = 100.0
+average_s = 150.0
 campaign = "V0"
 
 [grid]
@@ -20,7 +19,7 @@ x_m = 80.0
 y_m = 60.0
 length_m = 64.0
 width_m = 48.0
-heat_density_w_m2 = 10000.0
+heat_density_w_m2 = 20000.0
 air_rise_k = 12.0
 strip_m = 4.0
 lane_m = 4.0
