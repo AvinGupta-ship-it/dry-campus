@@ -64,12 +64,20 @@
  },
  "wake": {
   "median": {
-   "lift": 6.0,
-   "power": 0.4,
-   "near": 0.037,
-   "growth": 0.03,
+   "lift": 3.47174,
+   "power": 0.32283,
+   "near": 0.11585,
+   "growth": 0.03941,
    "spread": 0.1
   },
-  "residual_sd_ln": 0.3
+  "residual_sd_ln": 0.22894663935377343,
+  "ground": {
+   "lift": 9.74366,
+   "power": 0.51128,
+   "near": 1.41773,
+   "growth": 0.06054,
+   "spread": 0.1
+  },
+  "ground_residual_sd_ln": 0.193748001597747
  }
 }

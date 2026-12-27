@@ -49,8 +49,8 @@
    "temperature_exponent": -1.6630930620023892,
    "velocity_coefficient": 3.474341681928502,
    "temperature_coefficient": 9.903282624552412,
-   "bent_exponent": 1.3321345036973877,
-   "bent_coefficient": 0.6943279849669955
+   "bent_exponent": 0.7687101097029425,
+   "bent_coefficient": 0.8964116212433969
   },
   "smagorinsky": {
    "buoyancy_flux": 28.207667731629396,
@@ -61,8 +61,8 @@
    "temperature_exponent": -1.6695752272451343,
    "velocity_coefficient": 3.983444269184131,
    "temperature_coefficient": 14.126979369680972,
-   "bent_exponent": 1.323283009432353,
-   "bent_coefficient": 0.6961705618639512
+   "bent_exponent": 0.7300138272917027,
+   "bent_coefficient": 0.8825139609045672
   }
  }
 }
