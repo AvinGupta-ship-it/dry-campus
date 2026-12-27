@@ -5,6 +5,10 @@
   {
    "path": "sources/SOURCE_REGISTRY.csv",
    "sha256": "6349cd4ba5b46ba7c18e7a02a25f77417565cd09ca01773b004f780ce3c9bb5d"
+  },
+  {
+   "path": "results/les_summary.parquet",
+   "sha256": "a601f315d8403943553138e2e835f827783681cbbb6a652e2dc7a0a0217faab0"
   }
  ],
  "code_version": "1.0.0",

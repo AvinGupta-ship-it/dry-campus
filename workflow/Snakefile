@@ -98,6 +98,7 @@ rule les_table:
 
 rule wind_tunnel:
     input:
+        "results/les_summary.parquet",
         cases("V3_"),
         "data/digitized/hall_waters_fig4_1.csv",
     output:
@@ -108,6 +109,7 @@ rule wind_tunnel:
 
 rule compounds:
     input:
+        "results/les_summary.parquet",
         cases("V5_"),
         "results/cross_code.csv",
     output:
@@ -118,6 +120,7 @@ rule compounds:
 
 rule condenser:
     input:
+        "results/les_summary.parquet",
         cases("V6_"),
         "data/digitized/condenser_fig23.csv",
     output:
@@ -128,6 +131,7 @@ rule condenser:
 
 rule convergence:
     input:
+        "results/les_summary.parquet",
         cases("E07_"),
         cases("E08_"),
     output:
@@ -138,6 +142,7 @@ rule convergence:
 
 rule scaling:
     input:
+        "results/les_summary.parquet",
         cases("E08_"),
         cases("E10_"),
         "results/e07.json",
@@ -149,6 +154,7 @@ rule scaling:
 
 rule length:
     input:
+        "results/les_summary.parquet",
         cases("E09_"),
         "results/e07.json",
     output:
@@ -159,6 +165,7 @@ rule length:
 
 rule geometry:
     input:
+        "results/les_summary.parquet",
         cases("E11_"),
         cases("E12_"),
         "results/e07.json",
@@ -182,6 +189,7 @@ rule calibrate:
 
 rule downwind:
     input:
+        "results/les_summary.parquet",
         cases("E13_"),
         cases("E14_"),
         "results/e16.json",
@@ -193,6 +201,7 @@ rule downwind:
 
 rule field:
     input:
+        "results/les_summary.parquet",
         cases("E15_"),
     output:
         "results/e15.json",

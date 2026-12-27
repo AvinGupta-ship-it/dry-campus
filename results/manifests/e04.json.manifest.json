@@ -5,6 +5,10 @@
   {
    "path": "data/digitized/hall_waters_fig4_1.csv",
    "sha256": "4c6ffd7f9bd418e42df2d5bf90489514ec8b28d8f4382d0c03ee2b3c0bb57c9e"
+  },
+  {
+   "path": "results/les_summary.parquet",
+   "sha256": "a601f315d8403943553138e2e835f827783681cbbb6a652e2dc7a0a0217faab0"
   }
  ],
  "code_version": "1.0.0",

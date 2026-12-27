@@ -34,7 +34,7 @@ def default_inputs(name: str) -> list[Path]:
     summary, closure = RESULTS / "les_summary.parquet", ROOT / "packages" / "drywake" / "src" / "drywake" / "data" / "closure.json"
     climate = [PROCESSED / f"climate_{s}.parquet" for s in STATIONS.values()]
     chosen = {
-        **dict.fromkeys(("e05", "e06", "e07", "e15", "e16"), (summary,)),
+        **dict.fromkeys(("e04", "e05", "e06", "e07", "e15", "e16"), (summary,)),
         **dict.fromkeys(("e08", "e09", "e11_e12"), (summary, RESULTS / "e07.json")),
         "e13_e14": (summary, RESULTS / "e16.json"),
         **dict.fromkeys(("e17", "e18", "e19", "e20"), (closure, *climate)),

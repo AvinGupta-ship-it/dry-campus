@@ -5,6 +5,10 @@
   {
    "path": "data/digitized/condenser_fig23.csv",
    "sha256": "c90d2918f3b6e2060780898650235085e0ce71780b92379e2b8fed17e592a533"
+  },
+  {
+   "path": "results/les_summary.parquet",
+   "sha256": "a601f315d8403943553138e2e835f827783681cbbb6a652e2dc7a0a0217faab0"
   }
  ],
  "code_version": "1.0.0",

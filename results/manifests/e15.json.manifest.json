@@ -1,7 +1,12 @@
 {
  "artifact": "results/e15.json",
  "sha256": "7f52f04f8229d46494ba0b90a5aeaf73420029e2af63de9233a2264b8297d0c3",
- "inputs": [],
+ "inputs": [
+  {
+   "path": "results/les_summary.parquet",
+   "sha256": "a601f315d8403943553138e2e835f827783681cbbb6a652e2dc7a0a0217faab0"
+  }
+ ],
  "code_version": "1.0.0",
  "parameters_file": "analysis/common.py",
  "seed": 0,
