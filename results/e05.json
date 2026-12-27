@@ -1,0 +1,72 @@
+{
+ "median_ratio_mean": 1.2232493597957028,
+ "median_ratio_worst": 1.2679053758322714,
+ "runs": [
+  {
+   "name": "V5_N3_dir1_U10",
+   "wind": 10.0,
+   "angle": 90.0,
+   "length_along": 31.86,
+   "theta": 9.0217635592,
+   "se": 0.2225220123,
+   "worst": 20.5980297256,
+   "published_mean": 6.7146268657,
+   "published_worst": 14.587761194,
+   "ratio_mean": 1.3435986451
+  },
+  {
+   "name": "V5_N4_dir1_U10",
+   "wind": 10.0,
+   "angle": 90.0,
+   "length_along": 42.48,
+   "theta": 12.4308608262,
+   "se": 0.1720093931,
+   "worst": 27.8913635336,
+   "published_mean": 10.1621641791,
+   "published_worst": 21.9979850746,
+   "ratio_mean": 1.2232493598
+  },
+  {
+   "name": "V5_N6_dir1_U10",
+   "wind": 10.0,
+   "angle": 90.0,
+   "length_along": 63.72,
+   "theta": 17.7566515107,
+   "se": 0.230566549,
+   "worst": 39.5867157907,
+   "published_mean": 17.057238806,
+   "published_worst": 36.8184328358,
+   "ratio_mean": 1.0410038643
+  },
+  {
+   "name": "V5_N6_dir3_U10",
+   "wind": 10.0,
+   "angle": 0.0,
+   "length_along": 27.0,
+   "theta": 11.419383722,
+   "se": 0.0322306994,
+   "worst": 27.4945009695,
+   "published_mean": 5.1369402985,
+   "published_worst": 11.196641791,
+   "ratio_mean": 2.2229932719
+  }
+ ],
+ "cross_code": [
+  {
+   "case": "V0f_small_array_coarse",
+   "wind_m_s": 5,
+   "heat_kw_m2": 20,
+   "dx_m": 2,
+   "dz_m": 1.5,
+   "openfoam_k": 6.2341,
+   "openfoam_se_k": 0.0044082,
+   "ventles_k": 9.3321,
+   "ventles_se_k": 0.1393,
+   "ventles_worst_k": 19.087,
+   "ventles_amd_k": 9.7212,
+   "ventles_amd_se_k": 0.062748,
+   "ventles_amd_worst_k": 21.028,
+   "ratio": 1.4969442261
+  }
+ ]
+}

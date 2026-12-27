@@ -1,0 +1,15 @@
+{
+ "artifact": "results/e05.json",
+ "sha256": "6bbd217e1114dc7b3d18d1822e8a3e43bc6f43ba03488ed94b1b8348e57fbc2e",
+ "inputs": [
+  {
+   "path": "sources/SOURCE_REGISTRY.csv",
+   "sha256": "6349cd4ba5b46ba7c18e7a02a25f77417565cd09ca01773b004f780ce3c9bb5d"
+  }
+ ],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 0,
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "mode": "full"
+}

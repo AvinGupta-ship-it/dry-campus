@@ -1,0 +1,86 @@
+{
+ "case_id": "V5_N6_dir3_U10",
+ "campaign": "V",
+ "split": "validation",
+ "case": {
+  "name": "V5_N6_dir3_U10",
+  "grid": {
+   "length_m": 126.0,
+   "width_m": 126.0,
+   "height_m": 60.0,
+   "dx_m": 0.5625,
+   "dz_m": 0.5,
+   "z_uniform_m": 6.0,
+   "stretch": 1.07,
+   "dz_max_m": 12.0
+  },
+  "wind_m_s": 10.0,
+  "roughness_m": 0.1,
+  "temperature_k": 313.0,
+  "buildings": [],
+  "arrays": [
+   {
+    "x_m": 40.5,
+    "y_m": 67.5,
+    "length_m": 27.0,
+    "width_m": 63.72,
+    "heat_density_w_m2": 20883.029922577945,
+    "air_rise_k": 12.521328916992873,
+    "strip_m": 2.25,
+    "lane_m": 2.25,
+    "base_m": 0.0,
+    "intake_m": 1.5,
+    "casing_m": 1.0,
+    "angle_deg": 0.0,
+    "intake": "side",
+    "screen_m": 0.0,
+    "unit_length_m": 10.62
+   }
+  ],
+  "releases": [],
+  "receptors": [],
+  "buoyancy": true,
+  "closure": "amd",
+  "scalar_scheme": "koren",
+  "prandtl_t": 0.5,
+  "courant": 1.3,
+  "spin_s": 45.0,
+  "average_s": 75.0,
+  "fringe_fraction": 0.15,
+  "surface_heat_flux_w_m2": 0.0,
+  "mixed_layer_m": 1000.0,
+  "inflow": "turbulent",
+  "seed": 1,
+  "campaign": "V",
+  "split": "validation"
+ },
+ "case_sha256": "c86be4e120699dc4c26fd3d74c05abf5ff855125219b6ebe4ca6d363e44299d2",
+ "theta_mean_k": [
+  11.41938372195576
+ ],
+ "theta_worst_k": [
+  27.494500969546458
+ ],
+ "theta_mean_se_k": [
+  0.032230699390996514
+ ],
+ "receptor_k": {},
+ "receptor_se_k": {},
+ "heat_closure": 1.0006856429586852,
+ "inflow_theta_k": 8.206080344398474e-08,
+ "wind_10m_m_s": 9.933407268126416,
+ "diagnostics": {
+  "averaged_time": 74.99893296546331,
+  "dt_mean": 0.022632968691248586,
+  "max_divergence": 0.00023002302623353899,
+  "solid_leak": 0.030092702916140173,
+  "wall_seconds": 1984.347081333999,
+  "steps": 5302.0,
+  "limited_fraction": 2.906641684625859e-07,
+  "cells": 2476800.0,
+  "sponge_fraction": 4.872307242665465e-17
+ },
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "profile_artifact": "V5_N6_dir3_U10.npz",
+ "profile_sha256": "52fae90e13160d9d0cb6586d869b18b5b970e7a89be4fecafd3bb066384fa7d9"
+}
