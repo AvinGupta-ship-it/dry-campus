@@ -1,0 +1,118 @@
+\section{Derivation of the limits of the intake layer}
+
+With the along-wind supply $M = c_7Uh_c\exp(-x/\ell_s)$, the mass balance gives the downdraft
+\begin{equation}
+  w_d = \max\!\left(0,\; w_s - w_l - M/\ell_s\right).
+\end{equation}
+The heat balance $\mathrm{d}(M\theta)/\mathrm{d}x = w_d\theta_d - w_s\theta$ and the mass balance combine to the second relation of
+Eq.~(5) of the main text. In a wide array whose interior no longer changes along the wind, all heat leaves through the air above at
+the exchange velocity $w_e$, so $\theta = \theta_d = \sigma/w_e$. Inserting this in $\theta_d = r_d(\theta + \Delta T_0)$ with
+$\sigma = w_s\Delta T_0$ gives $r_d = w_s/(w_s + w_e)$.
+
+For $N_v \ll 1$ the flux $M$ hardly changes and the rise is small, so $M\,\mathrm{d}\theta/\mathrm{d}x \approx w_s r_d\Delta T_0$ and the mean
+over the length is $\bar\theta \approx r_d\,\Delta T_0 N_v/2$ for $L \gg \ell_f$ and $r_d\,\Delta T_0 N_v L/(6\ell_f)$ for
+$L \ll \ell_f$. For $N_v \gg 1$ the solution relaxes to $\sigma/w_e$. In calm air under buoyant
+control $w_e = c_2(g\beta\sigma\ell_m)^{1/3}$ and $\theta \propto \sigma^{2/3}$. Under momentum control $w_e = c_3\phi^{1/3}w_0$ and
+$\theta = \phi^{2/3}\Delta T_0/c_3$, which does not depend on heat density.
+
+The sheltering length is taken as $\ell_s = c_6\,\ell$ with $\ell$ the lane width. Drag of a canopy of obstacles decays the wind over a length
+proportional to the open fraction over the frontal area per unit volume~\cite{coceal2004}. For parallel strips of fixed height both factors
+combine to the lane width. Wind along the lanes meets less drag, which a separate factor on $\ell_s$ represents.
+
+The first form of the model had no edge factors ($\ell_f=\ell_y=0$). On the training runs it overpredicted short and narrow arrays by up to a
+factor of two. The factors were added on that evidence, before any held-out run was compared with the model.
+
+\section{Solver}
+
+\subsection{Verification}
+
+The measured order of accuracy is \OrderMomentum{} or higher for momentum in three planes and \OrderScalar{} for
+temperature. Figure~\ref{fig:surface} compares the surface layer with the logarithmic law. The minimum-dissipation model gives a mean
+dimensionless shear of \ShearMean{} between three grid cells and one fifth of the depth. The Smagorinsky model gives \ShearSmagorinsky{}. This
+comparison, which was made before the main series, is the reason for choosing the first model. The approach flow of the production
+runs is held to the logarithmic profile by the fringe zone, so the deviation affects the turbulence and not the mean wind.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS1_surface_layer}
+\caption{Surface layer in a half-channel. (a) Mean velocity, with the logarithmic law dashed. (b) Dimensionless shear corrected for the linear
+stress profile. Grey: 15 percent about one. Blue: the height range of the criterion.}\label{fig:surface}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS2_plumes}
+\caption{Plume above a round source in still air (a, b) and rise of a plume in a smooth crossflow (c). Dashed: powers $-1/3$, $-5/3$ and $2/3$.}
+\label{fig:plumes}\end{figure}
+
+\subsection{Pressure treatment and stability limit}
+
+The three stages of a step use the pressure gradient of the previous step, and one projection closes the step. An earlier version of the
+solver, used for part of the main series, projected every stage. Paired runs with both versions differ by \ProjectionMax{} percent or less in
+mean rise. The eddy viscosity is limited so that $4\nu_s(\Delta x^{-2}+\Delta y^{-2}+\Delta z^{-2})\Delta t \le 1.5$, where $\nu_s$ is the larger
+of the viscosity and the diffusivity.
+
+\subsection{Convergence}
+
+Refining the grid from 1.5\,m to 0.75\,m changes the mean rise by the ratios shown in Fig.~\ref{fig:convergence}. The root-mean-square change is
+\GridLn{} percent for the mean and \GridLnWorst{} percent for the most affected unit. Wider and higher domains, half the time step and another
+realization of the approach flow change the mean rise by less than \DomainMax{} percent. The Smagorinsky model gives a mean rise \ClosureBias{} percent
+higher on average over \ClosurePairs{} paired runs.
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS6_convergence}
+\caption{(a) Mean rise against grid spacing for three conditions, relative to the finest grid: a, 20\,kW\,m$^{-2}$ and 5\,m\,s$^{-1}$; b,
+20\,kW\,m$^{-2}$ and 10\,m\,s$^{-1}$; c, 8\,kW\,m$^{-2}$ and 4\,m\,s$^{-1}$; all for a 36\,m array. (b) Difference between the two subgrid models.}
+\label{fig:convergence}\end{figure}
+
+\section{Comparisons with other codes and with measurements}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS3_codes}
+\caption{(a) Simulated compounds with individually resolved chillers against the published regression~\cite{watson2019}. (b) The same cases in
+OpenFOAM and in the present solver.}\label{fig:codes}\end{figure}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.5\textwidth]{figS4_condenser}
+\caption{Re-entrained share of the discharge of a raised condenser deck, simulated without buoyancy and measured~\cite{white2009}.}
+\label{fig:condenser}\end{figure}
+
+\input{../si/codes_text}
+
+Table~\ref{tab:validation} lists every comparison with the criterion that was set before it was made.
+
+\begin{table}[htbp]\centering\footnotesize\caption{Verification and validation. FAC2 is the share of predictions within a factor of two.}
+\label{tab:validation}\input{../tables/validation}\end{table}
+
+\section{Digitization}
+
+The figure with the measurements of Hall and Waters was read at 300 dots per inch. An affine map was fitted to \DigitizeGrid{} grid-line intersections with a
+root-mean-square residual of \DigitizeAxis{} decades. Each marker position is the median of a visual reading and two template matches with different thresholds and
+search windows. Symbols drawn over each other carry an added uncertainty of 0.06 decades. The markers of the condenser figure were separated
+by color.
+
+\section{Geometry of arrays}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS5_geometry}
+\caption{(a) Change of mean rise for one-factor variations about a 63\,m yard with 4.5\,m lanes at 15\,kW\,m$^{-2}$ and 6\,m\,s$^{-1}$, with 95 percent
+intervals. (b) Strips of 9, 4.5 and 2.25\,m width at equal area share. (c) The same array on the ground and on a 12\,m roof.}
+\label{fig:geometry}\end{figure}
+
+Merging pairs of chillers into 4.5\,m strips changes the mean rise by a factor of \PitchRatio{} relative to strips of 2.25\,m.
+
+\section{Calibration}
+
+Table~\ref{tab:posterior} gives the constants of the intake layer. The three closures for the exchange depth reach cross-validated errors of \CvLength{} (array
+length), \CvSmaller{} (smaller of length and width) and \CvConstant{} (constant) in $\ln\bar\theta$.
+
+\begin{table}[htbp]\centering\footnotesize\caption{Posterior of the intake-layer constants.}\label{tab:posterior}\input{../tables/posterior}\end{table}
+
+\section{Hypotheses}
+
+Table~\ref{tab:hypotheses} applies the decision rules that were fixed before the main series.
+
+\begin{table}[htbp]\centering\footnotesize\caption{Outcome of the hypotheses.}\label{tab:hypotheses}\input{../tables/hypotheses}\end{table}
+
+\section{Sensitivity}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS7_sensitivity}
+\caption{Sobol indices for the IT power lost in the hottest 0.4 percent of hours. Bars: 95 percent intervals. Temperature, speed and direction of each hot
+hour enter as one input, which keeps their dependence.}\label{fig:sensitivity}\end{figure}
+
+\section{All array simulations}
+
+Heat density in kW\,m$^{-2}$, wind in m\,s$^{-1}$, lengths in m, temperatures in K.
+
+{\scriptsize\input{../tables/runs}}

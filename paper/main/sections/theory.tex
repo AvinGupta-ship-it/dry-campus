@@ -47,10 +47,12 @@ downdraft $w_d$ and a lateral supply $w_l$ and loses the demand $w_s$:
   M\frac{\mathrm{d}\theta}{\mathrm{d}x} = w_d(\theta_d - \theta) - w_l\theta .
   \label{eq:layer}
 \end{equation}
-Units shelter the layer, so the along-wind supply decays as $M = U h_c \exp(-x/\ell_s)$. Air enters from the sides at
+Units shelter the layer, so the along-wind supply decays as $M = c_7 U h_c \exp(-x/\ell_s)$, with $c_7=1$ on the ground. The
+sheltering length $\ell_s$ is proportional to the width of the lanes (Supplementary Section~1). Air enters from the sides at
 $w_l = 2c_5 u_m h_c/W$. The downdraft is a mixture of clean air and discharged air, with
 \begin{equation}
-  \theta_d = \frac{w_s}{w_s + w_e}\,(\theta + \Delta T_0),
+  \theta_d = \frac{w_s}{w_s + w_e}\,(\theta + \Delta T_0)\,
+  \left(1 - \mathrm{e}^{-x/\ell_f}\right)\left(1 - \mathrm{e}^{-W/\ell_y}\right),
 \end{equation}
 where $w_e$ is the velocity at which the array exchanges air with the atmosphere above it,
 \begin{equation}
@@ -58,11 +60,13 @@ where $w_e$ is the velocity at which the array exchanges air with the atmosphere
   u_m = (g\beta\,\sigma\,\ell_m)^{1/3}.
   \label{eq:exchange}
 \end{equation}
-The terms represent mixing by wind, buoyant venting and discharge momentum. The factor $\min(1, c_4u_m/U)$ describes capture
+Each discharge spreads across the neighboring lanes only over a distance $\ell_f$, so lanes behind the upwind edge draw fresh air
+from between the plumes. Outside air reaches in from the sides over a width $\ell_y$. The terms of Eq.~(\ref{eq:exchange})
+represent mixing by wind, buoyant venting and discharge momentum. The factor $\min(1, c_4u_m/U)$ describes capture
 of the plume by wind. It weakens the venting and creates the worst wind. The depth $\ell_m$ over which buoyancy accelerates
 the venting is not fixed by theory. We carry $\ell_m = L$, $\ell_m = \min(L, W)$ and a constant set by unit pitch, and let the
-simulations choose. For small $N_v$ Eq.~(\ref{eq:layer}) gives a mean rise proportional to $L$, which is the form of the
-published fit. For large $N_v$ it gives $\theta \to \sigma/w_e$, which no longer grows with $L$.
+simulations choose. For small $N_v$ and $L > \ell_f$ the mean rise grows about linearly with $L$, which is the form of the published
+fit. For large $N_v$ it gives $\theta \to \sigma/w_e$, which no longer grows with $L$.
 
 \subsection{Downwind of the array}
 

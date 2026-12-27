@@ -24,11 +24,11 @@ from les_table import as_array, load
 NAMES = IntakeClosure.names()
 PRIOR = Prior(
     (*NAMES, "scatter"),
-    center=np.array([0.05, 1.0, 0.3, 1.0, 0.2, 2.0, 1.5, 20.0, 1.0, 0.12]),
-    sd_ln=np.array([1.0, 0.7, 1.0, 1.0, 1.0, 0.8, 0.5, 0.8, 0.4, 0.6]),
+    center=np.array([0.05, 1.0, 0.3, 1.0, 0.2, 2.0, 1.0, 20.0, 1.0, 15.0, 15.0, 0.12]),
+    sd_ln=np.array([1.0, 0.7, 1.0, 1.0, 1.0, 0.8, 0.7, 0.8, 1.0, 1.0, 1.0, 0.6]),
     bounds=(
-        np.array([1e-3, 0.05, 1e-2, 0.02, 1e-3, 0.1, 0.3, 2.0, 0.2, 0.02]),
-        np.array([1.0, 10.0, 3.0, 30.0, 5.0, 500.0, 10.0, 200.0, 5.0, 0.6]),
+        np.array([1e-3, 0.05, 1e-2, 0.02, 1e-3, 0.1, 0.1, 2.0, 0.2, 0.5, 0.5, 0.02]),
+        np.array([1.0, 10.0, 3.0, 30.0, 5.0, 500.0, 10.0, 200.0, 20.0, 200.0, 200.0, 0.6]),
     ),
 )
 SCATTER = 0.03
@@ -236,7 +236,7 @@ def evaluate(
     xt, yt, st = inputs(train), train.theta.to_numpy(), (train.se / train.theta).to_numpy()
     for label, fixed in {"no wind mixing": {"wind": 1e-3}, "no discharge momentum": {"discharge": 1e-3}, "no capture": {"capture": 1e6},
                          "no side supply": {"side": 1e-6}, "no along-wind decay": {"sheltering": 1e4}, "no lane alignment": {"aligned": 1.0},
-                         "no roof factor": {"roof": 1.0}}.items():  # fmt: skip
+                         "no roof factor": {"roof": 1.0}, "no fetch": {"fetch_m": 1e-3}, "no edge": {"edge_m": 1e-3}}.items():  # fmt: skip
         m, rms = fit(xt, yt, st, depth, fixed, starts=6)
         ablation[label] = {"train_rms_ln": rms, **scores(predict(m, x, depth, fixed), observed)}
     peak = layer_profile(**x, constants=constants(median), depth=depth).max(axis=0)

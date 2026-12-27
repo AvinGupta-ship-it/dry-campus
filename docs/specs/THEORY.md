@@ -20,6 +20,7 @@ This document derives propositions P1 to P7 used in `RESEARCH_MANUAL.md`. Each p
 | u_B = B^(1/3) | buoyancy velocity | m s⁻¹ |
 | u_m, ℓ_m | venting velocity and exchange depth of the intake-layer model | m s⁻¹, m |
 | ℓ_s | sheltering length | m |
+| ℓ_f, ℓ_y | fetch and edge lengths of the discharge layer | m |
 | U | reference wind speed at array height | m s⁻¹ |
 | φ | plan-area fraction occupied by fan discharge | – |
 | w_0 | fan discharge velocity | m s⁻¹ |
@@ -74,28 +75,31 @@ Treat the air between the roof (or ground) and the discharge plane as a layer of
     dM/dx = w_d + w_l − w_s                                                  (mass)  (4)
     d(Mθ)/dx = w_d θ_d − w_s θ   ⇒   M dθ/dx = w_d (θ_d − θ) − w_l θ         (heat)  (5)
 
-**Closure 1, lateral supply.** Units and casings exert drag, so the along-wind supply decays over a sheltering length ℓ_s: M = U h_c exp(−x/ℓ_s). Side inflow is driven by the venting velocity: w_l = 2 c5 u_m h_c/W. Hence w_d = max(0, w_s − w_l − M/ℓ_s).
+**Closure 1, lateral supply.** Units and casings exert drag, so the along-wind supply decays over a sheltering length ℓ_s: M = c7 U h_c exp(−x/ℓ_s), with c7 = 1 on the ground and free on a roof, where the wind also reaches the intakes from below the deck edge. Drag of a canopy of obstacles decays the wind over a length proportional to the open fraction over the frontal area per unit volume. For parallel strips of fixed height both combine to the width s of the lanes, so ℓ_s = c6 s [1 + (a − 1) sin²γ], where γ is the angle between the wind and the length axis and a accounts for wind along the lanes. Side inflow is driven by the venting velocity: w_l = 2 c5 u_m h_c/W. Hence w_d = max(0, w_s − w_l − M/ℓ_s).
 
 **Closure 2, exchange above the array.** Downdraft air is a mixture of clean air and air just discharged by the units. If r_d is the discharged fraction,
 
-    θ_d = r_d (θ + ΔT0).                                                         (6a)
+    θ_d = r_d (θ + ΔT0) f(x),    f = [1 − exp(−x/ℓ_f)] [1 − exp(−W/ℓ_y)].        (6a)
 
-In the developed interior of a wide array all heat leaves through the air above it at exchange velocity w_e, so θ = θ_d = σ/w_e. Substituting in (6a) gives r_d = w_s/(w_s + w_e), with
+The factor f describes the edges. Discharged air leaves each unit as a jet and spreads across the lanes only over a distance ℓ_f, so the lanes behind the upwind edge still draw fresh air from between the plumes. Outside air reaches in from the two sides over a width ℓ_y. In the developed interior of a wide array f = 1 and all heat leaves through the air above it at exchange velocity w_e, so θ = θ_d = σ/w_e. Substituting in (6a) gives r_d = w_s/(w_s + w_e), with
 
     w_e³ = (c1 U)³ + (c2 u_m)³ min(1, c4 u_m/U) + c3³ φ w_0³,    u_m = (gβ σ ℓ_m)^(1/3).   (6b)
 
 The three terms are wind-driven mixing, buoyant venting and discharge momentum. The factor min(1, c4 u_m/U) carries the capture of the plume by wind, which bends the discharge over the array and weakens venting. This term creates the worst wind. The same r_d is used along the whole array. This is an assumption, tested by comparing modeled and simulated θ(x).
 
-**Exchange depth ℓ_m.** Theory does not fix the depth over which discharge buoyancy accelerates the venting. Three closures are carried: ℓ_m = L (the array vents as one plume), ℓ_m = min(L, W), and ℓ_m constant, set by the pitch of the units (they vent as separate plumes). In the pilot the first fits worst and the other two are not separable. E09 is designed to separate them, because they give different length dependence of θ and U*. At fixed geometry ℓ_m/L is constant, so P1 does not depend on the choice.
+**Origin of f.** The first form of the model had f = 1. On the training runs it overpredicted short and narrow arrays by up to a factor of two and underpredicted long ones. The edge factors were added on that evidence, before any held-out run was compared with the model.
+
+**Exchange depth ℓ_m.** Theory does not fix the depth over which discharge buoyancy accelerates the venting. Three closures are carried: ℓ_m = L (the array vents as one plume), ℓ_m = min(L, W), and ℓ_m constant, set by the pitch of the units (they vent as separate plumes). E09 is designed to separate them, because they give different length dependence of θ and U*. At fixed geometry ℓ_m/L is constant, so P1 does not depend on the choice.
 
 **Limits.** With N_v = w_s L/(U h_c):
 
-    N_v ≪ 1:   mean θ ≈ r_d ΔT0 N_v / 2      (edge-ventilated, linear in L)       (7)
+    N_v ≪ 1, f = 1:   mean θ ≈ r_d ΔT0 N_v / 2      (edge-ventilated, linear in L)       (7)
+    N_v ≪ 1, L ≪ ℓ_f: mean θ ≈ r_d ΔT0 N_v L / (6 ℓ_f)      (quadratic in L)              (7a)
     N_v ≫ 1:   θ → θ_∞ = σ / w_e             (interior-limited, no longer growing with L)  (8)
 
 In the interior limit in calm air, buoyancy control gives θ_∞ = σ^(2/3)/[c2 (gβ ℓ_m)^(1/3)], the 2/3 exponent of P1. Momentum control gives θ_∞ = φ^(2/3) ΔT0/c3, independent of q. P1 and P2 are therefore consistent.
 
-**Relation to existing design guidance.** Watson and de Charentenay (2019) fitted mean rise as a linear function of compound length at 10 m/s for 15 to 25 kW m⁻². Eq. (7) reproduces that form; Eq. (8) bounds it. Their fit evaluated at L = 200 m gives 61 K, five times the air-side rise of the units, which shows the need for the bound.
+**Relation to existing design guidance.** Watson and de Charentenay (2019) fitted mean rise as a linear function of compound length at 10 m/s for 15 to 25 kW m⁻². Between ℓ_f and the interior limit the model is close to that form; Eq. (8) bounds it. Their fit evaluated at L = 200 m gives 61 K, five times the air-side rise of the units, which shows the need for the bound.
 
 ## 4. P3: wake kernel and saturation of downwind influence
 
@@ -183,7 +187,7 @@ A bound already constrains M2. Heat from a 220 MW source mixed through a 1500 m 
 | TH-1 | σL/(h_c u_B) − B^(2/3)/(gβ h_c) = 0 identically |
 | TH-2 | u_B/w_0 = Fr_a^(−2/3) identically |
 | TH-3 | Eq. (5) follows from (4) and the conservative heat balance |
-| TH-4 | Numerical integration of (4) to (6b) with w_l = 0 approaches (7) at N_v = 0.01 and (8) at N_v = 100 within 2 percent |
+| TH-4 | Numerical integration of (4) to (6b) with w_l = 0 approaches (7) and (7a) at N_v = 0.01 and (8) at N_v = 100 within 2 percent |
 | TH-5 | Eq. (10) matches direct maximization of Λ𝓛 to 1e−4 |
 | TH-6 | Eq. (14) matches the exact loss from (13) to second order in θ |
 | TH-7 | Eq. (16) holds on a dense grid of F and m for all parameter draws |

@@ -1,7 +1,8 @@
 """Intake-layer model of array self-heating, THEORY section 3.
 
 The air that supplies the units is a layer of height h_c. It is fed by the wind along the array, by inflow from the
-two sides and by a downdraft that makes up the deficit. The downdraft carries a fraction r_d of discharged air.
+two sides and by a downdraft that makes up the deficit. The downdraft carries a fraction r_d of discharged air. Near the
+upwind edge and near the sides the air above the lanes is still fresh, which lowers that fraction.
 """
 
 from __future__ import annotations
@@ -36,6 +37,8 @@ class IntakeClosure:
     aligned         factor on the decay length for wind along the lanes
     pitch_m         exchange depth when it is independent of array size
     roof            factor on the wind-driven supply of roof-mounted arrays
+    fetch_m         distance from the upwind edge over which the discharged air spreads across the lanes
+    edge_m          width over which outside air reaches in from the sides
     worst           ratio of the most affected unit to the largest section-mean rise
     depth           which length sets the exchange depth
     """
@@ -45,10 +48,12 @@ class IntakeClosure:
     discharge: float = 0.3
     capture: float = 0.6
     side: float = 0.18
-    sheltering: float = 1.3
-    aligned: float = 1.5
+    sheltering: float = 1.4
+    aligned: float = 0.5
     pitch_m: float = 14.0
-    roof: float = 1.0
+    roof: float = 4.0
+    fetch_m: float = 13.0
+    edge_m: float = 19.0
     worst: float = 1.6
     depth: Depth = "constant"
 
@@ -59,7 +64,7 @@ class IntakeClosure:
     @staticmethod
     def names() -> tuple[str, ...]:
         """Continuous constants in the order used for calibration."""
-        return ("wind", "venting", "discharge", "capture", "side", "sheltering", "aligned", "pitch_m", "roof")
+        return ("wind", "venting", "discharge", "capture", "side", "sheltering", "aligned", "pitch_m", "roof", "fetch_m", "edge_m")
 
 
 @lru_cache(maxsize=1)
@@ -119,14 +124,17 @@ def layer_profile(
     alignment = 1.0 + (np.asarray(c["aligned"]) - 1.0) * np.sin(np.deg2rad(lane_angle)) ** 2
     shelter = np.asarray(c["sheltering"]) * lane_width * alignment
     supply = speed * intake_height * np.where(roof, c["roof"], 1.0)
+    reach = -np.expm1(-width / c["edge_m"])
     lateral = 2 * np.asarray(c["side"]) * venting * intake_height / width
     dx = length / steps
-    out = np.empty((steps, *np.broadcast_shapes(supply.shape, shelter.shape, exchange.shape)))
+    out = np.empty((steps, *np.broadcast_shapes(supply.shape, shelter.shape, exchange.shape, reach.shape)))
     theta = np.zeros(out.shape[1:])
     for i in range(steps):
-        flux = supply * np.exp(-(i + 0.5) * dx / shelter)
+        x = (i + 0.5) * dx
+        flux = supply * np.exp(-x / shelter)
         down = np.maximum(0.0, demand - lateral - flux / shelter)
-        theta = (flux * theta / dx + down * share * air_rise) / (flux / dx + down * (1.0 - share) + lateral)
+        returned = share * reach * -np.expm1(-x / c["fetch_m"])
+        theta = (flux * theta / dx + down * returned * air_rise) / (flux / dx + down * (1.0 - returned) + lateral)
         out[i] = theta
     return out
 

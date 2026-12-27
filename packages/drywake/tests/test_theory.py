@@ -44,6 +44,8 @@ CONSTANTS = {
     "aligned": 1.0,
     "pitch_m": 20.0,
     "roof": 1.0,
+    "fetch_m": 1e-6,
+    "edge_m": 1e-6,
 }
 
 
@@ -64,6 +66,7 @@ def test_edge_and_interior_limits():
     ventilation = demand * length / (wind * 1.5)
     expected = demand / (demand + exchange) * 12.0 * ventilation / 2
     assert layer(sigma, wind, length, sheltering=1e6) == pytest.approx(expected, rel=0.02)
+    assert layer(sigma, wind, length, sheltering=1e6, fetch_m=200.0) == pytest.approx(expected * length / 600.0, rel=0.02)
 
 
 def test_asymptotic_exponents():

@@ -63,6 +63,16 @@ def collect() -> dict[str, str]:
     put("GridLnWorst", fmt(100 * e07["summary"]["u_grid_ln_worst"], 0))
     put("ClosureBias", fmt(100 * (np.exp(e07["closure"]["mean_ln_ratio"]) - 1), 0))
     put("ClosureRms", fmt(100 * e07["closure"]["rms_ln"], 0))
+    put("ClosurePairs", e07["closure"]["pairs"])
+    put("ProjectionMax", fmt(100 * max(abs(np.exp(v) - 1) for v in e07["projection"].values()), 1))
+    changes = [abs(v["theta_ratio"] - 1) for d in e07["domain"].values() for v in d.values()] + [
+        abs(e07[k]["theta_ratio"] - 1) for k in ("courant", "seed")
+    ]
+    put("DomainMax", fmt(100 * max(changes) + 0.05, 1))
+    put("DigitizeGrid", dig["hall_waters"]["grid_points"])
+    put("DigitizeAxis", fmt(dig["hall_waters"]["axis_rms_decades"], 3))
+    for key, tag in (("length", "Length"), ("smaller", "Smaller"), ("constant", "Constant")):
+        put(f"Cv{tag}", fmt(e16["closures"][key]["cv_rms_ln"], 3))
     # wind tunnel
     for key, name in (("all", "Tunnel"), ("smagorinsky", "TunnelSmag"), ("published_fit", "TunnelFit"), ("near_field", "TunnelNear")):
         s = e04.get(key)
