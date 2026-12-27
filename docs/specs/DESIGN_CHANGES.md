@@ -14,7 +14,7 @@ below changed how the evidence was produced. "Seen" states what had been observe
 | Production domain and window | larger domains and at least 12 batches | domains from the convergence study, windows of 60 to 130 s after spin-up, error from the integral time scale | computing time | convergence runs |
 | Intake height of the base compound | 1.5 m | 2.0 m | two grid cells over the intake | none |
 | Calibration set | C1 training runs | C1 and C2 training runs | fewer C1 runs | none |
-| Sheltering length | multiple of intake height | multiple of lane width | wide lanes gave longer supply decay in the lane series; canopy drag gives this scale | 85 training runs, no held-out run |
+| Sheltering length | multiple of intake height | proportional to lane width times intake height | wide lanes and high intakes gave longer supply decay; canopy drag gives this product | training runs, no held-out run |
 | Edge factors in the return of discharged air | none | fetch and side widths, two constants | the first form overpredicted short and narrow arrays by up to a factor of two | 116 training runs, no comparison with held-out runs |
 | Wind angle in C1 | 0, 45, 90 degrees | 0 and 90 degrees; 45 degrees in the direction series | oblique lanes need the fine grid | none |
 | Field-condition runs | five traverses | three traverses that span the range of wind and heating | computing time | none |

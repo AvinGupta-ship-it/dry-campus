@@ -22,6 +22,8 @@ from .types import RHO_CP, Ambient, Array, IntakeRise, Regime
 
 Depth = Literal["length", "smaller", "constant"]
 STEPS = 48
+REFERENCE_INTAKE = 2.0
+"""Intake height of the base compound, m. The supply length grows in proportion to the height left open below the casing."""
 
 
 @dataclass(frozen=True)
@@ -33,7 +35,7 @@ class IntakeClosure:
     discharge       c3, discharge momentum
     capture         c4, capture of the plume by wind
     side            c5, inflow from the sides
-    sheltering      decay length of the along-wind supply over the lane width, wind across the lanes
+    sheltering      decay length of the along-wind supply over the lane width at an intake height of 2 m, wind across the lanes
     aligned         factor on the decay length for wind along the lanes
     pitch_m         exchange depth when it is independent of array size
     roof            factor on the wind-driven supply of roof-mounted arrays
@@ -123,7 +125,7 @@ def layer_profile(
     )
     share = demand / (demand + exchange)
     alignment = 1.0 + (np.asarray(c["aligned"]) - 1.0) * np.sin(np.deg2rad(lane_angle)) ** 2
-    shelter = np.asarray(c["sheltering"]) * lane_width * alignment
+    shelter = np.asarray(c["sheltering"]) * lane_width * alignment * intake_height / REFERENCE_INTAKE
     supply = speed * intake_height * np.where(roof, c["roof"], 1.0)
     reach = -np.expm1(-width / c["edge_m"])
     lateral = 2 * np.asarray(c["side"]) * venting * intake_height / width

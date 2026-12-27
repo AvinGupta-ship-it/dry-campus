@@ -287,7 +287,27 @@
    "identified": false,
    "note": "heat densities with a ventilation number of at most 3 at the worst wind"
   },
-  "H1c_momentum": []
+  "H1c_momentum": [
+   {
+    "length": 27.0,
+    "lane": 9,
+    "n": 0.43828455059935156,
+    "se": 0.020402788931935794,
+    "froude": 4.166241251138521,
+    "q": [
+     12000.0,
+     24000.0
+    ],
+    "rise": [
+     2.4263320901558325,
+     3.287661065560057
+    ],
+    "wind": [
+     8.0,
+     8.0
+    ]
+   }
+  ]
  },
  "passive": {
   "wind": [

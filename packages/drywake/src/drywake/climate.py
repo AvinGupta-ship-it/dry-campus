@@ -10,7 +10,6 @@ from typing import Any
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize
-from scipy.stats import genextreme
 
 from .errors import DomainError, ProvenanceError
 
@@ -201,16 +200,23 @@ def return_value(maxima: Sequence[float], period: float = 20.0, level: float = 0
     x = np.asarray(maxima, dtype=float)
     if len(x) < 10:
         raise DomainError("at least ten annual maxima are needed")
-    p = 1 - 1 / period
+    reduced = -np.log(-np.log(1 - 1 / period))
 
     def negative(params: np.ndarray, target: float) -> float:
-        log_scale, xi = params
+        log_scale, xi = float(params[0]), float(params[1])
         if not -0.4 <= xi <= 0.2:
             return 1e6
-        scale = float(np.exp(log_scale))
-        location = target - float(genextreme.ppf(p, -xi, scale=scale))
-        value = -float(np.sum(genextreme.logpdf(x, -xi, loc=location, scale=scale)))
-        return value if np.isfinite(value) else 1e6
+        flat = abs(xi) < 1e-6
+        quantile = reduced if flat else np.expm1(xi * reduced) / xi
+        z = (x - target) * np.exp(-log_scale) + quantile
+        if flat:
+            y = z
+        else:
+            inner = 1 + xi * z
+            if np.any(inner <= 0):
+                return 1e6
+            y = np.log(inner) / xi
+        return float(len(x) * log_scale + np.sum((1 + xi) * y + np.exp(-y)))
 
     def profile(target: float) -> tuple[float, float]:
         fits = [

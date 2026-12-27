@@ -180,11 +180,12 @@ def bent_plume(
     heat_k_m3_s: float = 6000.0,
     wind_m_s: float = 5.0,
     closure: str = "amd",
+    noise: float = 0.05,
 ) -> dict[str, Any]:
     """Compact buoyant source in a uniform smooth crossflow: height of the heat-weighted centreline against distance.
 
     The two-thirds law describes a plume that has risen well above the size of its source, so the fit starts where the
-    rise exceeds three source radii.
+    rise exceeds three source radii. ``noise`` is the amplitude of random fluctuations in the approach flow over its speed.
     """
     s = spacing_m
     grid = Grid(250 * s, 72 * s, 96 * s, s, s, z_uniform_m=1e9)
@@ -192,7 +193,7 @@ def bent_plume(
     radius = 2.5 * s
     index, volume = _disc(grid, x0, grid.ny * s / 2, z0, radius, 4 * s)
     code, coefficient = CLOSURES[closure]
-    fields = _quiet(grid, amplitude=0.05 * wind_m_s)
+    fields = _quiet(grid, amplitude=noise * wind_m_s)
     fields["u"] += np.float32(wind_m_s)
     inflow = tuple(fields[k].copy() for k in ("u", "v", "w"))
     fringe = int(0.88 * grid.nx)

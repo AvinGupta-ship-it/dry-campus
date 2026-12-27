@@ -61,6 +61,9 @@ def plumes() -> dict[str, dict[str, float]]:
             "bent_exponent": bent["exponent"],
             "bent_coefficient": bent["coefficient"],
         }
+        if closure == "amd":
+            rough = bent_plume(closure=closure, noise=0.2)
+            out[closure] |= {"bent_exponent_noise": rough["exponent"], "bent_coefficient_noise": rough["coefficient"]}
         curves |= {f"still_{closure}_{k}": still[k] for k in ("z", "w_centre", "theta_centre", "fit")}
         curves |= {f"bent_{closure}_{k}": bent[k] for k in ("x", "rise", "fit")}
         print(closure, out[closure], flush=True)
