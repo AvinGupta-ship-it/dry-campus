@@ -23,11 +23,9 @@ def compare(t, name: str, reference: str) -> dict[str, float]:
 def main() -> None:
     t = load("E11_*").set_index("name")
     payload: dict = {"geometry": {}, "pitch": {}, "mounting": {}}
-    for u in ("4", "8"):
-        base = f"E11_lane4.5_U{u}"
-        for tag in ("lane3", "lane6", "lane12", "intake3", "intake4", "intake6", "screen1", "screen3", "dir90"):
-            payload["geometry"][f"{tag}_U{u}"] = compare(t, f"E11_{tag}_U{u}", base)
-        payload["geometry"][f"dir45_U{u}"] = compare(t, f"E11_dir45_U{u}", f"E11_dir0fine_U{u}")
+    for tag in ("lane3", "lane6", "lane12", "intake3", "intake4", "intake6", "screen1", "screen3", "dir90"):
+        payload["geometry"][tag] = compare(t, f"E11_{tag}", "E11_lane4.5")
+    payload["geometry"]["dir45"] = compare(t, "E11_dir45", "E11_dir0fine")
     strips = ("2.25", "3.375", "4.5", "9")
     rows = [t.loc[f"E11_pitch{s}"] for s in strips]
     payload["pitch"] = {"strip_m": [float(s) for s in strips], "theta": [float(r.theta) for r in rows], "worst": [float(r.worst) for r in rows],
@@ -35,7 +33,7 @@ def main() -> None:
     m = load("E12_*").set_index("name")
     for u in ("3", "6", "10"):
         ref = m.loc[f"E12_H0_U{u}"]
-        for h in ("6", "12", "20"):
+        for h in ("12", "20"):
             r = m.loc[f"E12_H{h}_U{u}"]
             payload["mounting"][f"H{h}_U{u}"] = {
                 "theta": float(r.theta), "yard": float(ref.theta), "difference_k": float(r.theta - ref.theta),

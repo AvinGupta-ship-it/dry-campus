@@ -1,0 +1,9 @@
+{
+  "title": "Thermal self-interference of dry-cooled data center campuses: simulations, reduced-order model and analysis",
+  "upload_type": "software",
+  "creators": [{"name": "Gupta, Avin"}],
+  "license": "bsd-3-clause",
+  "version": "1.0.0",
+  "keywords": ["data center", "heat rejection", "recirculation", "large-eddy simulation", "buoyant plume", "dry cooling"],
+  "description": "<p>Two Python packages (ventles, drywake), summaries of the large-eddy simulations, digitized benchmark data, processed weather statistics and analysis scripts.</p>"
+}

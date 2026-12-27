@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: FFTW on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfftw3-dev
+      - name: FFTW on macOS
+        if: runner.os == 'macOS'
+        run: |
+          brew install fftw
+          echo "CFLAGS=-I$(brew --prefix)/include" >> "$GITHUB_ENV"
+          echo "LDFLAGS=-L$(brew --prefix)/lib" >> "$GITHUB_ENV"
+      - run: pip install "./packages/drywake[test,calibration]" ruff mypy pytest numpy
+      - run: pip install ./packages/ventles
+        env:
+          VENTLES_PORTABLE: "1"
+      - run: ruff check packages
+      - run: cd packages/drywake && mypy src
+        if: runner.os == 'Linux'
+      - run: pytest -q packages/drywake/tests packages/ventles/tests

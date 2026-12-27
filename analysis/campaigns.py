@@ -135,28 +135,19 @@ U_LEVELS = (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0)
 def e08() -> list[Case]:
     """Heat density and wind speed at fixed geometry; air-side rise; lane width; no-buoyancy control."""
     out = [compound_case(f"E08_q{q:g}_U{u:g}", u, q) for q in Q_LEVELS for u in U_LEVELS]
-    out += [
-        compound_case(f"E08_dT{r:g}_q{q:g}_U{u:g}", u, q, rise=r)
-        for r in (8.0, 16.0)
-        for q in (7.0, 14.0, 22.0)
-        for u in (2.0, 3.5, 5.0, 7.0, 10.0)
-        if not (q == 22.0 and u == 2.0)
-    ]
-    out += [
-        compound_case(f"E08_lane9_q{q:g}_U{u:g}", u, q, lane=9.0, length=67.5)
-        for q in (4.0, 11.0, 22.0)
-        for u in (2.0, 3.5, 5.0, 7.0, 10.0)
-    ]
+    crest = (3.5, 5.0, 7.0, 10.0)
+    out += [compound_case(f"E08_dT{r:g}_q{q:g}_U{u:g}", u, q, rise=r) for r in (8.0, 16.0) for q in (7.0, 14.0, 22.0) for u in crest]
+    out += [compound_case(f"E08_lane9_q{q:g}_U{u:g}", u, q, lane=9.0, length=67.5) for q in (4.0, 11.0, 22.0) for u in crest]
     out += [compound_case(f"E08_passive_U{u:g}", u, 18.0, buoyancy=False) for u in (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0)]
     return out
 
 
 def e09() -> list[Case]:
     """Array length at fixed width and with width equal to length."""
-    lengths = (18.0, 36.0, 99.0, 144.0, 198.0)
+    lengths = (18.0, 36.0, 99.0, 198.0)
     out = [compound_case(f"E09_L{length:g}_q20_U{u:g}", u, 20.0, length=length) for u in (4.0, 7.0, 10.0) for length in (*lengths, 63.0)]
     out += [compound_case(f"E09_L{length:g}_q10_U7", 7.0, 10.0, length=length) for length in (*lengths, 63.0)]
-    out += [compound_case(f"E09_sq{length:g}_q20_U7", 7.0, 20.0, length=length, width=length) for length in (18.0, 36.0, 99.0, 144.0)]
+    out += [compound_case(f"E09_sq{length:g}_q20_U7", 7.0, 20.0, length=length, width=length) for length in (36.0, 99.0, 144.0)]
     return out
 
 
@@ -183,25 +174,24 @@ def e10() -> list[Case]:
 
 def e11() -> list[Case]:
     """Lane width, intake height, screens and wind direction at equal heat density and airflow."""
-    out = []
-    for u in (4.0, 8.0):
-        out += [
-            compound_case(f"E11_lane{lane:g}_U{u:g}", u, 15.0, lane=lane, length=round(63.0 / (STRIP + lane)) * (STRIP + lane))
-            for lane in (3.0, 4.5, 6.0, 12.0)
-        ]
-        out += [compound_case(f"E11_intake{h:g}_U{u:g}", u, 15.0, intake=h) for h in (3.0, 4.0, 6.0)]
-        out += [compound_case(f"E11_screen{s:g}_U{u:g}", u, 15.0, screen=s) for s in (1.0, 3.0)]
-        out += [
-            compound_case(f"E11_dir90_U{u:g}", u, 15.0, angle=90.0),
-            compound_case(f"E11_dir45_U{u:g}", u, 15.0, angle=45.0, dx=1.125, domain="M"),
-            compound_case(f"E11_dir0fine_U{u:g}", u, 15.0, dx=1.125, domain="M"),
-        ]
+    u, q = 6.0, 15.0
+    out = [
+        compound_case(f"E11_lane{lane:g}", u, q, lane=lane, length=round(63.0 / (STRIP + lane)) * (STRIP + lane))
+        for lane in (3.0, 4.5, 6.0, 12.0)
+    ]
+    out += [compound_case(f"E11_intake{h:g}", u, q, intake=h) for h in (3.0, 4.0, 6.0)]
+    out += [compound_case(f"E11_screen{s:g}", u, q, screen=s) for s in (1.0, 3.0)]
+    out += [
+        compound_case("E11_dir90", u, q, angle=90.0),
+        compound_case("E11_dir45", u, q, angle=45.0, dx=1.125, domain="M"),
+        compound_case("E11_dir0fine", u, q, dx=1.125, domain="M"),
+    ]
     return out
 
 
 def e12() -> list[Case]:
     """Mounting height, side intake and open deck."""
-    out = [compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h in (6.0, 12.0, 20.0) for u in (3.0, 6.0, 10.0)]
+    out = [compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h in (12.0, 20.0) for u in (3.0, 6.0, 10.0)]
     out += [compound_case(f"E12_H0_U{u:g}", u, 15.0, domain="M") for u in (3.0, 6.0, 10.0)]
     return out
 
@@ -220,7 +210,7 @@ def pitch() -> list[Case]:
 def c1() -> list[Case]:
     """Space-filling design over compounds; the held-out set uses a separate sequence."""
     out = []
-    for split, n, seed in (("train", 52, 20261), ("heldout", 20, 77003)):
+    for split, n, seed in (("train", 40, 20261), ("heldout", 16, 77003)):
         points = qmc.Sobol(8, scramble=True, seed=seed).random(64 if split == "train" else 32)[:n]
         for m, p in enumerate(points):
             lane = (3.0, 4.5, 6.0, 9.0, 12.0)[int(p[3] * 5)]
@@ -283,10 +273,10 @@ def v3() -> list[Case]:
             split="validation",
         )
 
-    for z0, tag in ((0.04, "smooth"), (0.12, "rough")):
-        out += [case(f"V3_{tag}_F{f:g}", f, z0) for f in WIND_TUNNEL_F]
-    out += [case(f"V3_smag_F{f:g}", f, 0.04, closure="smagorinsky") for f in (1e-4, 1e-3, 1e-2, 3.3e-2, 1e-1)]
-    out += [case(f"V3_deep_F{f:g}", f, 0.04, depth=20.0) for f in (1e-3, 3.3e-2)]
+    out += [case(f"V3_smooth_F{f:g}", f, 0.04) for f in WIND_TUNNEL_F]
+    out += [case(f"V3_rough_F{f:g}", f, 0.12) for f in (1e-3, 1e-2, 3.3e-2, 1e-1)]
+    out += [case(f"V3_smag_F{f:g}", f, 0.04, closure="smagorinsky") for f in (1e-4, 1e-2, 1e-1)]
+    out += [case("V3_deep_F0.001", 1e-3, 0.04, depth=20.0)]
     return out
 
 
@@ -351,7 +341,7 @@ def v6() -> list[Case]:
     flow, area = 18_400.0, 71.0 * 59.0
     for buoyant in (False, True):
         for direction, angle in (("N", 90.0), ("W", 0.0), ("SW", 45.0)):
-            for u in CONDENSER_WINDS if not buoyant else (2.19, 3.979, 6.527, 10.0):
+            for u in CONDENSER_WINDS if not buoyant else (2.19, 6.527):
                 g = Grid(576.0, 288.0, 220.0, 3.0, 2.0, z_uniform_m=36.0)
                 rise = 16.0
                 a = Compound(

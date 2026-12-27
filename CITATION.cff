@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Thermal self-interference of dry-cooled data center campuses: simulations, reduced-order model and analysis"
+message: "Please cite the software and data if you use them."
+type: software
+authors:
+  - family-names: Gupta
+    given-names: Avin
+version: 1.0.0
+license: BSD-3-Clause
+keywords:
+  - data center
+  - heat rejection
+  - recirculation
+  - large-eddy simulation
+  - buoyant plume
+  - dry cooling
+abstract: >-
+  Two Python packages, simulation results, observations and analysis scripts that quantify how much a plant that rejects
+  heat to air warms the air it takes in, and what this costs in cooling power, computing capacity and chiller-free hours.

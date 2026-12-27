@@ -1,0 +1,256 @@
+"""Workflow of the program.
+
+Targets: data, verify, les, calibrate, validate, experiments, figures, paper, release.
+``--config mode=check`` runs unit tests and short verification cases and writes only to ``results/check``.
+``mode=full`` (default) produces the evidence. Simulation summaries are part of the archive, so ``les`` has nothing to do
+unless they are removed.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(workflow.basedir).parent
+workdir: ROOT
+sys.path.insert(0, str(ROOT / "analysis"))
+MODE = config.get("mode", "full")
+LITERATURE = config.get("literature", "data/raw/literature")
+PY = f"{sys.executable}"
+
+if MODE == "full":
+    from campaigns import all_cases
+
+    CASES = [c.name for c in all_cases()]
+else:
+    CASES = []
+
+SUMMARIES = expand("results/les/{case}.json", case=CASES)
+
+
+def cases(prefix):
+    return [f"results/les/{c}.json" for c in CASES if c.startswith(prefix)]
+
+
+rule all:
+    input:
+        "paper/main/main.pdf" if MODE == "full" else "results/check/report.txt",
+
+
+rule check:
+    output:
+        "results/check/report.txt",
+    shell:
+        "mkdir -p results/check && {PY} -m pytest -q packages/ventles/tests packages/drywake/tests > {output} "
+        "&& echo 'verification only' >> {output}"
+
+
+rule climate_files:
+    output:
+        "data/raw/isd/checksums.json",
+    shell:
+        "{PY} analysis/fetch_climate.py"
+
+
+rule data:
+    input:
+        "data/raw/isd/checksums.json",
+    output:
+        "results/climate_summary.json",
+    shell:
+        "{PY} analysis/climate_data.py"
+
+
+rule digitize:
+    output:
+        "data/digitized/hall_waters_fig4_1.csv",
+        "data/digitized/condenser_fig23.csv",
+    shell:
+        "{PY} analysis/digitize.py {LITERATURE}"
+
+
+rule verify:
+    output:
+        "results/e01_e03.json",
+    shell:
+        "{PY} analysis/e01_verification.py"
+
+
+rule les_case:
+    output:
+        "results/les/{case}.json",
+    shell:
+        "{PY} analysis/run_les.py --match '^{wildcards.case}$'"
+
+
+rule les:
+    input:
+        SUMMARIES,
+
+
+rule les_table:
+    input:
+        SUMMARIES,
+    output:
+        "results/les_summary.parquet",
+    shell:
+        "{PY} analysis/les_table.py"
+
+
+rule wind_tunnel:
+    input:
+        cases("V3_"),
+        "data/digitized/hall_waters_fig4_1.csv",
+    output:
+        "results/e04.json",
+    shell:
+        "{PY} analysis/e04_wind_tunnel.py"
+
+
+rule compounds:
+    input:
+        cases("V5_"),
+        "results/cross_code.csv",
+    output:
+        "results/e05.json",
+    shell:
+        "{PY} analysis/e05_compounds.py"
+
+
+rule condenser:
+    input:
+        cases("V6_"),
+        "data/digitized/condenser_fig23.csv",
+    output:
+        "results/e06.json",
+    shell:
+        "{PY} analysis/e06_condenser.py"
+
+
+rule convergence:
+    input:
+        cases("E07_"),
+        cases("E08_"),
+    output:
+        "results/e07.json",
+    shell:
+        "{PY} analysis/e07_convergence.py"
+
+
+rule scaling:
+    input:
+        cases("E08_"),
+        cases("E10_"),
+    output:
+        "results/e08.json",
+    shell:
+        "{PY} analysis/e08_scaling.py"
+
+
+rule length:
+    input:
+        cases("E09_"),
+    output:
+        "results/e09.json",
+    shell:
+        "{PY} analysis/e09_length.py"
+
+
+rule geometry:
+    input:
+        cases("E11_"),
+        cases("E12_"),
+    output:
+        "results/e11_e12.json",
+    shell:
+        "{PY} analysis/e11_geometry.py"
+
+
+rule calibrate:
+    input:
+        SUMMARIES,
+    output:
+        "results/e16.json",
+        "results/posterior_intake.npz",
+    shell:
+        "{PY} analysis/calibration.py"
+
+
+rule downwind:
+    input:
+        cases("E13_"),
+        cases("E14_"),
+        "results/e16.json",
+    output:
+        "results/e13_e14.json",
+    shell:
+        "{PY} analysis/e13_downwind.py"
+
+
+rule field:
+    input:
+        cases("E15_"),
+    output:
+        "results/e15.json",
+    shell:
+        "{PY} analysis/e15_field.py"
+
+
+rule experiment:
+    input:
+        "results/e16.json",
+        "results/e13_e14.json",
+        "results/climate_summary.json",
+    output:
+        "results/{name}.json",
+    wildcard_constraints:
+        name="e17|e18|e19|e20|e21",
+    params:
+        script=lambda w: {"e17": "e17_hot_hours", "e18": "e18_capacity", "e19": "e19_chiller_free", "e20": "e20_sensitivity",
+                          "e21": "e21_consolidation"}[w.name],
+    shell:
+        "{PY} analysis/{params.script}.py"
+
+
+rule transfer:
+    input:
+        "results/e17.json",
+        "results/e16.json",
+    output:
+        "results/e22.json",
+    shell:
+        "{PY} analysis/e22_transfer.py"
+
+
+RESULTS = expand("results/{n}.json", n=["e01_e03", "e04", "e05", "e06", "e07", "e08", "e09", "e11_e12", "e13_e14", "e15", "e16", "e17",
+                                        "e18", "e19", "e20", "e21", "e22"])
+
+
+rule figures:
+    input:
+        RESULTS,
+        "results/les_summary.parquet",
+    output:
+        "paper/figures/done.txt",
+    shell:
+        "{PY} analysis/make_figures.py && {PY} analysis/make_tables.py && date -u +%F > {output}"
+
+
+rule paper:
+    input:
+        "paper/figures/done.txt",
+        "paper/main/main.tex",
+        "paper/main/references.bib",
+    output:
+        "paper/main/main.pdf",
+        "paper/si/supplement.pdf",
+    shell:
+        "cd paper/main && latexmk -pdf -silent main.tex && cd ../si && latexmk -pdf -silent supplement.tex"
+
+
+rule release:
+    input:
+        "paper/main/main.pdf",
+    output:
+        "dist/SHA256SUMS",
+    shell:
+        "{PY} analysis/release.py"

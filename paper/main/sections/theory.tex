@@ -1,0 +1,96 @@
+\section{Theory}
+\label{sec:theory}
+
+\subsection{Scales}
+
+Consider an array of length $L$ along the wind and width $W$ across it that rejects heat at rate $Q_r$. The heat density is
+$q = Q_r/(LW)$ and the kinematic heat flux is $\sigma = q/(\rho c_p)$. Units warm the air by $\Delta T_0$ and discharge it at
+velocity $w_0$ from a fraction $\phi$ of the plan area, so $\sigma = \phi w_0 \Delta T_0$. The airflow demand per unit plan
+area is $w_s = \sigma/\Delta T_0$. Air enters through openings of height $h_c$. The wind speed at the reference height is
+$U$ and $\theta$ is the intake temperature minus the temperature of the undisturbed air. The buoyancy flux per unit width
+defines the buoyancy velocity
+\begin{equation}
+  u_B = (g\beta\,\sigma L)^{1/3}.
+\end{equation}
+The state of the array is described by the ratios
+\begin{equation}
+  \Lambda = \frac{u_B}{U}, \qquad K = \frac{U}{w_0}, \qquad
+  \mathrm{Fr}_a = \frac{w_0}{(g\beta\,\Delta T_0\,\phi L)^{1/2}}, \qquad N_v = \frac{w_s L}{U h_c},
+\end{equation}
+of which $\Lambda = \mathrm{Fr}_a^{-2/3}/K$. For fully turbulent Boussinesq flow over a fixed geometry $\Gamma$,
+$\theta/\Delta T_0 = R(K, \mathrm{Fr}_a; \Gamma)$.
+
+\subsection{Worst wind and its powers}
+
+In calm air the discharge rises away from the array. In strong wind it is diluted. Between these limits the wind bends the
+discharge over the array while dilution is still weak, and the rise has a maximum $\theta_{\max}$ at a wind speed $U^*$.
+When discharge momentum is weak ($\mathrm{Fr}_a \lesssim 1$) and most of the air must come from above and not through the
+sides ($N_v \gg 1$), neither $w_0$ nor the airflow demand controls the exchange. The only temperature scale is then
+$\theta_B = \sigma L/(h_c u_B)$ and
+\begin{equation}
+  \theta = \theta_B\,\Phi(\Lambda;\Gamma), \qquad
+  \theta_{\max} \propto q^{2/3}, \qquad U^* \propto q^{1/3}.
+  \label{eq:worst}
+\end{equation}
+Two departures bound this result. If the sides supply a large part of the air ($N_v$ of order one), the rise also grows with
+the airflow demand, and the exponent of $\theta_{\max}$ rises toward $4/3$. If discharge momentum controls the exchange
+($\mathrm{Fr}_a \gg 1$), $\theta/\Delta T_0$ depends on $U/w_0$ only, and the exponent at fixed $\Delta T_0$ is zero. At fixed
+$\Delta T_0$ the discharge velocity grows as $q$ and $u_B$ as $q^{1/3}$, so the $2/3$ power is an intermediate asymptote.
+The measured exponent therefore identifies the process that sets the intake temperature.
+
+\subsection{Intake layer}
+
+The air between the ground, or roof, and the discharge plane feeds the units. Its volume flux per unit width $M(x)$ gains a
+downdraft $w_d$ and a lateral supply $w_l$ and loses the demand $w_s$:
+\begin{equation}
+  \frac{\mathrm{d}M}{\mathrm{d}x} = w_d + w_l - w_s, \qquad
+  M\frac{\mathrm{d}\theta}{\mathrm{d}x} = w_d(\theta_d - \theta) - w_l\theta .
+  \label{eq:layer}
+\end{equation}
+Units shelter the layer, so the along-wind supply decays as $M = U h_c \exp(-x/\ell_s)$. Air enters from the sides at
+$w_l = 2c_5 u_m h_c/W$. The downdraft is a mixture of clean air and discharged air, with
+\begin{equation}
+  \theta_d = \frac{w_s}{w_s + w_e}\,(\theta + \Delta T_0),
+\end{equation}
+where $w_e$ is the velocity at which the array exchanges air with the atmosphere above it,
+\begin{equation}
+  w_e^3 = (c_1 U)^3 + (c_2 u_m)^3 \min\!\left(1, \frac{c_4 u_m}{U}\right) + c_3^3\,\phi\,w_0^3, \qquad
+  u_m = (g\beta\,\sigma\,\ell_m)^{1/3}.
+  \label{eq:exchange}
+\end{equation}
+The terms represent mixing by wind, buoyant venting and discharge momentum. The factor $\min(1, c_4u_m/U)$ describes capture
+of the plume by wind. It weakens the venting and creates the worst wind. The depth $\ell_m$ over which buoyancy accelerates
+the venting is not fixed by theory. We carry $\ell_m = L$, $\ell_m = \min(L, W)$ and a constant set by unit pitch, and let the
+simulations choose. For small $N_v$ Eq.~(\ref{eq:layer}) gives a mean rise proportional to $L$, which is the form of the
+published fit. For large $N_v$ it gives $\theta \to \sigma/w_e$, which no longer grows with $L$.
+
+\subsection{Downwind of the array}
+
+For a receptor at distance $x$ downwind of a block of height $H$ and crosswind width $W$ we use the wake response
+\begin{equation}
+  \theta = \frac{Q_r}{\rho c_p U R^2}\,
+  \frac{\exp(-cF_{**}^{m})}{\left[a_0 + a_1 (x/H)^2 + F_{**}^2 (x/H)^4\right]^{1/3}}, \qquad
+  F_{**} = \frac{\Lambda^3}{\pi}, \qquad R^2 = H^{4/3}\min(W, 8H)^{2/3},
+  \label{eq:wake}
+\end{equation}
+whose published constants are $c=6$, $m=0.4$, $a_0=0.037$ and $a_1=0.03$~\cite{hanna1997}. At fixed wind the elasticity of
+the downwind rise with respect to heat, $e = \partial\ln\theta/\partial\ln Q_r$, falls from one through zero as $F_{**}$ grows.
+Beyond $F_{**} \approx 0.02$ to $0.1$ additional heat upwind adds no warming downwind.
+
+\subsection{Consequences for capacity}
+
+Let $C$ be the electrical limit of a site, $a$ the non-cooling overhead per unit of information-technology (IT) power,
+$a_\mathrm{in}$ the part of it released indoors, and $\omega$ the cooling power per unit cooling load. The usable IT power is
+\begin{equation}
+  P_\mathrm{IT} = \frac{C}{1 + a + (1 + a_\mathrm{in})\,\omega(T_\infty + \theta)} .
+  \label{eq:capacity}
+\end{equation}
+All site electricity becomes heat. When the electrical limit binds, the heat reaching the arrays is a fixed fraction of $C$
+whatever the efficiency of the plant. The rise $\theta$ then follows from the supply, the layout and the wind before the plant is
+solved, and a rise in intake temperature cannot feed back on the heat released.
+
+A dry cooler meets a supply temperature $T_\mathrm{s}$ only while its intake is below $T_b = T_\mathrm{s} - A$, with $A$ the
+approach. The annual hours above $T_b$ respond to a small rise as $\partial\ln H/\partial\theta = \lambda(T_b)$, the hazard rate of
+the site temperature distribution. Because temperature has a light upper tail, $\lambda$ grows as $T_b$ moves into it. Raising
+the coolant temperature removes hours of mechanical cooling and at the same time makes the remaining hours more sensitive to
+self-heating.
