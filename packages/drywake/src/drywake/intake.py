@@ -104,11 +104,7 @@ def layer_profile(
         )
     )
     demand = sigma / air_rise
-    scale = {
-        "length": length,
-        "smaller": np.minimum(length, width),
-        "constant": np.broadcast_to(c["pitch_m"], length.shape),
-    }[depth]
+    scale = {"length": length, "smaller": np.minimum(length, width), "constant": np.asarray(c["pitch_m"], dtype=float)}[depth]
     venting = np.cbrt(GBETA * sigma * scale)
     speed = np.maximum(wind, 1e-3)
     exchange = np.cbrt(

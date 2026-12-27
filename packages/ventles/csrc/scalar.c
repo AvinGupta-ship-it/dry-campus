@@ -8,11 +8,11 @@ static inline ptrdiff_t in_plane(const grid_t *g, int i, int j) {
 }
 
 /* Limited face value from upstream values a (far) and b (near) and downstream value c. */
-static inline real limited(real a, real b, real c) {
+static inline real limited(real a, real b, real c, real third) {
   real d = c - b, e = b - a;
   real s = e > 0 ? 1.f : -1.f;
   real r = d * s, ae = e * s;
-  real x = fminf(2 * r, fminf((ae + 2 * r) * (1.f / 3.f), 2 * ae));
+  real x = fminf(2 * r, fminf(third * ae + (1 - third) * r, 2 * ae));
   x = x > 0 ? x : 0;
   return b + .5f * s * x;
 }
@@ -27,13 +27,14 @@ static void vertical_flux(const grid_t *g, const vl_config *c, const mask_t *mas
     return;
   }
   const real rpr = (real)(.5 / c->prandtl_t) * g->rdzw[k];
+  const real third = c->limiter ? 0 : 1.f / 3.f;
   const ptrdiff_t lo2 = k > 1 ? 2 * sxy : sxy;
   for (int j = 0; j < g->ny; j++) {
     ptrdiff_t o = at(g, 0, j, k), q = in_plane(g, 0, j);
 #pragma GCC ivdep
     for (int i = 0; i < g->nx; i++) {
       ptrdiff_t m = o + i;
-      real up = limited(s[m - lo2], s[m - sxy], s[m]), dn = limited(s[m + sxy], s[m], s[m - sxy]);
+      real up = limited(s[m - lo2], s[m - sxy], s[m], third), dn = limited(s[m + sxy], s[m], s[m - sxy], third);
       real adv = w[m] > 0 ? w[m] * up : w[m] * dn;
       real dif = rpr * (nu[m] + nu[m - sxy]) * (s[m] - s[m - sxy]);
       fz[q + i] = adv - dif;
@@ -54,7 +55,7 @@ void advance_scalar(const grid_t *g, const vl_config *c, workspace_t *ws, const 
                     const real *u, const real *v, const real *w, const real *s, const real *nu, const real *s0,
                     real *sn) {
   const ptrdiff_t sx = g->sx, sxy = g->sxy;
-  const real ix = g->rdx, iy = g->rdy, rpr = (real)(.5 / c->prandtl_t);
+  const real ix = g->rdx, iy = g->rdy, rpr = (real)(.5 / c->prandtl_t), third = c->limiter ? 0 : 1.f / 3.f;
   real *fx = ws->plane[12], *fy = ws->plane[13], *fl = ws->plane[14], *fu = ws->plane[15];
   vertical_flux(g, c, mask, 0, background, w, s, nu, fl);
   for (int k = 0; k < g->nz; k++) {
@@ -65,8 +66,8 @@ void advance_scalar(const grid_t *g, const vl_config *c, workspace_t *ws, const 
 #pragma GCC ivdep
       for (int i = 0; i <= g->nx; i++) {
         ptrdiff_t m = o + i;
-        real xp = limited(s[m - 2], s[m - 1], s[m]), xm = limited(s[m + 1], s[m], s[m - 1]);
-        real yp = limited(s[m - 2 * sx], s[m - sx], s[m]), ym = limited(s[m + sx], s[m], s[m - sx]);
+        real xp = limited(s[m - 2], s[m - 1], s[m], third), xm = limited(s[m + 1], s[m], s[m - 1], third);
+        real yp = limited(s[m - 2 * sx], s[m - sx], s[m], third), ym = limited(s[m + sx], s[m], s[m - sx], third);
         fx[q + i] = (u[m] > 0 ? u[m] * xp : u[m] * xm) - rpr * ix * (nu[m] + nu[m - 1]) * (s[m] - s[m - 1]);
         fy[q + i] = (v[m] > 0 ? v[m] * yp : v[m] * ym) - rpr * iy * (nu[m] + nu[m - sx]) * (s[m] - s[m - sx]);
       }

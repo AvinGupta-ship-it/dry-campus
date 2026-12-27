@@ -226,6 +226,32 @@ static double courant_rate(const grid_t *g, const real *u, const real *v, const 
   return top;
 }
 
+/* Keeps explicit diffusion stable: 4 nu_s (1/dx^2 + 1/dy^2 + 1/dz^2) dt <= 1.5, with nu_s the larger of the momentum
+ * and scalar diffusivities. The bound corresponds to mixing between neighbours within about one step. Returns the
+ * number of limited cells. */
+static int64_t limit_viscosity(const grid_t *g, const vl_config *c, double dt, real *nu) {
+  const double inverse = c->prandtl_t < 1 ? 1 / c->prandtl_t : 1;
+  int64_t limited = 0;
+  for (int k = 0; k < g->nz; k++) {
+    const real rz = g->rdzc[k];
+    const real cap = (real)(1.5 / (4 * inverse * dt * (g->rdx * g->rdx + g->rdy * g->rdy + rz * rz)));
+    int64_t plane = 0;
+    for (int j = 0; j < g->ny; j++) {
+      real *r = nu + at(g, 0, j, k);
+      int32_t row = 0;
+      for (int i = 0; i < g->nx; i++) {
+        row += r[i] > cap;
+        r[i] = r[i] > cap ? cap : r[i];
+      }
+      plane += row;
+    }
+    limited += plane;
+  }
+  halo_xy(g, nu);
+  ghost_z(g, nu);
+  return limited;
+}
+
 /* Position of the translated inflow field: integer and fractional cell shifts. */
 typedef struct {
   int i, j;
@@ -325,6 +351,11 @@ static double relax(const grid_t *g, const vl_config *c, real dt, real *u, real 
     }
   }
   return removed * g->dx * g->dy;
+}
+
+static void total_scalar(size_t n, const real *restrict a, const real *restrict b, real *restrict sum) {
+  for (size_t q = 0; q < n; q++)
+    sum[q] = a[q] + b[q];
 }
 
 static void add_sources(const vl_config *c, const int64_t *index, real h, real *s) {
@@ -462,9 +493,17 @@ int vl_run(const vl_config *c, vl_result *r) {
   memset(f[P], 0, g.n * sizeof(real));
 
   const double t_end = c->t_spin + c->t_average;
-  double t = 0, next = 0, content0 = 0, flux = 0, averaged = 0, sponge = 0, samples = 0;
+  double t = 0, next = 0, content0 = 0, flux = 0, averaged = 0, sponge = 0, samples = 0, limited = 0;
   int averaging = 0;
   while (t < t_end) {
+    halo_xy(&g, f[S]);
+    ghost_z(&g, f[S]);
+    if (two) {
+      halo_xy(&g, f[B]);
+      ghost_z(&g, f[B]);
+      total_scalar(g.n, f[S], f[B], f[BU]);
+    }
+    eddy_viscosity(&g, c, f[U], f[V], f[W], two ? f[BU] : f[S], f[NU]);
     double rate = courant_rate(&g, f[U], f[V], f[W]);
     if (!(rate < 1e5)) {
       r->status = 1;
@@ -477,12 +516,8 @@ int vl_run(const vl_config *c, vl_result *r) {
     double dt = c->courant / (rate + 1e-9);
     dt = dt < c->dt_max ? dt : c->dt_max;
     dt = dt < t_end - t ? dt : t_end - t + 1e-9;
-    halo_xy(&g, f[S]);
-    ghost_z(&g, f[S]);
-    if (two) {
-      halo_xy(&g, f[B]);
-      ghost_z(&g, f[B]);
-    }
+    if (c->closure != 2)
+      limited += (double)limit_viscosity(&g, c, dt, f[NU]);
 #define SWAP(a, b)                                                                                                     \
   do {                                                                                                                 \
     real *tmp = f[a];                                                                                                  \
@@ -495,14 +530,10 @@ int vl_run(const vl_config *c, vl_result *r) {
       const int iu = a ? U1 : U, iv = a ? V1 : V, iw = a ? W1 : W, is = a ? S1 : S, ib = a ? B1 : B;
       const real *b = f[is];
       if (two) {
-        real *restrict sum = f[BU];
-        const real *restrict x = f[is], *restrict y = f[ib];
-        for (size_t q = 0; q < g.n; q++)
-          sum[q] = x[q] + y[q];
+        if (a)
+          total_scalar(g.n, f[is], f[ib], f[BU]);
         b = f[BU];
       }
-      if (a == 0)
-        eddy_viscosity(&g, c, f[iu], f[iv], f[iw], b, f[NU]);
       advance_momentum(&g, c, &ws, h, f[iu], f[iv], f[iw], b, f[P], f[NU], f[U], f[V], f[W], f[U0], f[V0], f[W0]);
       advance_scalar(&g, c, &ws, &mask, h, 0, f[iu], f[iv], f[iw], f[is], f[NU], f[S], f[S0]);
       add_sources(c, src, h, f[S0]);
@@ -593,6 +624,7 @@ int vl_run(const vl_config *c, vl_result *r) {
   r->storage_rate = averaged > 0 ? (content(&g, f[S], c->budget_column) - content0) / averaged : 0;
   r->sponge_heat = averaged > 0 ? sponge / averaged : 0;
   r->averaged_time = averaged;
+  r->limited_fraction = r->steps ? limited / ((double)r->steps * g.nx * g.ny * g.nz) : 0;
   r->dt_mean = r->steps ? t / (double)r->steps : 0;
   double leak = 0, div = 0;
   for (int64_t q = 0; q < mask.nu; q++)

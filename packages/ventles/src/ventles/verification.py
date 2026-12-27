@@ -16,7 +16,7 @@ GBETA = GRAVITY / 313.0
 def log_law(
     grid: Grid,
     roughness_m: float = 0.1,
-    closure: str = "smagorinsky",
+    closure: str = "amd",
     friction_velocity: float = 0.4,
     turnovers: tuple[float, float] = (8.0, 8.0),
 ) -> dict[str, Any]:
@@ -97,7 +97,7 @@ def _disc(grid: Grid, x0: float, y0: float, z0: float, radius: float, depth: flo
     return index, float((np.broadcast_to(grid.dz[:, None, None], grid.shape)[mask]).sum() * grid.dx_m**2)
 
 
-def round_plume(spacing_m: float = 1.0, heat_k_m3_s: float = 900.0, closure: str = "smagorinsky") -> dict[str, Any]:
+def round_plume(spacing_m: float = 1.0, heat_k_m3_s: float = 900.0, closure: str = "amd") -> dict[str, Any]:
     """Plume above a round source in still air: centreline velocity and temperature against height."""
     grid = Grid(
         108.0 * spacing_m,
@@ -179,7 +179,7 @@ def bent_plume(
     spacing_m: float = 2.0,
     heat_k_m3_s: float = 600.0,
     wind_m_s: float = 5.0,
-    closure: str = "smagorinsky",
+    closure: str = "amd",
 ) -> dict[str, Any]:
     """Compact buoyant source in a uniform smooth crossflow: height of the heat-weighted centreline against distance."""
     s = spacing_m

@@ -34,6 +34,7 @@ class Config(ct.Structure):
         ("nudge_rate", _D),
         ("smagorinsky", _D),
         ("closure", _I32),
+        ("limiter", _I32),
         ("prandtl_t", _D),
         ("courant", _D),
         ("dt_max", _D),
@@ -85,6 +86,7 @@ class Result(ct.Structure):
         ("max_divergence", _D),
         ("solid_leak", _D),
         ("wall_seconds", _D),
+        ("limited_fraction", _D),
         ("steps", _I64),
         ("status", _I32),
     ]

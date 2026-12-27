@@ -45,7 +45,8 @@ class Case:
     releases: tuple[SurfaceSource, ...] = ()
     receptors: tuple[Receptor, ...] = ()
     buoyancy: bool = True
-    closure: Literal["smagorinsky", "amd"] = "smagorinsky"
+    closure: Literal["smagorinsky", "amd", "smagorinsky-plain"] = "amd"
+    scalar_scheme: Literal["koren", "limited-central"] = "koren"
     prandtl_t: float = 0.5
     courant: float = 1.3
     spin_s: float | None = None

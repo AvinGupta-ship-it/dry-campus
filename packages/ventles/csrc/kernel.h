@@ -29,7 +29,9 @@ typedef struct {
   double nudge_rate;           /* relaxation of the plane-mean wind to u_target everywhere, s-1 */
   double smagorinsky;          /* coefficient C_s (closure 0) or Poincare constant (closure 1) */
   int32_t closure;             /* 0 Smagorinsky with Richardson correction, 1 minimum dissipation,
-                                  2 constant viscosity equal to the coefficient, m2 s-1 */
+                                  2 constant viscosity equal to the coefficient, m2 s-1,
+                                  3 Smagorinsky without the Richardson correction */
+  int32_t limiter;             /* 0 Koren, 1 central scheme limited by twice the upstream gradient ratio */
   double prandtl_t;            /* turbulent Prandtl number */
   double courant;              /* sum of directional Courant numbers */
   double dt_max;               /* s */
@@ -65,6 +67,7 @@ typedef struct {
   double storage_rate;         /* mean change of scalar 0 content, K m3 s-1, fringe excluded */
   double sponge_heat;          /* scalar 0 removed by the sponge upstream of the budget column, K m3 s-1 */
   double averaged_time, dt_mean, max_divergence, solid_leak, wall_seconds;
+  double limited_fraction;     /* cells whose eddy viscosity was limited for stability, mean over steps */
   int64_t steps;
   int32_t status;              /* 0 complete, 1 diverged, 2 wall limit, 3 memory */
 } vl_result;

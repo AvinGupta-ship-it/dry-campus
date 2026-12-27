@@ -3,6 +3,7 @@
 #include <math.h>
 
 /* Closure 0: Smagorinsky with length min(C_s D, 0.4 (z + z0)) and stability factor (1 - Ri/Ri_c)^1/2.
+ * Closure 3: the same without the stability factor.
  * Closure 1: anisotropic minimum dissipation (Rozema et al., 2015) without the buoyancy term. */
 void eddy_viscosity(const grid_t *g, const vl_config *c, const real *u, const real *v, const real *w,
                     const real *b, real *nu) {
@@ -12,7 +13,7 @@ void eddy_viscosity(const grid_t *g, const vl_config *c, const real *u, const re
     return;
   }
   const ptrdiff_t sx = g->sx, sxy = g->sxy;
-  const real ix = g->rdx, iy = g->rdy, gb = (real)c->gbeta;
+  const real ix = g->rdx, iy = g->rdy, gb = c->closure == 3 ? 0 : (real)c->gbeta;
   for (int k = 0; k < g->nz; k++) {
     ptrdiff_t up = k < g->nz - 1 ? sxy : 0, dn = k ? sxy : 0;
     real zu = g->zc[k < g->nz - 1 ? k + 1 : k], zd = g->zc[k ? k - 1 : k];
@@ -37,7 +38,7 @@ void eddy_viscosity(const grid_t *g, const vl_config *c, const real *u, const re
         real wy = .25f * iy * (w[m + sx] + w[m + sx + sxy] - w[m - sx] - w[m - sx + sxy]);
         real sxy2 = uy + vx, sxz2 = uz + wx, syz2 = vz + wy;
         real visc;
-        if (c->closure == 0) {
+        if (c->closure == 0 || c->closure == 3) {
           real s2 = 2 * (ux * ux + vy * vy + wz * wz) + sxy2 * sxy2 + sxz2 * sxz2 + syz2 * syz2 + 1e-8f;
           real n2 = gb * iz * (b[m + up] - b[m - dn]);
           real f = s2 - (n2 > 0 ? 4 * n2 : 2 * n2);

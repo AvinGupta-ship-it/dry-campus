@@ -8,10 +8,11 @@ import re
 import time
 from pathlib import Path
 
-import campaigns
 import ventles
-from common import LES
 from ventles.io import write
+
+import campaigns
+from common import LES
 
 
 def alive(pid: int) -> bool:

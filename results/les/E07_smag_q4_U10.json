@@ -1,9 +1,9 @@
 {
- "case_id": "E08_q4_U3.5",
+ "case_id": "E07_smag_q4_U10",
  "campaign": "C2",
- "split": "train",
+ "split": "convergence",
  "case": {
-  "name": "E08_q4_U3.5",
+  "name": "E07_smag_q4_U10",
   "grid": {
    "length_m": 270.0,
    "width_m": 162.0,
@@ -14,7 +14,7 @@
    "stretch": 1.07,
    "dz_max_m": 12.0
   },
-  "wind_m_s": 3.5,
+  "wind_m_s": 10.0,
   "roughness_m": 0.1,
   "temperature_k": 313.0,
   "buildings": [],
@@ -72,50 +72,50 @@
   "closure": "smagorinsky",
   "prandtl_t": 0.5,
   "courant": 1.3,
-  "spin_s": 92.57142857142857,
-  "average_s": 200.0,
+  "spin_s": 70.0,
+  "average_s": 120.0,
   "fringe_fraction": 0.2,
   "inflow": "turbulent",
   "seed": 1,
   "campaign": "C2",
-  "split": "train"
+  "split": "convergence"
  },
- "case_sha256": "286030fcadce29b191bd3a41de12fb00c30093c8f5ca13a4f715188aa1609da1",
+ "case_sha256": "8b857f3f92e36f927364460c25fdea2b2883340b8e818af8231c72e7bca74cea",
  "theta_mean_k": [
-  6.771775070932377
+  3.6697270234099317
  ],
  "theta_worst_k": [
-  16.0750385380858
+  9.779655775182903
  ],
  "theta_mean_se_k": [
-  0.030829211873898105
+  0.08800914905753394
  ],
  "receptor_k": {
-  "d10_z2": 4.855262476044601,
-  "d20_z2": 3.186048516021626,
-  "d40_z2": 2.012920768545853,
-  "d80_z2": 0.7850902241252798
+  "d10_z2": 6.89779378555149,
+  "d20_z2": 5.872772290881955,
+  "d40_z2": 4.451835526142738,
+  "d80_z2": 3.057115357831006
  },
  "receptor_se_k": {
-  "d10_z2": 0.08730466167194899,
-  "d20_z2": 0.06605213760503599,
-  "d40_z2": 0.07494688832533085,
-  "d80_z2": 0.06639389474625679
+  "d10_z2": 0.15711279456227087,
+  "d20_z2": 0.17903207605576865,
+  "d40_z2": 0.1732705312959438,
+  "d80_z2": 0.15418390747926017
  },
- "heat_closure": 1.000208406040612,
- "inflow_theta_k": 3.4574951385271505e-08,
- "wind_10m_m_s": 3.4909639095655702,
+ "heat_closure": 1.001038804668549,
+ "inflow_theta_k": 7.20263220115896e-09,
+ "wind_10m_m_s": 9.968314906129486,
  "diagnostics": {
-  "averaged_time": 199.99451399973597,
-  "dt_mean": 0.21324448146678465,
-  "max_divergence": 5.0753944378811866e-05,
-  "solid_leak": 0.00882875919342041,
-  "wall_seconds": 65.87681919000079,
-  "steps": 1372.0,
+  "averaged_time": 119.92511185330525,
+  "dt_mean": 0.0976863753218509,
+  "max_divergence": 9.234057870344259e-06,
+  "solid_leak": 0.010435104370117188,
+  "wall_seconds": 90.94273514500037,
+  "steps": 1945.0,
   "cells": 758160.0,
-  "sponge_fraction": 4.259744653242949e-12
+  "sponge_fraction": 7.769458101083599e-28
  },
  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
- "profile_artifact": "E08_q4_U3.5.npz",
- "profile_sha256": "dbdb0dfd3861367d6888721a51f8b3b765fdfdd657bfe8a64164fce13cb6987a"
+ "profile_artifact": "E07_smag_q4_U10.npz",
+ "profile_sha256": "35aee695cc9324caea79a3dfd2bebd77b6dddc5db0f7197e605d71fd2a3fcf40"
 }

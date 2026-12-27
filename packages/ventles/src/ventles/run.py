@@ -20,7 +20,7 @@ from .geometry import Raster, rasterize
 from .grid import Grid
 from .stats import mean_error
 
-CLOSURES = {"smagorinsky": (0, 0.13), "amd": (1, 0.212), "constant": (2, 0.0)}
+CLOSURES = {"smagorinsky": (0, 0.13), "amd": (1, 0.3), "constant": (2, 0.0), "smagorinsky-plain": (3, 0.13)}
 SERIES_STEP_S = 1.0
 
 
@@ -101,6 +101,7 @@ def _call(
         "max_divergence",
         "solid_leak",
         "wall_seconds",
+        "limited_fraction",
         "steps",
     ):
         out[name] = getattr(r, name)
@@ -139,12 +140,12 @@ def _refine(coarse: np.ndarray, source: Grid, target: Grid) -> np.ndarray:
     return out.astype(np.float32)
 
 
-def precursor(grid: Grid, roughness_m: float, closure: str = "smagorinsky", *, cache: bool = True) -> np.ndarray:
+def precursor(grid: Grid, roughness_m: float, closure: str = "amd", *, cache: bool = True) -> np.ndarray:
     """Developed neutral surface-layer turbulence as fluctuations over the friction velocity, shape (3, nz, ny, nx).
 
     The flow is Reynolds-number independent, so one field serves every wind speed on the same grid and roughness.
-    The plane-mean wind is relaxed to the logarithmic profile while turbulence develops freely. Grids finer than
-    1.2 m start from the solution on a grid of twice the spacing.
+    The plane-mean wind is relaxed to the logarithmic profile while turbulence develops freely. Fine or
+    large grids start from the solution on a grid of twice the spacing.
     """
     if not cache:
         return _develop(grid, roughness_m, closure)
@@ -174,7 +175,7 @@ def _develop(grid: Grid, roughness_m: float, closure: str) -> np.ndarray:
     ustar = 0.5
     target = ustar / KAPPA * np.log(np.maximum(grid.z, 1.01 * roughness_m) / roughness_m)
     depth = min(grid.height_m, 100.0)
-    if grid.dx_m < 1.2:
+    if grid.dx_m < 1.2 or grid.cells > 1_200_000:
         base = float(max(grid.z[0] * 2, 1.0))
         coarse = Grid(
             grid.nx * grid.dx_m,
@@ -408,6 +409,7 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
         inflow_drift=0.1,
         smagorinsky=coefficient,
         closure=code,
+        limiter=int(case.scalar_scheme == "limited-central"),
         prandtl_t=case.prandtl_t,
         courant=case.courant,
         dt_max=10.0 if convective else 2.0,
@@ -490,6 +492,7 @@ def run(case: Case, *, wall_limit_s: float = 0.0, keep_maps: bool = True) -> Res
         "solid_leak",
         "wall_seconds",
         "steps",
+        "limited_fraction",
     )
     diagnostics = {k: float(out[k]) for k in keys} | {"cells": float(g.cells)}
     diagnostics |= {"sponge_fraction": float(out["sponge_heat"] / raster.heat_k_m3_s) if raster.heat_k_m3_s else 0.0}

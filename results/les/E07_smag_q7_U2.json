@@ -1,9 +1,9 @@
 {
- "case_id": "E08_q7_U2",
+ "case_id": "E07_smag_q7_U2",
  "campaign": "C2",
- "split": "train",
+ "split": "convergence",
  "case": {
-  "name": "E08_q7_U2",
+  "name": "E07_smag_q7_U2",
   "grid": {
    "length_m": 270.0,
    "width_m": 162.0,
@@ -78,9 +78,9 @@
   "inflow": "turbulent",
   "seed": 1,
   "campaign": "C2",
-  "split": "train"
+  "split": "convergence"
  },
- "case_sha256": "8e166abb85761b6cc3e67a023401e7560d3f21a60b96e9157a3dfca4c2faa2d3",
+ "case_sha256": "b01c8da2798a253de112dde1e1a36a60d94f07069203d88f8a3025c9700a9e42",
  "theta_mean_k": [
   7.93992058049496
  ],
@@ -116,6 +116,6 @@
   "sponge_fraction": 0.01994279612040729
  },
  "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
- "profile_artifact": "E08_q7_U2.npz",
+ "profile_artifact": "E07_smag_q7_U2.npz",
  "profile_sha256": "e67a613c6e7379d85e4d1c9e951bcd5f756d4424ba8b84b38f08c2bd12ae83eb"
 }
