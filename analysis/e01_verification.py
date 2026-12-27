@@ -27,10 +27,11 @@ def orders() -> dict[str, float]:
 
 def surface_layer() -> dict[str, dict[str, float]]:
     out, curves = {}, {}
-    for closure, z0 in (("smagorinsky", 0.03), ("smagorinsky", 0.1), ("smagorinsky", 0.5), ("amd", 0.1)):
-        grid = Grid(192.0, 96.0, 64.0, 1.5, 1.0, z_uniform_m=9.0)
+    for closure, z0 in (("amd", 0.03), ("amd", 0.1), ("amd", 0.5), ("smagorinsky", 0.1)):
+        scale = 2.0 if z0 > 0.3 else 1.0  # the first cell centre has to lie above the roughness length
+        grid = Grid(192.0 * scale, 96.0 * scale, 64.0 * scale, 1.5 * scale, 1.0 * scale, z_uniform_m=9.0 * scale)
         r = log_law(grid, z0, closure, turnovers=(6.0, 8.0))
-        band = (r["face"] >= 3 * 1.5) & (r["face"] <= 0.2 * grid.height_m)
+        band = (r["face"] >= 3 * grid.dx_m) & (r["face"] <= 0.2 * grid.height_m)
         shear = r["shear"][band]
         k10 = int(np.argmin(np.abs(r["z"] - 10)))
         tag = f"{closure}_z0_{z0:g}"
@@ -53,7 +54,7 @@ def surface_layer() -> dict[str, dict[str, float]]:
 
 def plumes() -> dict[str, dict[str, float]]:
     out, curves = {}, {}
-    for closure in ("smagorinsky", "amd"):
+    for closure in ("amd", "smagorinsky"):
         still, bent = round_plume(closure=closure), bent_plume(closure=closure)
         out[closure] = {k: v for k, v in still.items() if isinstance(v, float)} | {
             "bent_exponent": bent["exponent"],

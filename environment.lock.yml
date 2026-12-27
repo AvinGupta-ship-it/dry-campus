@@ -1,0 +1,27 @@
+# Versions used for the published results. Linux x86-64.
+name: dry-campus
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13
+  - c-compiler
+  - fftw=3.3.10
+  - numpy=2.5.3
+  - scipy=1.18.1
+  - pandas=3.0.5
+  - pyarrow=27.0.0
+  - scikit-learn=1.9.1
+  - matplotlib=3.11.2
+  - pillow=13.0.0
+  - pyyaml=6.0.3
+  - jsonschema=4.26.0
+  - requests=2.34.2
+  - pytest=9.1.1
+  - python-build=1.6.1
+  - ruff=0.17.8
+  - mypy=2.3.1
+  - pip
+  - pip:
+      - snakemake==9.27.2
+      - ./packages/drywake[calibration]
+      - ./packages/ventles

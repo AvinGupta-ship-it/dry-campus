@@ -226,7 +226,7 @@ Common conventions for all components: SI units internally; temperatures in kelv
 
     u_B = (gβ σ L)^(1/3),  Λ = u_B/U,  K = U/w_0,  Fr_a = w_0/(gβ ΔT0 φ L)^(1/2),  F** = Λ³/π
     θ/ΔT0 = R(K, Fr_a; Γ)                                                         P1
-    dM/dx = w_d + w_l − w_s,   M dθ/dx = w_d (θ_d − θ) − w_l θ,   θ_d = r_d(θ + ΔT0)   P2
+    dM/dx = w_d + w_l − w_s,   M dθ/dx = w_d (θ_d − θ) − w_l θ,   θ_d = r_d(θ + ΔT0) f(x)   P2
     θ_ji = Q_i/(ρ c_p U R²) · exp(−c F**^m) · D(x/H, F**)                           P3
     Q_r = χ C at the power-limited state                                            P5
     ∂ ln H/∂θ = f(T_b)/S(T_b)                                                       P6
@@ -253,36 +253,37 @@ Common conventions for all components: SI units internally; temperatures in kelv
 
 | Element | Specification |
 |---|---|
-| Grid | staggered; uniform horizontal spacing Δ; vertical spacing uniform to 25 m, then stretched by at most 7% per cell |
+| Grid | staggered; uniform horizontal spacing Δ; vertical spacing uniform through the units (to 9 m for yards, 26 m for roofs), then stretched |
 | Momentum advection | second-order central, conservative form |
 | Scalar advection | third-order upwind-biased with Koren limiter |
-| Time integration | three-stage Runge–Kutta [S32], Courant number ≤ 0.9 |
-| Pressure | direct: FFT in x and y, tridiagonal in z, FFTW [S33]; projection repeated until solid-face normal velocity is below 1% of U |
-| Subgrid model | Smagorinsky, C_s = 0.13, with Richardson-number correction and wall damping; alternative: anisotropic minimum dissipation [S31] |
+| Time integration | three-stage Runge–Kutta [S32], Courant number 1.3 |
+| Pressure | direct: FFT in x and y, tridiagonal in z, FFTW [S33]; the stages use the pressure gradient of the previous step and one incremental projection closes each step |
+| Subgrid model | anisotropic minimum dissipation [S31], constant 0.3 for second-order schemes, eddy viscosity limited at the diffusive stability bound; alternative: Smagorinsky, C_s = 0.13, with Richardson-number correction and wall damping |
 | Surface | logarithmic wall model, z0 = 0.03 to 0.5 m |
-| Inflow | periodic domain with a fringe zone over the last 20% that restores the mean logarithmic profile and removes heat while keeping turbulence |
+| Inflow | periodic domain with a fringe zone over the last 20% that restores the logarithmic mean wind plus turbulence from a precomputed neutral surface layer, carried along at the local mean speed, and removes heat |
 | Buildings | axis-aligned blocks; oblique wind imposed by rotating the array on a refined grid |
 | Units | fan cells with prescribed w_0; casing faces impermeable; heat added in the casing so that air leaving a unit is ΔT0 warmer than air entering it |
 
-**Domain and resolution.** Array to top boundary ≥ 8H and ≥ 1.2 times the plume height at the outlet; upstream fetch ≥ 10H; lateral blockage ≤ 25% of width; at least 3 cells across a discharge strip and 2 across a lane and the intake height in production, 4 and 3 in the fine grid.
+**Domain and resolution.** Production grid 1.5 m by 1.0 m: three cells across a discharge strip and a lane of 4.5 m, two over the intake height. The convergence study halves the spacing to 0.75 m and enlarges the domain by factors of 1.5 and 2 in every direction. Upstream fetch, side clearance and lid height are set per campaign and tested in E07.
 
-**Unit representation.** Real chillers are about 2.2 m wide with lanes of 1.1 to 2.6 m [S04, Table 1 and Table 3]. Resolving them over a whole campus is not affordable, so production runs merge adjacent rows into strips of 4.5 m or wider at the same discharge fraction and heat density. Whether this is legitimate is tested, not assumed: a pitch series on a 60 m compound refines the strips from 9 m to 2.2 m on a 0.55 m grid. If the mean rise changes by more than 15% between 4.5 m and 2.2 m, a pitch correction is fitted and its uncertainty is carried into every result.
+**Unit representation.** Real chillers are about 2.2 m wide with lanes of 1.1 to 2.6 m [S04, Table 1 and Table 3]. Resolving them over a whole campus is not affordable, so production runs merge adjacent rows into strips of 4.5 m or wider at the same discharge fraction and heat density. Whether this is legitimate is tested, not assumed: a pitch series on a 36 m compound refines the strips from 9 m to 2.25 m on a 0.56 m grid. If the mean rise changes by more than 15% between 4.5 m and 2.25 m, a pitch correction is fitted and its uncertainty is carried into every result.
 
 **Campaigns.**
 
 | Campaign | Geometry | Varied | Runs |
 |---|---|---|---|
-| C1 compounds | L 20 to 200 m, W 20 to 120 m, lane width 3 to 12 m, yard or roof at H = 6 to 20 m | q 3 to 30 kW/m², U 1 to 14 m/s, ΔT0 6 to 16 K, direction 0, 45, 90° | 96 training + 24 held out |
-| C2 one-factor lines | fixed base geometry | q and U (49 + 30 at other ΔT0), L (30), airflow (12), lanes, intake, screens, direction (30), mounting height (9) | 160 |
-| Pitch series | 60 m by 60 m compound | strip width 2.2, 3.3, 4.5, 9 m at fixed discharge fraction | 4 |
-| C3 campus | 2 to 6 blocks, spacing S/H 1 to 12 | F** 0.003 to 1 | 40 |
-| C4 convective boundary layer | single block, 3 km by 2 km by 1.5 km | surface heat flux 0 to 350 W/m², U 1.2 to 4 m/s, mechanism switches for the five field traverses | 20 |
+| C1 compounds | L 16 to 200 m, W 20 to 126 m, lane width 3 to 12 m, yard or roof at 6 to 20 m | q 3 to 30 kW/m², U 1 to 14 m/s, ΔT0 6 to 16 K, wind across or along the lanes | 18 training + 12 held out |
+| C2 one-factor lines | fixed base geometry of 63 m by 63 m | q and U (49, 24 at other ΔT0, 12 at a wider lane, 4 without buoyancy), L (13), airflow (4), lanes, intake height, screens and direction (9), mounting (6) | 121 |
+| Pitch series | 36 m by 36 m compound | strip width 2.25, 4.5, 9 m at fixed discharge fraction | 3 |
+| C3 campus | 1 to 3 roof-mounted blocks in line, spacing S/H 2 to 12 | heat 4 to 32 kW/m², U 4 to 11 m/s | 22 |
+| C4 convective boundary layer | single block, 1.2 km high domain on a 15 m grid | the wind and surface heat flux of three field traverses with four mechanism switches | 12 |
+| Validation and convergence | V3 (18), V5 (4), V6 (12), E07 (40) | grid, domain, seed, time step, subgrid model | 74 |
 
-C1 uses a scrambled Sobol sequence over (ln Fr_a, ln K, L/h_c, W/L, lane fraction, H, direction). Held-out points come from a separate sequence and are not opened until the reduced-order model is frozen.
+C1 uses a scrambled Sobol sequence over heat density, wind speed, length, width, lane width, air-side rise, mounting height and direction, with geometry rounded to the grid. Held-out points come from a separate sequence and are not compared with the model until it is frozen.
 
 **Outputs.** θ(x, y) at intakes, θ̄, θ̂, profiles of M(x) and θ_d(x), fluxes through each control surface, downwind θ at 2 m and at intake height, batch-mean errors.
 
-**Failure modes and response.** Under-resolved lanes: use the grid study to define the minimum lane width reported. Fringe contamination: reject any run with residual inflow θ above 1% of θ̄. Heat closure outside 2%: reject and rerun with a longer sample.
+**Failure modes and response.** Under-resolved lanes: use the grid study to define the minimum lane width reported. Fringe contamination: reject any run with residual inflow θ above 1% of θ̄. Heat closure outside 2%: reject and rerun with a longer sample. Sampling windows are 60 to 130 s of flow after spin-up, which is many turnover times of the lanes; the sampling error comes from the integral time scale of the array mean.
 
 **Acceptance:** AC-08 to AC-13.
 
@@ -315,7 +316,7 @@ C1 uses a scrambled Sobol sequence over (ln Fr_a, ln K, L/h_c, W/L, lane fractio
 |---|---|
 | g, c_p, ρ(T, p), κ | fixed |
 | Geometry, q, ΔT0, U | inputs |
-| Intake layer: c1 to c4 (exchange), c5 (side supply), ℓ_s/h_c (sheltering), exchange depth ℓ_m (three closures) | calibrated on C1 training runs; closure chosen on training runs only |
+| Intake layer: c1 to c4 (exchange), c5 (side supply), c6 (sheltering length over lane width), its factor for wind along the lanes, c7 (supply on roofs), edge lengths ℓ_f and ℓ_y, exchange depth ℓ_m (three closures) | calibrated on C1 and C2 training runs; closure chosen on training runs only |
 | Wake kernel: c, m, a0, a1 | calibrated on C3; priors centered on the published fit with 30% standard deviation |
 | Merging length for pooled buoyancy | calibrated on C3 |
 | Chiller curves | fixed from [S20]; rating point varied over the range in [S04] |

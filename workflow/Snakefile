@@ -232,7 +232,7 @@ rule figures:
     output:
         "paper/figures/done.txt",
     shell:
-        "{PY} analysis/make_figures.py && {PY} analysis/make_tables.py && date -u +%F > {output}"
+        "{PY} analysis/make_figures.py && {PY} analysis/make_tables.py && {PY} analysis/paper_numbers.py && date -u +%F > {output}"
 
 
 rule paper:
