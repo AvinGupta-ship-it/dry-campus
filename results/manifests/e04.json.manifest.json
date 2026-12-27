@@ -1,0 +1,15 @@
+{
+ "artifact": "results/e04.json",
+ "sha256": "73c08be5773776b02dbc2c253faaff8b7e59f1d50db796c31013527d413050fe",
+ "inputs": [
+  {
+   "path": "data/digitized/hall_waters_fig4_1.csv",
+   "sha256": "4c6ffd7f9bd418e42df2d5bf90489514ec8b28d8f4382d0c03ee2b3c0bb57c9e"
+  }
+ ],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 0,
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "mode": "full"
+}

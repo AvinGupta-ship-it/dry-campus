@@ -140,7 +140,7 @@ def baselines(train: pd.DataFrame, test: pd.DataFrame) -> dict[str, np.ndarray]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quick", action="store_true", help="short chains; for checking the script")
+    parser.add_argument("--quick", action="store_true", help="short chains and no held-out runs; for checking the script")
     options = parser.parse_args()
     everything = load()
     train = training(everything)
@@ -201,6 +201,9 @@ def main() -> None:
     ratio = train.worst / (train.theta * 0 + layer_profile(**x, constants=constants(median), depth=best).max(axis=0))
     worst = float(np.exp(np.mean(np.log(ratio))))
     payload["worst_ratio"] = {"factor": worst, "sd_ln": float(np.std(np.log(ratio)))}
+    if options.quick:
+        print(json.dumps({k: v for k, v in payload.items() if k != "posterior"}, indent=1))
+        return
     payload["evaluation"] = evaluate(everything, train, sample, median, best, gp, worst)
 
     rng = np.random.default_rng(17)

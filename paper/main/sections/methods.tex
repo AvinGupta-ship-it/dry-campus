@@ -4,10 +4,10 @@
 \subsection{Large-eddy simulation}
 
 The solver \texttt{ventles} integrates the filtered Boussinesq equations for velocity and temperature excess on a staggered
-grid with uniform horizontal spacing and a vertical spacing that is uniform near the ground and stretched by 7 percent per cell
-above. Momentum fluxes are second-order central. Temperature fluxes are third-order upwind-biased with the Koren
-limiter~\cite{koren1993}. A three-stage Runge--Kutta scheme~\cite{wicker2002} advances the equations, and each stage ends with
-an exact projection by Fourier transforms in the horizontal~\cite{frigo2005} and tridiagonal elimination in the vertical. The
+grid with uniform horizontal spacing and a vertical spacing that is uniform near the ground and stretched above. Momentum fluxes are second-order central. Temperature fluxes are third-order upwind-biased with the Koren
+limiter~\cite{koren1993}. A three-stage Runge--Kutta scheme~\cite{wicker2002} advances the equations. The stages use the
+pressure gradient of the previous step, and one exact projection by Fourier transforms in the horizontal~\cite{frigo2005} and tridiagonal
+elimination in the vertical closes each step. The
 subgrid stress follows the anisotropic minimum-dissipation model~\cite{rozema2015} with the constant 0.3 for second-order
 schemes and a turbulent Prandtl number of 0.5. The eddy viscosity is limited where explicit diffusion would be unstable, which
 affected fewer than \LimitedPercent{} percent of cells. A Smagorinsky model~\cite{smagorinsky1963} with a stability correction
@@ -25,7 +25,7 @@ width. A series at 0.56\,m spacing with strips from 9 to 2.25\,m tests this simp
 1.5\,m horizontally and 1\,m vertically. The intake opening is 2\,m high and the discharge plane is 3\,m above the supporting
 surface.
 
-The intake rise $\bar\theta$ is the mean over all intake cells and over an averaging window of 60 to 300\,s that follows a
+The intake rise $\bar\theta$ is the mean over all intake cells and over an averaging window of 60 to 130\,s that follows a
 spin-up of at least 60\,s. The sampling error is the larger of the batch-mean estimate from twelve batches and the
 estimate from the integral time scale. It was below \SamplingMax{} percent of the mean in \SamplingShare{} percent of the runs.
 The rise of the most affected unit is the largest mean over a 12\,m segment of a strip. The heat that leaves the domain, stays in it
@@ -39,12 +39,14 @@ width and buoyancy switched off. Other series vary the array length from 18 to 1
 screens, wind direction and mounting height. A space-filling design of \TrainCount{} runs over length, width, lane width, heat
 density, wind speed, air-side rise, mounting height and orientation supports the calibration of the reduced model, together with
 the series above. A separate sequence of \HeldoutCount{} runs was set aside. It was not used until the reduced model was fixed.
-Blocks of 72\,m by 36\,m and 12\,m height with roof-mounted arrays, alone and in groups of two to four, give the warming
+Blocks of 72\,m by 36\,m and 12\,m height with roof-mounted arrays, alone and in rows of two and three, give the warming
 downwind and between buildings.
 
 \subsection{Verification and validation data}
 
-Order of accuracy was measured on decaying vortices in three planes and on an advected temperature field. A half-channel driven
+Order of accuracy was measured on decaying vortices in three planes and on an advected temperature field. The
+convergence series covers three grids, three domain sizes, the time step, the inflow realization and both subgrid models. Four runs on a grid of
+1.125\,m repeat the base compound near the worst wind. A half-channel driven
 by a uniform pressure gradient gives the surface-layer profile. A plume in still air and a plume in a smooth crossflow test buoyant
 transport against similarity laws~\cite{morton1956,shabbir1994,briggs1969,diez2006}.
 
@@ -57,7 +59,7 @@ block is not stated in the source and was set equal to its height. One run with 
 Re-entrainment into a raised condenser deck was measured with a tracer in a neutral wind tunnel for five wind speeds and four
 directions~\cite{white2009}. The upwind plant buildings are represented by one block because their dimensions are not given. Mean
 rises in chiller compounds were computed by Watson and de Charentenay with a steady two-equation turbulence model~\cite{watson2019},
-which gives a comparison between codes and not with measurements. OpenFOAM~\cite{weller1998} repeats \CrossCodeCount{} of our cases
+which gives a comparison between codes and not with measurements. OpenFOAM~\cite{weller1998} repeats one array on two grids
 with the same approach flow, geometry and subgrid model.
 
 The field traverses of Sailor and co-authors~\cite{sailor2026} give air temperature upwind and downwind of four facilities. We
@@ -67,7 +69,8 @@ heated from below.
 \subsection{Reduced model}
 
 The package \texttt{drywake} solves Eq.~(\ref{eq:layer}) for one array, adds the wake response of Eq.~(\ref{eq:wake}) between arrays
-and evaluates long weather records. The constants were estimated from the training runs by Bayesian calibration with a Student-$t$
+and evaluates long weather records. The rise of the most
+affected unit is the largest section mean times a constant factor. The constants were estimated from the training runs by Bayesian calibration with a Student-$t$
 likelihood on the logarithm of the ratio between model and simulation, log-normal priors, and an affine-invariant ensemble
 sampler~\cite{goodman2010}. The exchange depth was chosen by six-fold cross-validation on the training runs. Constants whose
 profile-likelihood interval spans more than a factor of five are reported as not identified. A Gaussian-process correction
