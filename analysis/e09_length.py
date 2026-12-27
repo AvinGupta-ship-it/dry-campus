@@ -7,11 +7,13 @@ import json
 import numpy as np
 
 from common import save_json
-from les_table import GCI_LN, load
+from les_table import load, numerical_error
 
 
 def main() -> None:
     rng = np.random.default_rng(9)
+    error = numerical_error()
+    noise = np.hypot(error["scatter"], error["grid"] / 2)  # half of the grid error is taken as common to all lengths
     t = load("E09_*")
     t["series"] = t.name.str.replace(r"_(L|sq)\d+", r"_\1", regex=True).str.replace("E09_", "")
     payload: dict = {"series": {}, "H2": {}}
@@ -24,7 +26,7 @@ def main() -> None:
             continue
         ratios = []
         for k in range(4001):
-            jitter = np.exp(np.hypot(g.se / g.theta, 0.03) * rng.standard_normal(len(g))) if k else 1.0
+            jitter = np.exp(np.hypot(g.se / g.theta, noise) * rng.standard_normal(len(g))) if k else 1.0
             y = g.theta * jitter
             slope = (y[short.index] * short.along).sum() / (short.along**2).sum()
             line = np.polyfit(short.along, y[short.index], 1)
@@ -36,7 +38,7 @@ def main() -> None:
             "low": float(np.quantile(r[1:, 1], 0.025)), "high": float(np.quantile(r[1:, 1], 0.975)),
             "low_origin": float(np.quantile(r[1:, 0], 0.025)), "high_origin": float(np.quantile(r[1:, 0], 0.975)),
         }  # fmt: skip
-    payload["u_grid_ln"] = GCI_LN
+    payload["noise_ln"] = float(noise)
     save_json("e09", payload, seed=9)
     print(json.dumps(payload["H2"], indent=1))
 

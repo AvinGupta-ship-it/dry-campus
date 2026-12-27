@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+from itertools import pairwise
 
 import numpy as np
 import pandas as pd
 
-from common import save_json
-from les_table import load
+from common import RESULTS, save_json
+from les_table import load, numerical_error
 
 SEED = 8
 
@@ -68,7 +69,7 @@ def exponent(c: dict[float, dict], chosen: list[float]) -> dict:
 
 def main() -> None:
     rng = np.random.default_rng(SEED)
-    noise = 0.03  # run-to-run numerical scatter of the rise beyond sampling error, from E07 (seed, time and time-step variants)
+    noise = numerical_error()["scatter"]
     t = load("E08_*")
     series = {
         "base": t[t.name.str.match(r"E08_q") & t.buoyancy],
@@ -84,19 +85,28 @@ def main() -> None:
         payload["series"][name] = {str(q): {k: v for k, v in e.items() if k != "samples"} for q, e in c.items()}
         qs = sorted(c)
         payload["series"][name]["local_n"] = {
-            f"{a:g}-{b:g}": float(np.log(c[b]["rise"] / c[a]["rise"]) / np.log(b / a)) for a, b in zip(qs, qs[1:], strict=False)
+            f"{a:g}-{b:g}": float(np.log(c[b]["rise"] / c[a]["rise"]) / np.log(b / a)) for a, b in pairwise(qs)
         }
         payload["series"][name]["overall"] = exponent(c, qs)
     base = kept["base"]
     central = [q for q, e in base.items() if 10e3 <= q <= 27e3 and e["froude"] <= 1.0 and e["ventilation"] >= 5]
     dilute = [q for q, e in base.items() if e["ventilation"] <= 3]
-    payload["tests"]["H1a_H1b"] = exponent(base, central)
+    test = exponent(base, central)
+    # Grid and closure change the exponent itself. Their shifts at fixed wind near the crest widen the interval in quadrature.
+    numerics = json.loads((RESULTS / "e07.json").read_text())["crest"]
+    shifts = {k: numerics[f"exponent_{k}"] - numerics["exponent_production"] for k in ("finer_grid", "smagorinsky")}
+    wide = float(np.hypot(*shifts.values()))
+    test["n_sampling_low"], test["n_sampling_high"] = test["n_low"], test["n_high"]
+    test["n_low"] = test["n"] - float(np.hypot(test["n"] - test["n_low"], wide))
+    test["n_high"] = test["n"] + float(np.hypot(test["n_high"] - test["n"], wide))
+    test["numerical_shifts"] = shifts
+    payload["tests"]["H1a_H1b"] = test
     payload["tests"]["H1c_edge"] = exponent(base, dilute) | {
         "note": "heat densities with a ventilation number of at most 3 at the worst wind"
     }
     e10 = load("E10_*")
     pairs = []
-    for (length, lane), g in e10.groupby(["length", "lane"]):
+    for (length, lane), g in e10.groupby(["length", "lane"]) if len(e10) else ():
         if g.q.nunique() < 2:
             continue
         top = g.sort_values("theta").groupby("q").tail(1).sort_values("q")

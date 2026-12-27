@@ -13,6 +13,7 @@ from scipy.optimize import least_squares
 
 from calibration import CLOSURE_PATH
 from common import LES, ROOT, save_json
+from les_table import numerical_error
 
 HEIGHT = 15.0  # block and units
 SEED = 13
@@ -71,13 +72,14 @@ def fit_wake(t: pd.DataFrame) -> tuple[WakeClosure, dict]:
 def elasticities(t: pd.DataFrame) -> list[dict]:
     """Local slope of ln(rise) on ln(heat) at fixed wind and distance, with its error."""
     out = []
+    noise = numerical_error()["scatter"]
     for (wind, x, z), g in t.groupby(["wind", "x_over_block", "z"]):
         g = g.sort_values("q")
         lq, lt, se = np.log(g.q.to_numpy()), np.log(np.maximum(g.theta.to_numpy(), 1e-6)), (g.se / g.theta).to_numpy()
         for i in range(len(g) - 1):
             step = lq[i + 1] - lq[i]
             out.append({"wind": wind, "x_over_block": x, "z": z, "f_star": float(np.sqrt(g.f_star.iloc[i] * g.f_star.iloc[i + 1])),
-                        "elasticity": float((lt[i + 1] - lt[i]) / step), "se": float(np.sqrt(se[i] ** 2 + se[i + 1] ** 2 + 2 * 0.03**2) / step),
+                        "elasticity": float((lt[i + 1] - lt[i]) / step), "se": float(np.sqrt(se[i] ** 2 + se[i + 1] ** 2 + 2 * noise**2) / step),
                         "theta": float(g.theta.iloc[i + 1])})  # fmt: skip
     return out
 

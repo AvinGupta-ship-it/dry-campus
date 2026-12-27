@@ -24,10 +24,8 @@ def main() -> None:
         "verdict": verdict(h["n_low"] >= 0.57 and h["n_high"] <= 0.77, h["n_high"] < 0.57 or h["n_low"] > 0.77),
     }  # fmt: skip
     half = (h["p_high"] - h["p_low"]) / 2
-    if h["interior_maxima"] < 3:
-        state = "not identified"
-    else:
-        state = verdict(h["p_low"] <= 1 / 3 <= h["p_high"] and half <= 0.12, not h["p_low"] <= 1 / 3 <= h["p_high"])
+    inside = h["p_low"] <= 1 / 3 <= h["p_high"]
+    state = "not identified" if h["interior_maxima"] < 3 else verdict(inside and half <= 0.12, not inside)
     out["H1b"] = {"estimate": f"p = {h['p']:.2f} ({h['p_low']:.2f} to {h['p_high']:.2f})", "criterion": "95% interval contains 1/3, half-width at most 0.12",
                   "verdict": state}  # fmt: skip
     edge, momentum = e08["tests"]["H1c_edge"], e08["tests"]["H1c_momentum"]

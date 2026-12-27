@@ -10,8 +10,11 @@ from drywake.types import RHO_CP, Array
 
 from common import LES, RESULTS, write_manifest
 
-GCI_LN = 0.08
-"""Relative discretization uncertainty applied to every simulated rise; the value is checked against experiment E07."""
+
+def numerical_error() -> dict[str, float]:
+    """Relative errors measured in E07: scatter between repeated runs (at least 1 percent) and discretization error."""
+    summary = json.loads((RESULTS / "e07.json").read_text())["summary"]
+    return {"scatter": max(0.01, summary["repeat_scatter_ln"]), "grid": summary["u_grid_ln_theta"], "closure": summary["u_closure_ln"]}
 
 
 def load(match: str = "*") -> pd.DataFrame:

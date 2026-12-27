@@ -48,8 +48,22 @@ def main() -> None:
                           "runs": {n: float(np.log(a / b)) for n, a, b in pairs}}  # fmt: skip
     step = t[t.index.str.startswith("E07_step_")]
     payload["projection"] = {n: float(np.log(r.theta / main_runs.loc["E08_" + n[9:]].theta)) for n, r in step.iterrows()}
+    repeats = np.log([payload["courant"]["theta_ratio"], payload["seed"]["theta_ratio"]]).tolist() + list(payload["projection"].values())
+    crest = []
+    for q in ("11", "14", "18", "22"):
+        ref = main_runs.loc[f"E08_q{q}_U5"]
+        fine, other = t.loc[f"E07_crest_q{q}_U5"], t.loc[f"E07_smag_q{q}_U5"]
+        crest.append((float(q), float(ref.theta), float(fine.theta), float(other.theta)))
+    c = np.array(crest)
+    slopes = [float(np.polyfit(np.log(c[:, 0]), np.log(c[:, i]), 1)[0]) for i in (1, 2, 3)]
+    payload["crest"] = {
+        "heat_density": c[:, 0].tolist(), "production": c[:, 1].tolist(), "finer_grid": c[:, 2].tolist(), "smagorinsky": c[:, 3].tolist(),
+        "exponent_production": slopes[0], "exponent_finer_grid": slopes[1], "exponent_smagorinsky": slopes[2],
+        "ln_finer_over_production": float(np.log(c[:, 2] / c[:, 1]).mean()),
+    }  # fmt: skip
     ratios = np.array([[e[q]["coarse_over_fine"] for q in ("theta", "worst")] for e in payload["grid"].values()])
     payload["summary"] = {
+        "repeat_scatter_ln": float(np.sqrt(np.mean(np.square(repeats)) / 2)), "u_closure_ln": payload["closure"]["rms_ln"],
         "production_over_fine_theta": ratios[:, 0].tolist(), "production_over_fine_worst": ratios[:, 1].tolist(),
         "u_grid_ln_theta": float(np.sqrt(np.mean(np.log(ratios[:, 0]) ** 2))), "u_grid_ln_worst": float(np.sqrt(np.mean(np.log(ratios[:, 1]) ** 2))),
     }  # fmt: skip

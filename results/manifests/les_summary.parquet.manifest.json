@@ -1,0 +1,10 @@
+{
+ "artifact": "results/les_summary.parquet",
+ "sha256": "9974c937cc2716185d941282a4884e1962dd9c1cd72a6a8e7fdab5434c1141bc",
+ "inputs": [],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 0,
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "mode": "full"
+}

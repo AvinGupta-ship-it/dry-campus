@@ -5,11 +5,12 @@ below changed how the evidence was produced. "Seen" states what had been observe
 
 | Item | First design | Used | Reason | Seen when changed |
 |---|---|---|---|---|
-| Primary subgrid model | Smagorinsky, C_s = 0.13 | anisotropic minimum dissipation, constant 0.3 | Smagorinsky failed the surface-layer criterion (dimensionless shear 27 percent high, limit 15) | 19 main-series runs with Smagorinsky; they are kept as the paired closure comparison and the series was repeated in full |
+| Primary subgrid model | Smagorinsky, C_s = 0.13 | anisotropic minimum dissipation, constant 0.3 | Smagorinsky failed the surface-layer criterion (dimensionless shear 27 percent high in the first test and 16 percent in the archived one, limit 15) | 19 main-series runs with Smagorinsky; they are kept as the paired closure comparison and the series was repeated in full |
 | Limit on eddy viscosity | none | clipped at the diffusive stability bound | explicit diffusion became unstable in light wind; at most 0.1 percent of cells are affected | effect on one mean rise: 0.01 K |
 | Pressure projection | one per stage, repeated for solid faces | one incremental projection per step | cost | paired runs agree within sampling error (E07) |
 | Approach turbulence | kept by the fringe zone | taken from a precomputed surface layer and carried along with the wind | the wake of the array returned through the periodic boundary | convergence runs only |
 | Number of runs | 96 training, 24 held out, 160 one-factor runs, 40 campus runs, 20 convective runs, 4 pitch runs | 18, 12, 121, 22, 12, 3 | available computing time | part of the main series; cuts were made by campaign and not by outcome |
+| Numerical error of the exponent in H1a | independent error for each run | shift of the exponent on a finer grid and with the second closure, measured at the worst wind for four heat densities and added in quadrature | discretization error is systematic, so treating it as noise misstates the interval | exponent on the production grid, before the finer runs |
 | Production domain and window | larger domains and at least 12 batches | domains from the convergence study, windows of 60 to 130 s after spin-up, error from the integral time scale | computing time | convergence runs |
 | Intake height of the base compound | 1.5 m | 2.0 m | two grid cells over the intake | none |
 | Calibration set | C1 training runs | C1 and C2 training runs | fewer C1 runs | none |

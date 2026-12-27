@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 from dataclasses import asdict
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -19,7 +20,7 @@ from drywake.types import RHO_CP
 from drywake.wake import PUBLISHED, response
 
 from common import RESULTS, ROOT, save_json, sha256
-from les_table import as_array, load
+from les_table import as_array, load, numerical_error
 
 NAMES = IntakeClosure.names()
 PRIOR = Prior(
@@ -31,8 +32,12 @@ PRIOR = Prior(
         np.array([1.0, 10.0, 3.0, 30.0, 5.0, 500.0, 10.0, 200.0, 20.0, 200.0, 200.0, 0.6]),
     ),
 )
-SCATTER = 0.03
 CLOSURE_PATH = ROOT / "packages" / "drywake" / "src" / "drywake" / "data" / "closure.json"
+
+
+@lru_cache(maxsize=1)
+def scatter() -> float:
+    return numerical_error()["scatter"]
 
 
 def inputs(t: pd.DataFrame) -> dict[str, np.ndarray]:
@@ -66,7 +71,7 @@ def fit(
     x: dict[str, np.ndarray], y: np.ndarray, se: np.ndarray, depth: str, fixed: dict[str, float] | None = None, starts: int = 16
 ) -> tuple[np.ndarray, float]:
     """Penalized robust fit and its root-mean-square logarithmic residual."""
-    noise = np.hypot(np.hypot(se, SCATTER), 0.12)
+    noise = np.hypot(np.hypot(se, scatter()), 0.12)
 
     def residual(theta: np.ndarray) -> np.ndarray:
         return np.log(predict(theta, x, depth, fixed) / y) / noise
@@ -92,7 +97,7 @@ def gaussian_process(
     """Discrepancy term and its cross-validated benefit in kelvin."""
     design = np.array([features(as_array(r), r.wind, r.angle) for r in t.itertuples()])
     log_ratio = np.log(y / predict(mode, x, depth))
-    noise = np.hypot(se, SCATTER)
+    noise = np.hypot(se, scatter())
     plain, corrected = [], []
     index = np.random.default_rng(6).permutation(len(y))
     for part in np.array_split(index, 6):
@@ -158,7 +163,7 @@ def main() -> None:
         out = np.full(len(theta), -np.inf)
         if inside.any():
             p = theta[inside]
-            scale = np.sqrt(se**2 + SCATTER**2 + np.exp(p[:, -1:]) ** 2)
+            scale = np.sqrt(se**2 + scatter() ** 2 + np.exp(p[:, -1:]) ** 2)
             out[inside] = prior[inside] + student_t_loglik(np.log(predict(p, x, best) / y), scale)
         return out
 
@@ -170,7 +175,7 @@ def main() -> None:
     sample = chain.samples
     summary = {}
     objective = lambda theta: (
-        -float(student_t_loglik(np.log(predict(theta, x, best) / y), np.sqrt(se**2 + SCATTER**2 + np.exp(theta[-1]) ** 2)))
+        -float(student_t_loglik(np.log(predict(theta, x, best) / y), np.sqrt(se**2 + scatter() ** 2 + np.exp(theta[-1]) ** 2)))
     )
     start = sample[np.argmax(chain.log_prob)]
     sd = laplace_sd(lambda theta: -float(log_posterior(theta[None])[0]), start)
@@ -228,7 +233,7 @@ def evaluate(
         prediction = prediction * np.exp(gp["model"].predict(design)[0])
     rng = np.random.default_rng(18)
     draws = sample[rng.choice(len(sample), 4000)]
-    noise = np.sqrt((test.se / test.theta).to_numpy() ** 2 + SCATTER**2 + np.exp(draws[:, -1:]) ** 2)
+    noise = np.sqrt((test.se / test.theta).to_numpy() ** 2 + scatter() ** 2 + np.exp(draws[:, -1:]) ** 2)
     predictive = predict(draws, x, depth) * np.exp(noise * rng.standard_t(4, (len(draws), len(test))))
     low, high = np.quantile(predictive, [0.05, 0.95], axis=0)
     covered = (observed >= low) & (observed <= high)

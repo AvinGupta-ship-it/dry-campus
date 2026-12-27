@@ -7,15 +7,13 @@ import json
 import numpy as np
 
 from common import save_json
-from les_table import load
-
-NOISE = 0.03
+from les_table import load, numerical_error
 
 
 def compare(t, name: str, reference: str) -> dict[str, float]:
     a, b = t.loc[name], t.loc[reference]
     ln = float(np.log(a.theta / b.theta))
-    se = float(np.sqrt((a.se / a.theta) ** 2 + (b.se / b.theta) ** 2 + 2 * NOISE**2))
+    se = float(np.sqrt((a.se / a.theta) ** 2 + (b.se / b.theta) ** 2 + 2 * numerical_error()["scatter"] ** 2))
     return {"theta": float(a.theta), "reference": float(b.theta), "worst": float(a.worst), "ln_ratio": ln, "se": se,
             "resolved": bool(abs(ln) > 3 * se)}  # fmt: skip
 
