@@ -276,7 +276,22 @@ def v3() -> list[Case]:
     out += [case(f"V3_smooth_F{f:g}", f, 0.04) for f in WIND_TUNNEL_F]
     out += [case(f"V3_rough_F{f:g}", f, 0.12) for f in (1e-3, 1e-2, 3.3e-2, 1e-1)]
     out += [case(f"V3_smag_F{f:g}", f, 0.04, closure="smagorinsky") for f in (1e-4, 1e-2, 1e-1)]
-    out += [case("V3_deep_F0.001", 1e-3, 0.04, depth=20.0)]
+    out += [case(f"V3_deep_F{f:g}", f, 0.04, depth=20.0) for f in (1e-3, 1e-2)]
+    return out
+
+
+def v3_fine() -> list[Case]:
+    """The wind-tunnel block on half the spacing in a shorter domain, with a coarse run in the same domain."""
+    height, wind, out = 10.0, 5.0, []
+    for dx, tag in ((1.25, "short"), (0.625, "fine")):
+        g = Grid(300.0, 120.0, 120.0, dx, 0.8 * dx, z_uniform_m=15.0)
+        heat = np.pi * 1e-2 * wind**3 * 2 * height * RHO_CP * 313.0 / 9.81
+        rec = tuple(Receptor(f"x{x:g}", 65.0 + x * height, 60.0, 0.4 * height, 0.4) for x in (1.2, 3.0, 6.0, 12.0))
+        block = Building(60.0, 60.0, 10.0, 20.0, height)
+        out.append(
+            Case(f"V3_{tag}_F0.01", g, wind, 0.04, buildings=(block,), releases=(SurfaceSource(0, heat),), receptors=rec, campaign="V",
+                 split="validation", spin_s=60.0, average_s=90.0)
+        )  # fmt: skip
     return out
 
 
@@ -504,7 +519,7 @@ def e15() -> list[Case]:
     return out
 
 
-ORDER = ("e08", "v3", "e07", "e09", "c1", "e13", "v5", "e12", "e14", "e11", "v6", "e15", "e10", "pitch")
+ORDER = ("e08", "v3", "e07", "e09", "c1", "e13", "v5", "e12", "e14", "e11", "v6", "e15", "e10", "pitch", "v3_fine")
 
 
 def by_name() -> dict[str, Case]:
