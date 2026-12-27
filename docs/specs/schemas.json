@@ -1,410 +1,289 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "Data contracts for drywake and ventles",
- "description": "Temperatures in kelvin, power in watts, lengths in metres. Each record type is addressed as #/$defs/<name>.",
+ "description": "Records exchanged between the parts of the program. analysis/validate_records.py checks every stored record against them.",
  "$defs": {
   "source_record": {
    "type": "object",
-   "properties": {
-    "id": {
-     "type": "string",
-     "pattern": "^S[0-9]{2}$"
-    },
-    "citation": {
-     "type": "string"
-    },
-    "identifier": {
-     "type": "string"
-    },
-    "role": {
-     "type": "string"
-    },
-    "evidence_kind": {
-     "type": "string"
-    },
-    "access_date": {
-     "type": "string",
-     "format": "date"
-    },
-    "access_result": {
-     "type": "string"
-    },
-    "reading_depth": {
-     "type": "string"
-    },
-    "terms": {
-     "type": "string"
-    },
-    "limitations": {
-     "type": "string"
-    }
-   },
+   "description": "Row of sources/SOURCE_REGISTRY.csv",
    "required": [
     "id",
     "citation",
     "identifier",
     "role",
     "evidence_kind",
-    "access_date",
-    "access_result",
+    "quantities_used",
+    "access_test_2026_12_26",
     "reading_depth",
-    "terms",
+    "license_or_terms",
     "limitations"
    ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "citation": {
+     "type": "string",
+     "minLength": 1
+    },
+    "identifier": {
+     "type": "string",
+     "minLength": 1
+    },
+    "role": {
+     "type": "string",
+     "minLength": 1
+    },
+    "evidence_kind": {
+     "type": "string",
+     "minLength": 1
+    },
+    "quantities_used": {
+     "type": "string",
+     "minLength": 1
+    },
+    "access_test_2026_12_26": {
+     "type": "string",
+     "minLength": 1
+    },
+    "reading_depth": {
+     "type": "string",
+     "minLength": 1
+    },
+    "license_or_terms": {
+     "type": "string",
+     "minLength": 1
+    },
+    "limitations": {
+     "type": "string"
+    }
+   },
    "additionalProperties": false
   },
   "context_record": {
    "type": "object",
-   "properties": {
-    "record_id": {
-     "type": "string",
-     "pattern": "^C[0-9]{2}$"
-    },
-    "statement": {
-     "type": "string"
-    },
-    "scope": {
-     "type": "string"
-    },
-    "value": {
-     "type": "string"
-    },
-    "unit": {
-     "type": "string"
-    },
-    "source_id": {
-     "type": "string"
-    },
-    "source_date": {
-     "type": "string"
-    },
-    "locator": {
-     "type": "string"
-    },
-    "evidence_class": {
-     "enum": [
-      1,
-      2,
-      3,
-      4,
-      5
-     ]
-    },
-    "not_established": {
-     "type": "string"
-    }
-   },
+   "description": "Row of sources/CYRUSONE_CONTEXT.csv",
    "required": [
     "record_id",
     "statement",
     "scope",
+    "quantity",
     "value",
     "unit",
     "source_id",
     "source_date",
-    "locator",
+    "page_or_locator",
     "evidence_class",
+    "use_in_program",
     "not_established"
    ],
-   "additionalProperties": false
-  },
-  "parameter": {
-   "type": "object",
    "properties": {
-    "name": {
+    "record_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "statement": {
+     "type": "string",
+     "minLength": 1
+    },
+    "scope": {
+     "type": "string",
+     "minLength": 1
+    },
+    "quantity": {
      "type": "string"
     },
     "value": {
-     "type": "number"
+     "type": "string"
     },
     "unit": {
      "type": "string"
     },
-    "evidence_class": {
-     "enum": [
-      1,
-      2,
-      3,
-      4,
-      5
-     ]
-    },
-    "origin": {
-     "enum": [
-      "measurement",
-      "company_reported",
-      "published_simulation",
-      "published_specification",
-      "digitized",
-      "inference",
-      "assumption",
-      "new_simulation",
-      "model_prediction",
-      "derived"
-     ]
-    },
     "source_id": {
-     "type": "string"
+     "type": "string",
+     "minLength": 1
     },
-    "uncertainty": {
-     "$ref": "#/$defs/uncertainty"
-    }
-   },
-   "required": [
-    "name",
-    "value",
-    "unit",
-    "evidence_class",
-    "origin",
-    "source_id",
-    "uncertainty"
-   ],
-   "additionalProperties": false
-  },
-  "uncertainty": {
-   "oneOf": [
-    {
-     "type": "object",
-     "properties": {
-      "kind": {
-       "const": "normal"
-      },
-      "std": {
-       "type": "number",
-       "exclusiveMinimum": 0
-      }
-     },
-     "required": [
-      "kind",
-      "std"
-     ],
-     "additionalProperties": false
+    "source_date": {
+     "type": "string",
+     "minLength": 1
     },
-    {
-     "type": "object",
-     "properties": {
-      "kind": {
-       "const": "lognormal"
-      },
-      "log_std": {
-       "type": "number",
-       "exclusiveMinimum": 0
-      }
-     },
-     "required": [
-      "kind",
-      "log_std"
-     ],
-     "additionalProperties": false
-    },
-    {
-     "type": "object",
-     "properties": {
-      "kind": {
-       "const": "uniform"
-      },
-      "low": {
-       "type": "number"
-      },
-      "high": {
-       "type": "number"
-      }
-     },
-     "required": [
-      "kind",
-      "low",
-      "high"
-     ],
-     "additionalProperties": false
-    },
-    {
-     "type": "object",
-     "properties": {
-      "kind": {
-       "const": "bounds"
-      },
-      "low": {
-       "type": "number"
-      },
-      "high": {
-       "type": "number"
-      }
-     },
-     "required": [
-      "kind",
-      "low",
-      "high"
-     ],
-     "additionalProperties": false
-    },
-    {
-     "type": "object",
-     "properties": {
-      "kind": {
-       "const": "posterior"
-      },
-      "artifact": {
-       "type": "string"
-      }
-     },
-     "required": [
-      "kind",
-      "artifact"
-     ],
-     "additionalProperties": false
-    },
-    {
-     "type": "object",
-     "properties": {
-      "kind": {
-       "const": "exact"
-      }
-     },
-     "required": [
-      "kind"
-     ],
-     "additionalProperties": false
-    }
-   ]
-  },
-  "archetype": {
-   "type": "object",
-   "properties": {
-    "id": {
-     "type": "string"
-    },
-    "length_m": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "width_m": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "height_m": {
-     "type": "number",
-     "minimum": 0
-    },
-    "mounting": {
-     "enum": [
-      "yard",
-      "roof"
-     ]
-    },
-    "heat_density_w_m2": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "air_rise_k": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "discharge_fraction": {
-     "type": "number",
-     "exclusiveMinimum": 0,
-     "exclusiveMaximum": 1
-    },
-    "intake_height_m": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "lane_width_m": {
-     "type": "number",
-     "exclusiveMinimum": 0
+    "page_or_locator": {
+     "type": "string",
+     "minLength": 1
     },
     "evidence_class": {
-     "enum": [
-      4,
-      5
-     ]
-    }
-   },
-   "required": [
-    "id",
-    "length_m",
-    "width_m",
-    "height_m",
-    "mounting",
-    "heat_density_w_m2",
-    "air_rise_k",
-    "discharge_fraction",
-    "intake_height_m",
-    "lane_width_m",
-    "evidence_class"
-   ],
-   "additionalProperties": false
-  },
-  "climate_hour": {
-   "type": "object",
-   "properties": {
-    "station_id": {
-     "type": "string"
-    },
-    "time_utc": {
      "type": "string",
-     "format": "date-time"
+     "minLength": 1
     },
-    "t_dry_k": {
-     "type": [
-      "number",
-      "null"
-     ],
-     "minimum": 200,
-     "maximum": 335
+    "use_in_program": {
+     "type": "string",
+     "minLength": 1
     },
-    "t_dew_k": {
-     "type": [
-      "number",
-      "null"
-     ]
-    },
-    "wind_m_s": {
-     "type": [
-      "number",
-      "null"
-     ],
-     "minimum": 0,
-     "maximum": 60
-    },
-    "direction_deg": {
-     "type": [
-      "number",
-      "null"
-     ],
-     "minimum": 0,
-     "maximum": 360
-    },
-    "calm": {
-     "type": "boolean"
-    },
-    "ceiling_m": {
-     "type": [
-      "number",
-      "null"
-     ]
-    },
-    "quality": {
-     "type": "string"
+    "not_established": {
+     "type": "string",
+     "minLength": 1
     }
    },
-   "required": [
-    "station_id",
-    "time_utc",
-    "t_dry_k",
-    "t_dew_k",
-    "wind_m_s",
-    "direction_deg",
-    "calm",
-    "ceiling_m",
-    "quality"
-   ],
    "additionalProperties": false
   },
-  "les_case": {
+  "benchmark_point": {
    "type": "object",
+   "description": "Row of data/digitized/hall_waters_fig4_1.csv",
+   "required": [
+    "source_id",
+    "figure",
+    "x_over_h",
+    "z0_over_h",
+    "marker",
+    "status",
+    "px0",
+    "px1",
+    "px2",
+    "py0",
+    "py1",
+    "py2",
+    "f_star",
+    "c_star",
+    "u_ln_c"
+   ],
+   "properties": {
+    "source_id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "figure": {
+     "type": "string",
+     "minLength": 1
+    },
+    "x_over_h": {
+     "type": "number"
+    },
+    "z0_over_h": {
+     "type": "number"
+    },
+    "marker": {
+     "type": "string",
+     "minLength": 1
+    },
+    "status": {
+     "type": "string",
+     "minLength": 1
+    },
+    "px0": {
+     "type": "number"
+    },
+    "px1": {
+     "type": "number"
+    },
+    "px2": {
+     "type": "number"
+    },
+    "py0": {
+     "type": "number"
+    },
+    "py1": {
+     "type": "number"
+    },
+    "py2": {
+     "type": "number"
+    },
+    "f_star": {
+     "type": "number"
+    },
+    "c_star": {
+     "type": "number"
+    },
+    "u_ln_c": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "condenser_point": {
+   "type": "object",
+   "description": "Row of data/digitized/condenser_fig23.csv",
+   "required": [
+    "source_id",
+    "figure",
+    "direction",
+    "category",
+    "wind_10m_m_s",
+    "reentrainment_percent",
+    "u_percent"
+   ],
+   "properties": {
+    "source_id": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "figure": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "direction": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "category": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "wind_10m_m_s": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "reentrainment_percent": {
+     "type": [
+      "string",
+      "number"
+     ]
+    },
+    "u_percent": {
+     "type": [
+      "string",
+      "number"
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "les_result": {
+   "type": "object",
+   "description": "File results/les/<case>.json",
+   "required": [
+    "case_id",
+    "campaign",
+    "split",
+    "case",
+    "case_sha256",
+    "theta_mean_k",
+    "theta_worst_k",
+    "theta_mean_se_k",
+    "receptor_k",
+    "receptor_se_k",
+    "heat_closure",
+    "inflow_theta_k",
+    "wind_10m_m_s",
+    "diagnostics",
+    "platform",
+    "profile_artifact",
+    "profile_sha256"
+   ],
    "properties": {
     "case_id": {
-     "type": "string"
+     "type": "string",
+     "minLength": 1
     },
     "campaign": {
      "enum": [
@@ -423,89 +302,143 @@
       "convergence"
      ]
     },
-    "arrays": {
-     "type": "array",
-     "minItems": 1,
-     "items": {
-      "$ref": "#/$defs/archetype"
-     }
-    },
-    "wind_m_s": {
-     "type": "number",
-     "minimum": 0
-    },
-    "direction_deg": {
-     "type": "number"
-    },
-    "roughness_m": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "surface_heat_flux_w_m2": {
-     "type": "number"
-    },
-    "buoyancy_on": {
-     "type": "boolean"
-    },
-    "subgrid": {
-     "enum": [
-      "smagorinsky",
-      "amd"
-     ]
-    },
-    "spacing_m": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "cells": {
-     "type": "array",
-     "items": {
-      "type": "integer"
+    "case": {
+     "type": "object",
+     "required": [
+      "name",
+      "grid",
+      "wind_m_s",
+      "roughness_m",
+      "temperature_k",
+      "buildings",
+      "arrays",
+      "releases",
+      "receptors",
+      "buoyancy",
+      "closure",
+      "prandtl_t",
+      "courant",
+      "spin_s",
+      "average_s",
+      "fringe_fraction",
+      "inflow",
+      "seed",
+      "campaign",
+      "split"
+     ],
+     "properties": {
+      "name": {
+       "type": "string",
+       "minLength": 1
+      },
+      "wind_m_s": {
+       "type": "number"
+      },
+      "arrays": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       }
+      },
+      "buildings": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       }
+      },
+      "receptors": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       }
+      },
+      "releases": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       }
+      },
+      "closure": {
+       "enum": [
+        "amd",
+        "smagorinsky"
+       ]
+      },
+      "campaign": {
+       "enum": [
+        "V",
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+       ]
+      },
+      "split": {
+       "enum": [
+        "train",
+        "heldout",
+        "validation",
+        "convergence"
+       ]
+      },
+      "seed": {
+       "type": "integer"
+      },
+      "grid": {
+       "type": "object",
+       "required": [
+        "length_m",
+        "width_m",
+        "height_m",
+        "dx_m",
+        "dz_m",
+        "z_uniform_m",
+        "stretch",
+        "dz_max_m"
+       ]
+      }
      },
-     "minItems": 3,
-     "maxItems": 3
+     "description": "Options absent from a record had their default value: scalar_scheme koren, surface_heat_flux_w_m2 0, mixed_layer_m 1000."
     },
-    "averaging_s": {
-     "type": "number",
-     "exclusiveMinimum": 0
-    },
-    "seed": {
-     "type": "integer"
-    }
-   },
-   "required": [
-    "case_id",
-    "campaign",
-    "split",
-    "arrays",
-    "wind_m_s",
-    "direction_deg",
-    "roughness_m",
-    "surface_heat_flux_w_m2",
-    "buoyancy_on",
-    "subgrid",
-    "spacing_m",
-    "cells",
-    "averaging_s",
-    "seed"
-   ],
-   "additionalProperties": false
-  },
-  "les_result": {
-   "type": "object",
-   "properties": {
-    "case_id": {
-     "type": "string"
+    "case_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
     },
     "theta_mean_k": {
-     "type": "number"
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
     },
     "theta_worst_k": {
-     "type": "number"
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
     },
     "theta_mean_se_k": {
-     "type": "number",
-     "minimum": 0
+     "type": "array",
+     "items": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    },
+    "receptor_k": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "number"
+     }
+    },
+    "receptor_se_k": {
+     "type": "object",
+     "additionalProperties": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
     },
     "heat_closure": {
      "type": "number",
@@ -515,254 +448,110 @@
     "inflow_theta_k": {
      "type": "number"
     },
-    "profile_artifact": {
-     "type": "string"
-    },
-    "manifest": {
-     "type": "string"
-    }
-   },
-   "required": [
-    "case_id",
-    "theta_mean_k",
-    "theta_worst_k",
-    "theta_mean_se_k",
-    "heat_closure",
-    "inflow_theta_k",
-    "profile_artifact",
-    "manifest"
-   ],
-   "additionalProperties": false
-  },
-  "benchmark_point": {
-   "type": "object",
-   "properties": {
-    "benchmark_id": {
-     "type": "string"
-    },
-    "source_id": {
-     "type": "string"
-    },
-    "locator": {
-     "type": "string"
-    },
-    "quantity": {
-     "type": "string"
-    },
-    "value": {
+    "wind_10m_m_s": {
      "type": "number"
     },
-    "unit": {
-     "type": "string"
-    },
-    "std": {
-     "type": "number",
-     "minimum": 0
-    },
-    "conditions": {
-     "type": "object"
-    },
-    "origin": {
-     "enum": [
-      "measurement",
-      "company_reported",
-      "published_simulation",
-      "published_specification",
-      "digitized",
-      "inference",
-      "assumption",
-      "new_simulation",
-      "model_prediction",
-      "derived"
-     ]
-    },
-    "role": {
-     "enum": [
-      "validation",
-      "bound",
-      "context"
-     ]
-    }
-   },
-   "required": [
-    "benchmark_id",
-    "source_id",
-    "locator",
-    "quantity",
-    "value",
-    "unit",
-    "std",
-    "conditions",
-    "origin",
-    "role"
-   ],
-   "additionalProperties": false
-  },
-  "calibration_result": {
-   "type": "object",
-   "properties": {
-    "model_version": {
-     "type": "string"
-    },
-    "parameter": {
-     "type": "string"
-    },
-    "mean": {
-     "type": "number"
-    },
-    "ci95": {
-     "type": "array",
-     "items": {
+    "diagnostics": {
+     "type": "object",
+     "additionalProperties": {
       "type": "number"
-     },
-     "minItems": 2,
-     "maxItems": 2
+     }
     },
-    "identified": {
-     "type": "boolean"
+    "platform": {
+     "type": "string",
+     "minLength": 1
     },
-    "ess": {
-     "type": "number",
-     "exclusiveMinimum": 0
+    "profile_artifact": {
+     "type": "string",
+     "minLength": 1
     },
-    "training_cases_sha256": {
-     "type": "string"
+    "profile_sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
     }
    },
-   "required": [
-    "model_version",
-    "parameter",
-    "mean",
-    "ci95",
-    "identified",
-    "ess",
-    "training_cases_sha256"
-   ],
    "additionalProperties": false
   },
-  "prediction": {
+  "calibrated_constant": {
    "type": "object",
+   "description": "Entry of results/e16.json, posterior",
+   "required": [
+    "median",
+    "low",
+    "high",
+    "mode",
+    "laplace_sd_ln",
+    "posterior_sd_ln",
+    "profile_low",
+    "profile_high",
+    "identified"
+   ],
    "properties": {
-    "target_id": {
-     "type": "string"
-    },
-    "quantity": {
-     "type": "string"
-    },
-    "unit": {
-     "type": "string"
-    },
     "median": {
      "type": "number"
     },
-    "pi90": {
-     "type": "array",
-     "items": {
-      "type": "number"
-     },
-     "minItems": 2,
-     "maxItems": 2
+    "low": {
+     "type": "number"
     },
-    "extrapolated": {
+    "high": {
+     "type": "number"
+    },
+    "mode": {
+     "type": "number"
+    },
+    "laplace_sd_ln": {
+     "type": "number"
+    },
+    "posterior_sd_ln": {
+     "type": "number"
+    },
+    "profile_low": {
+     "type": "number"
+    },
+    "profile_high": {
+     "type": "number"
+    },
+    "identified": {
      "type": "boolean"
-    },
-    "model_version": {
-     "type": "string"
     }
    },
-   "required": [
-    "target_id",
-    "quantity",
-    "unit",
-    "median",
-    "pi90",
-    "extrapolated",
-    "model_version"
-   ],
    "additionalProperties": false
   },
-  "experiment": {
+  "decision": {
    "type": "object",
+   "description": "Entry of results/hypotheses.json",
+   "required": [
+    "estimate",
+    "criterion",
+    "verdict"
+   ],
    "properties": {
-    "id": {
+    "estimate": {
      "type": "string",
-     "pattern": "^E[0-9]{2}$"
+     "minLength": 1
     },
-    "parameters_file": {
-     "type": "string"
+    "criterion": {
+     "type": "string",
+     "minLength": 1
     },
-    "results_file": {
-     "type": "string"
-    },
-    "decision": {
+    "verdict": {
      "enum": [
       "supported",
       "contradicted",
-      "inconclusive",
-      "not_applicable"
+      "undecided",
+      "not identified",
+      "reported"
      ]
     },
-    "decision_rule": {
-     "type": "string"
+    "parts": {
+     "type": "object"
     }
    },
-   "required": [
-    "id",
-    "parameters_file",
-    "results_file",
-    "decision",
-    "decision_rule"
-   ],
    "additionalProperties": false
   },
   "result_manifest": {
    "type": "object",
-   "properties": {
-    "artifact": {
-     "type": "string"
-    },
-    "sha256": {
-     "type": "string",
-     "pattern": "^[0-9a-f]{64}$"
-    },
-    "inputs": {
-     "type": "array",
-     "items": {
-      "type": "object",
-      "properties": {
-       "path": {
-        "type": "string"
-       },
-       "sha256": {
-        "type": "string"
-       }
-      },
-      "required": [
-       "path",
-       "sha256"
-      ],
-      "additionalProperties": false
-     }
-    },
-    "code_version": {
-     "type": "string"
-    },
-    "parameters_file": {
-     "type": "string"
-    },
-    "seed": {
-     "type": "integer"
-    },
-    "platform": {
-     "type": "string"
-    },
-    "mode": {
-     "enum": [
-      "check",
-      "full"
-     ]
-    }
-   },
+   "description": "File results/manifests/<name>.manifest.json",
    "required": [
     "artifact",
     "sha256",
@@ -773,6 +562,47 @@
     "platform",
     "mode"
    ],
+   "properties": {
+    "artifact": {
+     "type": "string",
+     "minLength": 1
+    },
+    "sha256": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{64}$"
+    },
+    "inputs": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "required": [
+       "path",
+       "sha256"
+      ]
+     }
+    },
+    "code_version": {
+     "type": "string",
+     "minLength": 1
+    },
+    "parameters_file": {
+     "type": "string",
+     "minLength": 1
+    },
+    "seed": {
+     "type": "integer"
+    },
+    "platform": {
+     "type": "string",
+     "minLength": 1
+    },
+    "mode": {
+     "enum": [
+      "check",
+      "full"
+     ]
+    }
+   },
    "additionalProperties": false
   }
  }

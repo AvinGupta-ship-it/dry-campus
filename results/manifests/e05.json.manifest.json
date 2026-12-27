@@ -1,6 +1,6 @@
 {
  "artifact": "results/e05.json",
- "sha256": "07e4dfc7182ffc3cf060621cb70ac586fcf43349a05e43affc097dfb95290dd4",
+ "sha256": "c01775791689e3f97b762e5734b2e2f7802c1da0ca7973b171b9ab8ea13e0efc",
  "inputs": [
   {
    "path": "sources/SOURCE_REGISTRY.csv",

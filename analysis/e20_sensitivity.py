@@ -56,7 +56,7 @@ def main() -> None:
         screening = {k: morris_analyze.analyze(problem, x, v, num_levels=6, seed=SEED) for k, v in y.items()}
         keep = [n for n in names if any(s["mu_star"][names.index(n)] > 0.05 * s["mu_star"].max() for s in screening.values())]
         reduced = {"num_vars": len(keep), "names": keep, "bounds": [list(FACTORS[n]) for n in keep]}
-        s = sobol_sample.sample(reduced, 1024, calc_second_order=False, seed=SEED)
+        s = sobol_sample.sample(reduced, 2048, calc_second_order=False, seed=SEED)
         full = np.tile([np.mean(b) for b in FACTORS.values()], (len(s), 1))
         full[:, [names.index(n) for n in keep]] = s
         z = evaluate(full, hot)

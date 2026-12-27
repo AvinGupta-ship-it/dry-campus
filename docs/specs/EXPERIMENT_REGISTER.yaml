@@ -1,4 +1,5 @@
 # Experiment register. Conventions and symbols follow RESEARCH_MANUAL.md and THEORY.md.
+# Changes against the first design are listed in DESIGN_CHANGES.md.
 - id: E01
   question: Does the kernel solve its equations at the stated order and conserve heat?
   hypotheses: []
@@ -10,14 +11,14 @@
   - heat closure
   controls:
   - fixed Courant number
-  configuration_and_sources: Taylor-Green vortex; manufactured scalar field; isolated heat source
-  ranges: four grids, ratio 2
-  numerical_method: double-precision build for order study
+  configuration_and_sources: Taylor-Green vortex in three planes; advected scalar; heat budget of every run
+  ranges: three grids, ratio 2
+  numerical_method: production kernel
   prerequisites: []
   uncertainty_and_statistics: least-squares order estimate
   baselines_or_alternatives: none
   success_criteria: order at least 1.8; closure 1.00 +/- 0.02
-  outputs: results/e01.parquet; Table S1
+  outputs: results/e01_e03.json; Table S1
   interpretation:
     supporting: solver admitted
     contradicting: kernel corrected before any other run
@@ -27,21 +28,20 @@
   hypotheses: []
   independent_variables:
   - roughness length
-  - wind speed
   dependent_variables:
   - dimensionless shear
   - turbulence intensity
   controls:
   - no heat, no array
-  configuration_and_sources: empty domain
-  ranges: z0 0.03, 0.1, 0.5 m; U 3 and 10 m/s
+  configuration_and_sources: half-channel driven by a uniform pressure gradient
+  ranges: z0 0.03, 0.1 and 0.5 m
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E01
   uncertainty_and_statistics: batch means
   baselines_or_alternatives: second subgrid model
   success_criteria: shear within 15 percent of 1 between 3 cells and 0.2 of domain height
-  outputs: results/e02.parquet; Fig. S1
+  outputs: results/e01_e03.json; Fig. S1
   interpretation:
     supporting: inflow admitted
     contradicting: wall model or subgrid coefficient revised
@@ -57,15 +57,15 @@
   - trajectory
   controls:
   - neutral ambient
-  configuration_and_sources: round and line sources; S14 to S18
-  ranges: source Froude number 1 to 5; crossflow ratio 0.1 to 1
+  configuration_and_sources: round source in still air; round source in a smooth and in a disturbed uniform stream; S14 to S18
+  ranges: crossflow disturbance 5 and 20 percent of the wind speed
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E01
   uncertainty_and_statistics: log-log regression with batch-mean weights
   baselines_or_alternatives: published exponents and coefficients
   success_criteria: exponents within 10 percent; rise coefficient within 20 percent
-  outputs: results/e03.parquet; Fig. S2
+  outputs: results/e01_e03.json; Fig. S2
   interpretation:
     supporting: buoyant transport admitted
     contradicting: claims on lofting withheld until resolved
@@ -81,16 +81,16 @@
   controls:
   - block shape W = 2H, uniform release from faces and roof
   configuration_and_sources: digitized Fig. 4.1 of S02
-  ranges: F** 1e-4 to 0.3; z0/H 0.004 and 0.012
-  numerical_method: ventles production settings (MANUAL 5.C); second subgrid model on four conditions
+  ranges: F** 1e-4 to 0.33 at z0/H 0.004; 1e-3 to 0.1 at z0/H 0.012; block of twice the depth; half the grid spacing at F** 0.01
+  numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E01
   - E02
   - E03
   uncertainty_and_statistics: digitization variance and batch means in the log ratio; bootstrap over conditions for FAC2
-  baselines_or_alternatives: S02 Eq. 11; B3; B4; B5
+  baselines_or_alternatives: S02 Eq. 11; Smagorinsky at two conditions
   success_criteria: FAC2 at least 0.7; mean log bias within +/-0.26; Lambda* inside measured bracket
-  outputs: results/e04.parquet; Fig. 2
+  outputs: results/e04.json; Fig. 2
   interpretation:
     supporting: P3 admitted for wake capture
     contradicting: claims restricted to arrays without building wake
@@ -105,16 +105,17 @@
   - mean and worst intake rise
   controls:
   - identical geometry, heat, airflow
-  configuration_and_sources: S04 Table 3 selections, 2x2 to 6x6, 5 and 10 m/s, three directions; OpenFOAM on two cases
-  ranges: L 10 to 110 m as in S04
-  numerical_method: ventles production settings (MANUAL 5.C) at 0.55 m; OpenFOAM LES and steady RANS
+  configuration_and_sources: S04 selection B/750 kW with units resolved individually, 3x3 to 6x6; OpenFOAM on one array, two grids, two momentum
+    schemes
+  ranges: L 27 to 64 m, 10 m/s, two directions
+  numerical_method: ventles at 0.56 m; OpenFOAM v2412 with the same inflow and subgrid model
   prerequisites:
   - E01
   - E02
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07
   baselines_or_alternatives: S04 Eq. 2 and 3
   success_criteria: cross-code within 15 percent; median ratio to S04 0.67 to 1.5 for L 25 to 60 m
-  outputs: results/e05.parquet; Fig. S3
+  outputs: results/e05.json; Fig. S3
   interpretation:
     supporting: magnitude supported by independent simulation
     contradicting: difference attributed by switching turbulence model and grid
@@ -129,8 +130,8 @@
   - total re-entrainment rate
   controls:
   - no buoyancy, as in the experiment
-  configuration_and_sources: S05 geometry, 30 fans, wind-speed categories of its Table 3
-  ranges: U/w0 as in S05; five directions
+  configuration_and_sources: S05 geometry with one upwind block for the plant buildings
+  ranges: three wind speeds and three directions without buoyancy; the highest speed with buoyancy
   numerical_method: ventles production settings (MANUAL 5.C), gbeta = 0
   prerequisites:
   - E01
@@ -138,7 +139,7 @@
   uncertainty_and_statistics: digitization variance and batch means
   baselines_or_alternatives: S05 Fig. 23; S06 range with buoyancy on
   success_criteria: direction ranking reproduced; FAC2 at least 0.6; field range reproduced
-  outputs: results/e06.parquet; Fig. S4
+  outputs: results/e06.json; Fig. S4
   interpretation:
     supporting: capture admitted for raised decks
     contradicting: validity limited to low-mounted units
@@ -149,22 +150,25 @@
   independent_variables:
   - grid
   - domain
-  - averaging time
   - Courant number
+  - inflow realization
+  - pressure treatment
+  - subgrid model
   dependent_variables:
   - mean and worst rise
   - downwind rise
   controls:
-  - twelve cases spanning C1 and C3
-  configuration_and_sources: subset of C1 and C3
-  ranges: spacing 1.0, 1.5, 2.25 m; domain factor 1.5; time factor 2; Courant 0.45 and 0.9
+  - paired runs with one change
+  configuration_and_sources: 36 m compound for the grid series; base compound for all others
+  ranges: spacing 0.75, 1.125, 1.5 m; domain factor up to 1.7; Courant 0.65 and 1.3; 23 closure pairs; 1.125 m grid at the worst wind for four
+    heat densities
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E01
   uncertainty_and_statistics: grid convergence index (S29)
   baselines_or_alternatives: none
   success_criteria: index at most 10 percent for mean and 15 percent for worst
-  outputs: results/e07.parquet; Table S2
+  outputs: results/e07.json; Fig. S6
   interpretation:
     supporting: numerical error bound adopted
     contradicting: minimum lane width or grid revised
@@ -184,19 +188,19 @@
   - U*
   controls:
   - geometry, air-side rise, direction, roughness
-  configuration_and_sources: base compound 60 x 60 m, lanes 4 m and 8 m, yard-mounted; evidence class 4
-  ranges: q 4, 7, 11, 14, 18, 22, 27 kW/m2 by seven wind speeds from 1 to 14 m/s at 12 K air-side rise; three heat densities by five wind speeds
-    at 8 and 16 K; ventilation number at U* reported for each
-  numerical_method: ventles production settings (MANUAL 5.C); quadratic fit of ln(rise) on ln(U) around the maximum
+  configuration_and_sources: base compound 63 x 63 m, lanes 4.5 m and 9 m, yard-mounted; evidence class 4
+  ranges: q 4, 7, 11, 14, 18, 22, 27 kW/m2 by seven wind speeds from 1 to 14 m/s at 12 K; three heat densities by four wind speeds at 8 and 16
+    K and with 9 m lanes; four winds without buoyancy
+  numerical_method: ventles production settings (MANUAL 5.C); parabola of ln(rise) on ln(U) through the three highest points
   prerequisites:
   - E04
   - E05
   - E07
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; weighted regression; bootstrap
-    of batch means for U*
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07; weighted regression;
+    bootstrap of batch means for U*
   baselines_or_alternatives: free exponent; exponents 0, 0.5, 1; gbeta = 0 control
   success_criteria: half-width of n at most 0.10
-  outputs: results/e08.parquet; Fig. 3
+  outputs: results/e08.json; Fig. 3
   interpretation:
     supporting: P1 supported in the interior-ventilated range and in the approach to it
     contradicting: report measured exponent and test mixed control
@@ -214,16 +218,17 @@
   - U* against length
   controls:
   - heat density, air-side rise, lane width, width-to-length ratio by case
-  configuration_and_sources: L 20 to 200 m at W 60 m and at W = L
-  ranges: q 20 kW/m2 at U 4, 7, 10 m/s; q 10 kW/m2 and the W = L series at 7 m/s
+  configuration_and_sources: L 18 to 198 m at W 63 m
+  ranges: q 20 kW/m2 at U 4, 7, 10 m/s
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E05
   - E07
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; ratio with bootstrap interval
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07; ratio with bootstrap
+    interval
   baselines_or_alternatives: B2 linear rule; intake-layer model with exchange depth L, min(L, W) and constant
   success_criteria: interval of the ratio narrower than 0.15
-  outputs: results/e09.parquet; Fig. 4
+  outputs: results/e09.json; Fig. 4
   interpretation:
     supporting: P2 supported
     contradicting: finite density limit follows; q_max computed
@@ -239,16 +244,16 @@
   - rise
   controls:
   - heat density or geometry held while airflow and discharge fraction change
-  configuration_and_sources: compounds with L 20 to 60 m
-  ranges: Fr_a 0.2 to 3 through air-side rise 6 to 16 K and discharge fraction 0.2 to 0.6
+  configuration_and_sources: compound with L 27 m, W 36 m, lanes 9 m, air-side rise 6 K
+  ranges: q 12 and 24 kW/m2 at 8 and 14 m/s; Fr_a above 4
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E08
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; segmented and smooth-transition
-    fits compared by held-out error
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07; segmented and
+    smooth-transition fits compared by held-out error
   baselines_or_alternatives: single power law
-  success_criteria: transition located within a factor of 1.5 in Fr_a
-  outputs: results/e10.parquet; Fig. 3c
+  success_criteria: exponent interval half-width at most 0.1
+  outputs: results/e08.json; Fig. 3c
   interpretation:
     supporting: momentum regime confirmed
     contradicting: n does not fall; closure c3 removed
@@ -267,14 +272,14 @@
   controls:
   - heat, airflow, plan area
   configuration_and_sources: base compound
-  ranges: lanes 3 to 12 m; strip pitch series 2.2 to 9 m at 0.55 m grid; intake 1 to 6 m; screens 0 to 1.2 of unit height; 0, 45, 90 degrees
+  ranges: lanes 3, 4.5, 12 m; strips 2.25, 4.5, 9 m on a 0.56 m grid; intake 2, 3, 4 m; screen 3 m; 0, 45, 90 degrees
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E07
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07
   baselines_or_alternatives: P2 with a single constant set
   success_criteria: effects above 3 combined standard errors identified
-  outputs: results/e11.parquet; Fig. S5
+  outputs: results/e11_e12.json; Fig. S5
   interpretation:
     supporting: geometry enters through h_c and sheltering length only
     contradicting: additional shape factor needed
@@ -290,15 +295,15 @@
   controls:
   - array identical
   configuration_and_sources: yard and roof cases
-  ranges: H 0, 6, 12, 20 m; U 3 to 12 m/s
+  ranges: H 0 and 12 m; U 3, 6, 10 m/s
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E04
   - E07
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; paired differences
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07; paired differences
   baselines_or_alternatives: yard case
   success_criteria: paired difference resolved to 0.3 K
-  outputs: results/e12.parquet; Fig. S6
+  outputs: results/e11_e12.json; Fig. S5
   interpretation:
     supporting: building term adopted
     contradicting: term removed
@@ -317,15 +322,16 @@
   controls:
   - block geometry
   configuration_and_sources: single roof-mounted block with receptor line
-  ranges: F** 0.003 to 1; x/H 1 to 30
+  ranges: heat 4 to 32 kW/m2; U 4, 7, 11 m/s; x/H 1 to 28
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E04
   - E07
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; local quadratic elasticity
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07; local quadratic
+    elasticity
   baselines_or_alternatives: B3; B4; S02 Eq. 11
   success_criteria: elasticity interval half-width at most 0.15
-  outputs: results/e13.parquet; Fig. 5a
+  outputs: results/e13_e14.json; Fig. 5
   interpretation:
     supporting: downwind effect bounded
     contradicting: campus size limited by accumulation; q_max revised
@@ -343,15 +349,15 @@
   - superposition error
   controls:
   - total heat and airflow
-  configuration_and_sources: 2 to 6 blocks in line, abreast and staggered
-  ranges: S/H 1 to 12; F** 0.01 to 0.5
+  configuration_and_sources: two and three blocks in line; one merged block
+  ranges: S/H 2, 6, 12; 15 kW/m2; U 4 and 8 m/s; the pair at S/H 6 is set aside
   numerical_method: ventles production settings (MANUAL 5.C)
   prerequisites:
   - E13
-  uncertainty_and_statistics: batch means with at least 12 batches; grid and subgrid terms added in quadrature; paired error comparison
+  uncertainty_and_statistics: larger of batch-mean and integral-time estimate; repeat scatter, grid and subgrid terms from E07; paired error comparison
   baselines_or_alternatives: linear closure; pooled closure; root-sum-square closure
   success_criteria: best closure error at most 20 percent of rise
-  outputs: results/e14.parquet; Fig. 5b
+  outputs: results/e13_e14.json; Fig. 5, Fig. 11
   interpretation:
     supporting: closure selected by held-out blocks
     contradicting: no closure adequate; campus results bounded by the envelope
@@ -366,16 +372,16 @@
   - downwind minus upwind temperature at 2 m
   controls:
   - published wind, time and distance
-  configuration_and_sources: S01 five traverses; generic blocks scaled to published capacity and area; load 40 to 100 percent
-  ranges: surface heat flux 0 to 350 W/m2; discharge fragmentation 1 to 64 sources; surface temperature contrast 0 to 5 K
-  numerical_method: ventles production settings (MANUAL 5.C); convective boundary layer runs at 10 m
+  configuration_and_sources: S01 traverses at Chandler (two) and Mesa; generic blocks scaled to published capacity and area; full load
+  ranges: surface heat flux by date and hour; neutral air, fragmented discharge and no buoyancy as switches
+  numerical_method: ventles with a convective boundary layer at 15 m
   prerequisites:
   - E04
   - E13
-  uncertainty_and_statistics: Monte Carlo over load, wind and layout class; no fitting
+  uncertainty_and_statistics: sampling error; no fitting
   baselines_or_alternatives: S02 Eq. 11; B3; B4
   success_criteria: each mechanism classed as sufficient, contributory or insufficient
-  outputs: results/e15.parquet; Fig. 6
+  outputs: results/e15.json; Fig. 6
   interpretation:
     supporting: a mechanism reaches the observed range alone
     contradicting: none do; discrepancy reported
@@ -392,7 +398,7 @@
   - coverage
   controls:
   - same held-out set
-  configuration_and_sources: 24 held-out C1 runs; held-out C3 blocks
+  configuration_and_sources: 12 held-out C1 runs; held-out block pair
   ranges: as C1 and C3
   numerical_method: ensemble sampler; Gaussian-process discrepancy
   prerequisites:
@@ -403,9 +409,9 @@
   - E13
   - E14
   uncertainty_and_statistics: interval coverage; bootstrap over runs
-  baselines_or_alternatives: B0 to B5; ablations of each term
+  baselines_or_alternatives: B1 to B4; power-law regression; ablation of each term
   success_criteria: MANUAL 8.3
-  outputs: results/e16.parquet; Fig. 7; Table 2
+  outputs: results/e16.json; Fig. 7
   interpretation:
     supporting: model admitted for E17 to E21
     contradicting: downstream experiments use direct interpolation of simulations with wider intervals
@@ -430,7 +436,7 @@
   uncertainty_and_statistics: block bootstrap by year
   baselines_or_alternatives: wind shuffled within month
   success_criteria: interval on Omega narrower than 0.15
-  outputs: results/e17.parquet; Fig. 8
+  outputs: results/e17.json; Fig. 8
   interpretation:
     supporting: design rise must be computed at hot-hour wind
     contradicting: annual mean rise is an adequate design value
@@ -449,16 +455,16 @@
   - binding constraint
   controls:
   - site power, cooling service, supply temperature
-  configuration_and_sources: R1, R2, R3; S20 curves; S04 rating range
-  ranges: q 10 to 25 kW/m2; chilled water 12 to 25 C
+  configuration_and_sources: R1, R2, R3; S20 curves; equipment range that includes the six selections of S04
+  ranges: q 15 to 25 kW/m2; chilled water 12 to 22 C
   numerical_method: explicit solution of THEORY Eq. 13
   prerequisites:
   - E16
   - E17
-  uncertainty_and_statistics: joint sampling; archetype envelope
+  uncertainty_and_statistics: joint sampling with the held-out error of the reduced model; halved-rise scenario
   baselines_or_alternatives: B0; B1 allowances; B2
   success_criteria: interval reported for every case
-  outputs: results/e18.parquet; Fig. 9; Table 3
+  outputs: results/e18.json; Fig. 9, Table 2
   interpretation:
     supporting: allowance must be computed
     contradicting: fixed small allowance is adequate
@@ -486,7 +492,7 @@
   uncertainty_and_statistics: block bootstrap; posterior
   baselines_or_alternatives: B0; B1
   success_criteria: q_max interval within a factor of 1.5 or reported as unbounded in domain
-  outputs: results/e19.parquet; Fig. 10
+  outputs: results/e19.json; Fig. 10
   interpretation:
     supporting: density becomes a siting variable
     contradicting: ambient alone decides feasibility
@@ -510,7 +516,7 @@
   uncertainty_and_statistics: 1000 bootstrap resamples
   baselines_or_alternatives: one-at-a-time perturbation for comparison
   success_criteria: index half-width at most 0.05
-  outputs: results/e20.parquet; Fig. S7
+  outputs: results/e20.json; Fig. S7
   interpretation:
     supporting: drivers ranked
     contradicting: not applicable
@@ -521,26 +527,24 @@
   - H7
   independent_variables:
   - block count
-  - block length
   - spacing
-  - orientation
+  - heat density
+  - wind speed
   dependent_variables:
   - heat-weighted rise
-  - delta
-  - land use
   controls:
   - total heat, site area, bounds on access
-  configuration_and_sources: R1 to R3 heat scales; class 5 layouts
-  ranges: 2e5 layouts per case at most
+  configuration_and_sources: rows of 2 and 4 blocks; class 5 layouts
+  ranges: q 8, 15, 25 kW/m2; spacing 12 to 180 m; 14 wind speeds
   numerical_method: exhaustive enumeration
   prerequisites:
   - E14
   - E16
   - E17
   uncertainty_and_statistics: sign stability over posterior
-  baselines_or_alternatives: uniform dispersion; single block
+  baselines_or_alternatives: linear superposition; paired simulations of E14
   success_criteria: 90 percent sign stability
-  outputs: results/e21.parquet; Fig. 11
+  outputs: results/e21.json; Fig. 11
   interpretation:
     supporting: design boundary reported
     contradicting: single rule holds across the domain
@@ -575,7 +579,7 @@
   uncertainty_and_statistics: as the parent experiments
   baselines_or_alternatives: anchor cases
   success_criteria: controls null within uncertainty; transfer differences explained by climate or scale
-  outputs: results/e22.parquet; Table S3
+  outputs: results/e22.json
   interpretation:
     supporting: general conclusions retained
     contradicting: conclusion downgraded to conditional

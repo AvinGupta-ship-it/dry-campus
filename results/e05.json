@@ -85,6 +85,23 @@
    "ventles_amd_se_k": 0.27223,
    "ventles_amd_worst_k": 25.102,
    "ratio": 1.5226303929
+  },
+  {
+   "case": "V0f_small_array_coarse",
+   "scheme": "central",
+   "wind_m_s": 5,
+   "heat_kw_m2": 20,
+   "dx_m": 2,
+   "dz_m": 1.5,
+   "openfoam_k": 7.1373,
+   "openfoam_se_k": 0.12621,
+   "ventles_k": 9.4777,
+   "ventles_se_k": 0.055365,
+   "ventles_worst_k": 19.286,
+   "ventles_amd_k": 8.655,
+   "ventles_amd_se_k": 0.13215,
+   "ventles_amd_worst_k": 18.371,
+   "ratio": 1.3279111148
   }
  ]
 }

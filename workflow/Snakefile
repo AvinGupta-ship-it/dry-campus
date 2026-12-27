@@ -140,6 +140,7 @@ rule scaling:
     input:
         cases("E08_"),
         cases("E10_"),
+        "results/e07.json",
     output:
         "results/e08.json",
     shell:
@@ -149,6 +150,7 @@ rule scaling:
 rule length:
     input:
         cases("E09_"),
+        "results/e07.json",
     output:
         "results/e09.json",
     shell:
@@ -159,6 +161,7 @@ rule geometry:
     input:
         cases("E11_"),
         cases("E12_"),
+        "results/e07.json",
     output:
         "results/e11_e12.json",
     shell:
@@ -168,6 +171,8 @@ rule geometry:
 rule calibrate:
     input:
         SUMMARIES,
+        "results/les_summary.parquet",
+        "results/e07.json",
     output:
         "results/e16.json",
         "results/posterior_intake.npz",
@@ -221,6 +226,15 @@ rule transfer:
         "{PY} analysis/e22_transfer.py"
 
 
+rule decisions:
+    input:
+        expand("results/{n}.json", n=["e04", "e08", "e09", "e13_e14", "e15", "e17", "e18", "e19", "e21"]),
+    output:
+        "results/hypotheses.json",
+    shell:
+        "{PY} analysis/hypotheses.py"
+
+
 RESULTS = expand("results/{n}.json", n=["e01_e03", "e04", "e05", "e06", "e07", "e08", "e09", "e11_e12", "e13_e14", "e15", "e16", "e17",
                                         "e18", "e19", "e20", "e21", "e22"])
 
@@ -228,11 +242,13 @@ RESULTS = expand("results/{n}.json", n=["e01_e03", "e04", "e05", "e06", "e07", "
 rule figures:
     input:
         RESULTS,
+        "results/hypotheses.json",
         "results/les_summary.parquet",
     output:
         "paper/figures/done.txt",
     shell:
-        "{PY} analysis/make_figures.py && {PY} analysis/make_tables.py && {PY} analysis/paper_numbers.py && date -u +%F > {output}"
+        "{PY} analysis/make_figures.py && {PY} analysis/make_tables.py && {PY} analysis/paper_numbers.py "
+        "&& {PY} analysis/validate_records.py && date -u +%F > {output}"
 
 
 rule paper:
@@ -243,8 +259,11 @@ rule paper:
     output:
         "paper/main/main.pdf",
         "paper/si/supplement.pdf",
+        "paper/industry/report.pdf",
+        "paper/industry/summary.pdf",
     shell:
-        "cd paper/main && latexmk -pdf -silent main.tex && cd ../si && latexmk -pdf -silent supplement.tex"
+        "cd paper/si && latexmk -pdf -silent supplement.tex && cd ../main && latexmk -pdf -silent main.tex "
+        "&& cd ../industry && latexmk -pdf -silent report.tex summary.tex"
 
 
 rule release:

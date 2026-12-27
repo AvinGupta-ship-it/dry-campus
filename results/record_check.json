@@ -1,0 +1,29 @@
+{
+ "records": {
+  "source_record": 49,
+  "context_record": 16,
+  "benchmark_point": 32,
+  "condenser_point": 20,
+  "les_result": 269,
+  "calibrated_constant": 12,
+  "decision": 10,
+  "result_manifest": 31
+ },
+ "profiles": 269,
+ "raw_files": 180,
+ "rank_correlation": {
+  "Phoenix": {
+   "station": 0.20552644206203322,
+   "site": 0.20552644206203322
+  },
+  "Waco": {
+   "station": 0.16062788991690696,
+   "site": 0.16062788991690696
+  },
+  "Springfield": {
+   "station": -0.11757846931602615,
+   "site": -0.11757846931602615
+  }
+ },
+ "failures": []
+}

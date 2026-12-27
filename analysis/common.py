@@ -29,9 +29,25 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def default_inputs(name: str) -> list[Path]:
+    """Files that decide an experiment and are written before it runs."""
+    summary, closure = RESULTS / "les_summary.parquet", ROOT / "packages" / "drywake" / "src" / "drywake" / "data" / "closure.json"
+    climate = [PROCESSED / f"climate_{s}.parquet" for s in STATIONS.values()]
+    chosen = {
+        **dict.fromkeys(("e05", "e06", "e07", "e15", "e16"), (summary,)),
+        **dict.fromkeys(("e08", "e09", "e11_e12"), (summary, RESULTS / "e07.json")),
+        "e13_e14": (summary, RESULTS / "e16.json"),
+        **dict.fromkeys(("e17", "e18", "e19", "e20"), (closure, *climate)),
+        "e21": (closure, RESULTS / "e13_e14.json"),
+        "e22": (closure, RESULTS / "e16.json", RESULTS / "e17.json"),
+    }
+    return [p for p in chosen.get(name, ()) if p.exists()]
+
+
 def save_json(name: str, payload: Any, inputs: list[Path] = (), seed: int = 0) -> Path:
     """Write a result with its manifest."""
     RESULTS.mkdir(exist_ok=True)
+    inputs = [*inputs, *default_inputs(name)]
     path = RESULTS / f"{name}.json"
     path.write_text(json.dumps(payload, indent=1))
     write_manifest(path, inputs, seed)

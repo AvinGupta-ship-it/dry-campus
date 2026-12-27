@@ -33,3 +33,4 @@ jobs:
       - run: cd packages/drywake && mypy src
         if: runner.os == 'Linux'
       - run: pytest -q packages/drywake/tests packages/ventles/tests
+      - run: python docs/run_examples.py

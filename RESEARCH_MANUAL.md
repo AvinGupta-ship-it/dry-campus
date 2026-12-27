@@ -117,7 +117,7 @@ Between 5 and 20 kW/m² the worst-case rise grew as q^0.82 and the worst wind sp
 
 **The consequence is material.** With public chiller curves, a 5 K rise costs 3.4 to 4.3% of usable IT power at fixed site power. A 2 K rise multiplies the hours above 39 °C by 1.7 in Phoenix, 3.4 in Waco and 5.5 in San Antonio.
 
-**It is computable.** The kernel runs at 88 ns per cell per step on one core, so the full simulation program needs about 560 core-hours.
+**It is computable.** The kernel runs at 88 ns per cell per step on one core, so the program fits a workstation. Section 18 gives the cost of the runs that were made.
 
 These runs used short averaging and an idealized layout. Halving the grid spacing in one case changed the mean rise by +16%. Their magnitudes are not results.
 
@@ -323,7 +323,9 @@ C1 uses a scrambled Sobol sequence over heat density, wind speed, length, width,
 | Chiller curves | fixed from [S20]; rating point varied over the range in [S04] |
 | Field retention factor | never calibrated; compared only |
 
-**Method.** Bayesian calibration with Student-t likelihood (4 degrees of freedom) on ln(θ_model/θ_LES), per-run sampling error, and one discrepancy term per campaign. Sampling by an affine-invariant ensemble with 64 walkers, at least 50 autocorrelation times after burn-in, checked against a maximum a posteriori fit and a Laplace approximation. Identifiability by profile likelihood; a parameter whose 95% profile interval spans more than a factor of 5 is fixed at its prior mean and reported as non-identified.
+**Method.** Bayesian calibration with Student-t likelihood (4 degrees of freedom) on ln(θ_model/θ_LES), per-run sampling error, and a scatter term. Sampling by an ensemble of 64 walkers with affine-invariant and differential moves, at least 50 autocorrelation times after burn-in, checked against a maximum a posteriori fit and a Laplace approximation. Identifiability by profile likelihood; a parameter whose 95% profile interval spans more than a factor of 5 is reported as non-identified. The exchange depth is fixed at 20 m when it is constant, because only its products with other constants enter the model.
+
+**Use of the held-out error.** If the model misses its accuracy target on held-out runs, all later results carry the held-out error in place of the calibrated scatter.
 
 **Separation of evidence.** Calibration uses `ventles` training runs only. Held-out runs, wind-tunnel data, the 2019 compound study, condenser data and field traverses are never used to fit or to choose among closures.
 
@@ -345,7 +347,7 @@ Matched comparisons change one element and hold all else identical, including to
 | Fixed intake temperature or recirculating intake | self-coupling |
 | Neutral or convective boundary layer | downmixing |
 
-**Baselines.** B0: no self-heating. B1: fixed allowance (1, 2, 3 and 5 K). B2: linear length rule of [S04], Eqs. 2 and 3. B3: merged buoyant plume with Briggs rise. B4: passive wake model (𝓛 = 1). B5: steady RANS with the standard k–ε model in OpenFOAM [S40].
+**Baselines.** B0: no self-heating. B1: fixed allowance (1, 2, 3 and 5 K). B2: linear length rule of [S04], Eqs. 2 and 3. B3: merged buoyant plume with Briggs rise. B4: passive wake model (𝓛 = 1).
 
 **Plant coupling.** Chiller plant: capacity and energy-input-ratio curves as functions of leaving water and intake temperature. Dry cooler: Q = ε(NTU, C_r) C_min (T_w,in − T_in), counter-crossflow effectiveness, fan power proportional to the cube of speed within 30 to 100% of rated speed. Hybrid plant: dry coolers with trim chillers in series. All three deliver the same cooling load to the same supply temperature within a comparison.
 
@@ -452,11 +454,10 @@ One joint sample index runs through closure posterior, model discrepancy, plant 
 
 **Storage tiers.** `data/raw` (immutable, checksummed, not redistributed unless licensed), `data/interim`, `data/processed` (Parquet), `results/` (Parquet and JSON with manifest), `sources/` (registry and context). Large simulation fields are reduced to profiles, slices and statistics before storage.
 
-**Canonical records.** Defined as JSON Schema in [`docs/specs/schemas.json`](docs/specs/schemas.json): `source_record`, `context_record`, `parameter`, `archetype`, `climate_hour`, `les_case`, `les_result`, `benchmark_point`, `calibration_result`, `prediction`, `experiment`, `result_manifest`.
+**Canonical records.** Defined as JSON Schema in [`docs/specs/schemas.json`](docs/specs/schemas.json): `source_record`, `context_record`, `benchmark_point`, `condenser_point`, `les_result` (with its case definition), `calibrated_constant`, `decision`, `result_manifest`. `analysis/validate_records.py` checks every stored record, all checksums and the preserved rank correlation of temperature and wind.
 
 **Rules.**
 
-* Every parameter record has `value`, `unit`, `evidence_class`, `source_id` and `uncertainty`.
 * Origin is one of: measurement, company-reported aggregate, published simulation, published specification, digitized value, inference, assumption, new simulation, model prediction, derived.
 * These pairs are never merged: IT and site power; thermal and electrical power; array and site heat density; airport and intake temperature; mean and most-affected rise; instantaneous and annualized PUE.
 * Timestamps are UTC with a separate IANA zone; power averages over an hour are stored as energy divided by time.
@@ -482,7 +483,7 @@ Two questions are kept apart: are the equations solved correctly (verification),
 | **2 Numerical** | V0c Taylor–Green vortex; manufactured scalar solution | analytical | order of accuracy | verification | ≥ 1.8 momentum, ≥ 1.8 scalar in smooth regions |
 | | V0d neutral surface layer | logarithmic law | dimensionless shear, 3Δ to 0.2 of domain height | verification | within 15% of 1 |
 | | V0e grid, domain, averaging, Courant number | self-convergence [S29] | θ̄, θ̂, downwind θ | verification | grid convergence index ≤ 10% for θ̄, ≤ 15% for θ̂ |
-| | V0f cross-code | OpenFOAM LES [S40], two cases | θ̄ | verification | within 15% or within combined uncertainty |
+| | V0f cross-code | OpenFOAM LES [S40], one array on two grids with two momentum schemes | θ̄ | verification | within 15% or within combined uncertainty |
 | **3 Component** | V1 plume in still air | [S16], [S17] | centerline exponents −1/3 (velocity), −5/3 (buoyancy) for a round source | validation | within 10% of the exponents |
 | | V2 bent-over plume | [S14], [S15], [S18] | 2/3 rise exponent; rise coefficient | validation | exponent 0.67 ± 0.07; coefficient within 20% |
 | | V8 chiller model | [S04] Table 3 | input power of six selections at 40 °C ambient | validation | all six inside the model's 90% parameter band |
@@ -602,34 +603,22 @@ Two packages are justified because each has users who do not need the other, and
 
 ```
 dry-campus/
-├── RESEARCH_MANUAL.md
-├── CITATION.cff  LICENSE  CHANGELOG.md  README.md  environment.lock.yml
+├── RESEARCH_MANUAL.md  README.md  CITATION.cff  LICENSE  THIRD_PARTY.md  CHANGELOG.md  environment.lock.yml
 ├── packages/
 │   ├── ventles/
-│   │   ├── pyproject.toml
-│   │   ├── src/ventles/{case.py, geometry.py, run.py, stats.py, io.py}
-│   │   ├── csrc/{kernel.c, pressure.c, sgs.c, scalar.c, sources.c, kernel.h}
-│   │   └── tests/{test_order.py, test_loglaw.py, test_heat_closure.py, test_masks.py}
+│   │   ├── csrc/{kernel.c, momentum.c, scalar.c, pressure.c, sgs.c, module.c, kernel.h}
+│   │   ├── src/ventles/{case.py, geometry.py, grid.py, run.py, stats.py, io.py, verification.py, errors.py, cli.py}
+│   │   └── tests/test_kernel.py
 │   └── drywake/
-│       ├── pyproject.toml
-│       ├── src/drywake/
-│       │   ├── units.py  types.py  errors.py
-│       │   ├── groups.py        # u_B, Λ, K, Fr_a, F**
-│       │   ├── intake.py        # intake-layer model, P2
-│       │   ├── wake.py          # wake kernel and superposition, P3, P4
-│       │   ├── campus.py        # block layout, upwind-to-downwind solution
-│       │   ├── climate.py       # observation reader, height transfer, extremes
-│       │   ├── plant.py         # chiller, dry cooler, hybrid
-│       │   ├── capacity.py      # P5, usable IT power
-│       │   ├── limits.py        # chiller-free density limit, consolidation map
-│       │   ├── calibrate.py     # posterior, identifiability
-│       │   ├── discrepancy.py   # Gaussian process term
-│       │   └── cli.py
+│       ├── src/drywake/{units, types, errors, groups, intake, wake, campus, climate, plant, capacity, limits, calibrate, discrepancy, cli}.py
+│       ├── src/drywake/data/closure.json      # posterior of the constants
 │       └── tests/
-├── analysis/{e01.py … e22.py, figures/, tables/}
+├── analysis/          campaigns.py, run_les.py, one script per experiment, make_figures.py, make_tables.py, paper_numbers.py,
+│                      validate_records.py, release.py
+├── validation/openfoam/   case builder and comparison
 ├── sources/  data/  results/  feasibility/
-├── docs/{specs/, guides/, validation/, api/}
-├── paper/{main/, si/, industry/}
+├── docs/{specs/, guides/, validation_report.md, data_dictionary.md, acceptance.md}
+├── paper/{main/, si/, industry/, figures/, tables/}
 └── workflow/Snakefile
 ```
 
@@ -638,41 +627,29 @@ dry-campus/
 ```python
 @dataclass(frozen=True)
 class Array:
-    length_m: float; width_m: float; height_m: float
-    heat_w: float; air_rise_k: float
-    discharge_fraction: float; intake_height_m: float
-    lane_width_m: float; mounting: Literal["yard", "roof"]
+    length_m: float; width_m: float; heat_w: float; air_rise_k: float; height_m: float
+    discharge_fraction: float; intake_height_m: float; lane_width_m: float; mounting: Literal["yard", "roof"]
 
 @dataclass(frozen=True)
 class Ambient:
     temperature_k: float; wind_m_s: float; direction_deg: float
-    pressure_pa: float; inv_obukhov_1_m: float; roughness_m: float
 
-@dataclass(frozen=True)
-class IntakeRise:
-    mean_k: float; worst_k: float; std_k: float
-    regime: Literal["edge", "interior-buoyant", "interior-momentum", "passive"]
-    extrapolated: bool
-
-def intake_rise(a: Array, amb: Ambient, closure: Closure) -> IntakeRise: ...
-def wake_rise(src: Array, amb: Ambient, x_m: float, y_m: float, closure: Closure) -> float: ...
-def campus_rise(c: Campus, amb: Ambient, closure: Closure,
-                superposition: Literal["linear", "pooled"] = "pooled") -> NDArray: ...
-def worst_wind(a: Array, amb: Ambient, closure: Closure) -> tuple[float, float]: ...
-def usable_it_power(site: Site, plant: Plant, t_intake_k: float) -> CapacityResult: ...
-def chiller_free_density(spec: DryPlant, climate: Climate, layout: LayoutClass,
-                         hours_allowed: float) -> DensityLimit: ...
+def intake_rise(array: Array, ambient: Ambient, closure: IntakeClosure | None = None, *, strict: bool = False) -> IntakeRise: ...
+def worst_wind(array: Array, closure: IntakeClosure | None = None, angle_deg: float = 0.0) -> tuple[float, float]: ...
+def campus_rise(campus: Campus, ambient: Ambient, closure=None, wake=None, superposition: Literal["linear", "pooled"] = "pooled") -> NDArray: ...
+def usable_it_power(site: Site, plant: CoolingPlant, t_intake_k: float) -> CapacityResult: ...
+def chiller_free_density(plant: DryPlant, hours: DataFrame, layout: Callable[[float], Array], hours_allowed: float) -> DensityLimit: ...
 
 class CoolingPlant(Protocol):
     def power_w(self, load_w: float, t_intake_k: float) -> float: ...
     def capacity_w(self, t_intake_k: float) -> float: ...
 ```
 
-`ventles.run(case: Case, out: Path, threads: int, seed: int) -> Result` writes one Parquet file of statistics and one manifest. Cases are TOML files validated against `les_case`.
+`ventles.run(case)` returns statistics, time series and mean fields, and `ventles.io.write` stores them as one JSON summary and one NPZ file. Cases can be written as TOML files.
 
-**Command line.** `drywake rise`, `drywake worst-wind`, `drywake capacity`, `drywake limit`, `drywake validate`; `ventles run`, `ventles verify`.
+**Command line.** `drywake rise`, `drywake worst-wind`, `drywake capacity`; `ventles run`, `ventles verify`.
 
-**Policies.** Exceptions `DomainError`, `UnitError`, `ProvenanceError`, `ConvergenceError`. Single precision in the kernel, double in statistics and pressure coefficients; a double-precision build is compared on two cases. One seed per case, recorded. Results are bitwise reproducible at fixed thread count and platform, and statistically reproducible otherwise. Semantic versioning; the closure posterior is a versioned data file with its own identifier.
+**Policies.** Exceptions `DomainError`, `UnitError`, `ConvergenceError`. Single precision in the kernel, double in statistics and pressure coefficients. One seed per case, recorded. Results are bitwise reproducible at fixed thread count and platform, and statistically reproducible otherwise. Semantic versioning; the closure posterior is a versioned data file with its own identifier.
 
 **Extension points.** `CoolingPlant` protocol; closure objects; superposition strategies; subgrid model registry; climate readers. Each has at least two implementations in the core program.
 
@@ -702,7 +679,7 @@ class CoolingPlant(Protocol):
 
 **Documentation set.** Overview; theory; installation; quick start with a small verification case that is labeled as such; guides for one array, one campus and one climate; model validity and limits; validation report; data dictionary; experiment workflow; extension guide; citation.
 
-**Workflow (Snakemake).** Targets: `sources`, `data`, `verify`, `les`, `calibrate`, `validate`, `experiments`, `uncertainty`, `figures`, `paper`, `release`. Two modes: `--config mode=check` runs coarse cases and unit tests and stamps every output "verification only"; `mode=full` produces the evidence. Precomputed `ventles` statistics are archived, so the full analysis can be regenerated without repeating simulations, and the simulations can be repeated from the case files.
+**Workflow (Snakemake).** One rule per experiment, plus `data`, `digitize`, `verify`, `les`, `calibrate`, `decisions`, `figures`, `paper`, `release` and `check`. Two modes: `--config mode=check` runs coarse cases and unit tests and stamps every output "verification only"; `mode=full` produces the evidence. Precomputed `ventles` statistics are archived, so the full analysis can be regenerated without repeating simulations, and the simulations can be repeated from the case files.
 
 **Acceptance:** AC-44 to AC-48.
 
@@ -710,7 +687,7 @@ class CoolingPlant(Protocol):
 
 ## 14. Figures and tables
 
-All figures are produced by scripts in `analysis/figures` from result files, as PDF and SVG, with colorblind-safe palettes, stated interval type and SI units.
+All figures are produced by `analysis/make_figures.py` from result files, as PDF and SVG, with colorblind-safe palettes, stated interval type and SI units.
 
 | Item | Question | Content | Claim |
 |---|---|---|---|
@@ -796,20 +773,17 @@ Each package release contains source archive, source distribution, wheels, `CITA
 
 ## 18. Computational resources
 
-**Measured basis.** The pilot kernel advances 0.69 million cells at 88 ns per cell per step on one core (three-stage time integration, four pressure solves per step), using 82 MB, about 120 bytes per cell. A 3.7-million-cell run that shared the machine for part of its duration cost roughly 130 ns per cell per step, so the core-hours below may rise by up to half on a machine with limited memory bandwidth.
+**Measured cost.** All work ran on two processor cores without a graphics card. The kernel needs 60 to 100 ns per cell and step on one core and about 120 bytes per cell.
 
-| Campaign | Cells per run | Steps per run | Core-hours per run | Runs | Core-hours |
-|---|---|---|---|---|---|
-| C1 compounds, Δ = 1.5 m | 5 million | 7,500 | 0.9 | 120 | 110 |
-| C2 lines, Δ = 1.5 m | 5 million | 7,500 | 0.9 | 160 | 147 |
-| Grid study, Δ = 1.0 and 2.25 m | 17 and 1.5 million | 11,000 and 5,000 | 4.6 and 0.2 | 12 each | 57 |
-| Pitch series, Δ = 0.55 m | 21 million | 15,000 | 7.7 | 4 | 31 |
-| C3 campus, Δ = 3 m | 10 million | 7,500 | 1.8 | 40 | 73 |
-| C4 convective layer, Δ = 10 m | 9 million | 6,000 | 1.3 | 20 | 26 |
-| V1 to V6 validation | 2 to 10 million | 7,500 | 1.0 | 45 | 45 |
-| **Total with 15% reruns** | | | | | **about 560** |
+| Work | Core-hours |
+|---|---|
+| 269 archived simulations, 0.3 to 6.5 million cells each | 27 |
+| Verification flows and tests | 3 |
+| OpenFOAM comparison, four runs | 7 |
+| Calibration, climate, capacity, sensitivity and layout analyses | 2 |
 
-Peak memory is 1.2 GB per production run and 2.5 GB for the pitch series. Stored statistics are below 10 GB. Complexity per step is O(N log N) from the transforms; the reduced-order model evaluates one campus hour in under 1 ms, so 20 years by 9 climates by 2,000 posterior draws are run on a tabulated response surface.
+Peak memory is 0.8 GB for the largest simulation. The archive of simulation summaries and mean fields is below 0.1 GB, the raw weather files are 0.25 GB. The reduced-order model evaluates one array and wind in under 1 ms and a twenty-year record
+in about a second through a tabulated response.
 
 **Essential and optional work.** Essential: V0 to V8, C1 to C4, E01 to E22. Optional refinement: resolved coil geometry, terrain, larger compounds at 0.55 m.
 
