@@ -419,7 +419,6 @@ def e13() -> list[Case]:
 def e14() -> list[Case]:
     """Two to four blocks in line, abreast and staggered, and merged blocks of equal heat."""
     step = lambda s: BLOCK["length"] + s * BLOCK["height"]
-    side = lambda s: BLOCK["width"] + s * BLOCK["height"]
     layouts = {
         "line2_S2": [(0, 0), (step(2), 0)],
         "line2_S6": [(0, 0), (step(6), 0)],

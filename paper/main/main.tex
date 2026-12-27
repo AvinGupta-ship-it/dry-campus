@@ -1,0 +1,37 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+\usepackage{lmodern}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\graphicspath{{../figures/}}
+\input{numbers}
+\setlength{\bibsep}{2pt}
+\title{What a dry-cooled data center campus breathes: thermal self-interference in heat rejection to air}
+\author{Avin Gupta}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+\input{sections/introduction}
+\input{sections/theory}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/methods}
+\section*{Data and code availability}
+The solver, the reduced model, the simulation summaries, the digitized benchmark values, the processed weather statistics and all analysis
+scripts are part of the repository that accompanies this paper. The weather observations are available from the National Centers for
+Environmental Information and are downloaded by a script in the repository.
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
