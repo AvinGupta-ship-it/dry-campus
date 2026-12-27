@@ -1,7 +1,7 @@
 # Quick start
 
 ```
-git clone <repository> && cd dry-campus
+git clone https://github.com/AvinGupta-ship-it/dry-campus && cd dry-campus
 python -m venv .venv && . .venv/bin/activate
 pip install ./packages/drywake            # pure Python
 sudo apt install libfftw3-dev             # or: brew install fftw, conda install fftw

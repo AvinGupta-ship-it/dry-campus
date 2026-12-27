@@ -20,6 +20,9 @@ classifiers = [
 ]
 dependencies = ["numpy>=1.26", "scipy>=1.11", "pandas>=2.1"]
 
+[project.urls]
+Repository = "https://github.com/AvinGupta-ship-it/dry-campus"
+
 [project.optional-dependencies]
 calibration = ["scikit-learn>=1.4"]
 test = ["pytest>=8", "hypothesis>=6.100"]

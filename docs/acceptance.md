@@ -51,7 +51,7 @@ The criteria are defined in section 20 of `RESEARCH_MANUAL.md`. They were fixed 
 | AC-50 | met | identifiers of all references resolved against bibliographic services |
 | AC-51 | met | manuscript, supplement and reports compile without errors |
 | AC-52 | met | Supplement, hypotheses table |
-| AC-53, AC-54 | met | `paper/report.tex`, `paper/summary.tex`, `paper/industry` |
+| AC-53, AC-54 | met | `paper/report.tex`, `paper/summary.tex` |
 | AC-55 | met | release archives installed and tested in a clean environment |
 | AC-56 | met | `.zenodo.json` and `CITATION.cff` parse; no identifier is claimed before a deposit exists |
 | AC-57 | met | `THIRD_PARTY.md` |

@@ -5,5 +5,6 @@
   "license": "bsd-3-clause",
   "version": "1.0.0",
   "keywords": ["data center", "heat rejection", "recirculation", "large-eddy simulation", "buoyant plume", "dry cooling"],
+  "related_identifiers": [{"identifier": "https://github.com/AvinGupta-ship-it/dry-campus", "relation": "isSupplementTo", "scheme": "url"}],
   "description": "<p>Two Python packages (ventles, drywake), summaries of the large-eddy simulations, digitized benchmark data, processed weather statistics and analysis scripts.</p>"
 }

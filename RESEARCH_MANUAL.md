@@ -619,7 +619,7 @@ dry-campus/
 ├── validation/openfoam/   case builder and comparison
 ├── sources/  data/  results/  feasibility/
 ├── docs/{specs/, guides/, validation_report.md, data_dictionary.md, acceptance.md}
-├── paper/{manuscript.tex, supplement.tex, report.tex, summary.tex, sections/, si/, industry/, figures/, tables/}
+├── paper/{manuscript.tex, supplement.tex, report.tex, summary.tex, sections/, si/, figures/, tables/}
 └── workflow/Snakefile
 ```
 
