@@ -8,7 +8,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 from ventles import Case, run
 from ventles.stats import mean_error
 

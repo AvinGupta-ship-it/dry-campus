@@ -142,7 +142,8 @@ def main() -> None:
     lines = ["\\begin{longtable}{@{}lrrrrrrrrr@{}}", "\\toprule", "Run & $q$ & $U$ & $L$ & $W$ & $\\Delta T_0$ & lane & height & $\\bar\\theta$ & s.e. \\\\",
              "\\midrule", "\\endhead"]  # fmt: skip
     for r in t[t.arrays > 0].itertuples():
-        lines.append(f"{r.name.replace('_', chr(92) + '_')} & {r.q / 1e3:.1f} & {r.wind:.2f} & {r.length:.0f} & {r.width:.0f} & {r.air_rise:.1f} & {r.lane:.1f} & {r.base:.0f} & {r.theta:.2f} & {r.se:.2f} \\\\"
+        name = r.name.replace("_", chr(92) + "_")
+        lines.append(f"{name} & {r.q / 1e3:.1f} & {r.wind:.2f} & {r.length:.0f} & {r.width:.0f} & {r.air_rise:.1f} & {r.lane:.1f} & {r.base:.0f} & {r.theta:.2f} & {r.se:.2f} \\\\"
                      if isinstance(r.name, str) else "")  # fmt: skip
     lines += ["\\bottomrule", "\\end{longtable}"]
     (TABLES / "runs.tex").write_text("\n".join(lines) + "\n")

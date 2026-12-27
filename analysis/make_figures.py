@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 from collections.abc import Callable
+from itertools import pairwise
 
 import matplotlib as mpl
 import numpy as np
@@ -157,7 +158,7 @@ def fig3() -> None:
         if not s:
             continue
         q = sorted(float(k) for k in s if k not in ("local_n", "overall"))
-        fr = [np.sqrt(s[str(a)]["froude"] * s[str(b)]["froude"]) for a, b in zip(q, q[1:], strict=False)]
+        fr = [np.sqrt(s[str(a)]["froude"] * s[str(b)]["froude"]) for a, b in pairwise(q)]
         ax.plot(fr, list(s["local_n"].values()), color=color, marker=marker, ms=4, lw=1, label=label)
     for p in e["tests"]["H1c_momentum"]:
         ax.errorbar(p["froude"], p["n"], yerr=1.96 * p["se"], fmt="x", color=INK, ms=5, lw=0.8)

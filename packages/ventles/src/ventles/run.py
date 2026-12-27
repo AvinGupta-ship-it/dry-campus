@@ -126,10 +126,8 @@ def _refine(coarse: np.ndarray, source: Grid, target: Grid) -> np.ndarray:
         ),
         start=1,
     ):
-        if period is None:
-            position = np.interp(b, a, np.arange(len(a)))
-        else:
-            position = np.mod(np.mod(b, period) / source.dx_m - 0.5, len(a))
+        inside = np.interp(b, a, np.arange(len(a)))
+        position = inside if period is None else np.mod(np.mod(b, period) / source.dx_m - 0.5, len(a))
         low = np.floor(position).astype(int)
         weight = (position - low).astype(np.float32)
         high = np.minimum(low + 1, len(a) - 1) if period is None else (low + 1) % len(a)

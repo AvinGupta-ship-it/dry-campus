@@ -64,7 +64,8 @@ class IntakeClosure:
     @staticmethod
     def names() -> tuple[str, ...]:
         """Continuous constants in the order used for calibration."""
-        return ("wind", "venting", "discharge", "capture", "side", "sheltering", "aligned", "pitch_m", "roof", "fetch_m", "edge_m")
+        exchange = ("wind", "venting", "discharge", "capture")
+        return (*exchange, "side", "sheltering", "aligned", "pitch_m", "roof", "fetch_m", "edge_m")
 
 
 @lru_cache(maxsize=1)
