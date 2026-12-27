@@ -23,10 +23,7 @@ def grid(domain: str, roof: float = 0.0, dx: float = 1.5, dz: float = 1.0) -> Gr
 
 def sampling(wind: float, domain_length: float) -> dict[str, float]:
     """Spin-up and averaging windows scaled with the advection time."""
-    return {
-        "spin_s": float(np.clip(domain_length / wind, 70.0, 160.0)),
-        "average_s": float(np.clip(500.0 / wind, 90.0, 200.0)),
-    }
+    return {"spin_s": float(np.clip(0.9 * domain_length / wind, 60.0, 130.0)), "average_s": float(np.clip(300.0 / wind, 60.0, 130.0))}
 
 
 def compound_case(
@@ -267,8 +264,8 @@ def v3() -> list[Case]:
             releases=(SurfaceSource(0, heat),),
             receptors=rec,
             closure=closure,
-            spin_s=125.0,
-            average_s=160.0,
+            spin_s=110.0,
+            average_s=110.0,
             campaign="V",
             split="validation",
         )
@@ -399,7 +396,7 @@ def campus_case(
     x0, y0 = 72.0 + length / 2, g.ny * g.dx_m / 2
     buildings = tuple(Building(x0 + x, y0 + y, length, BLOCK["width"], BLOCK["height"]) for x, y in centres)
     arrays = tuple(Compound(x0 + x, y0 + y, array_length, 63.0, 1e3 * q_kw, 12.0, 4.5, 4.5, BLOCK["height"], 1.5, 1.5) for x, y in centres)
-    window = {"spin_s": float(np.clip(594 / wind, 90, 200)), "average_s": float(np.clip(800 / wind, 120, 200))}
+    window = {"spin_s": float(np.clip(560 / wind, 80, 170)), "average_s": float(np.clip(500 / wind, 90, 140))}
     return Case(name, g, wind, buildings=buildings, arrays=arrays, receptors=receptors, campaign="C3", split=split, **window)
 
 
