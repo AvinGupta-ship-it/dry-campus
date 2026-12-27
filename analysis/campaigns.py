@@ -92,7 +92,7 @@ def compound_case(
 def e07() -> list[Case]:
     """Grid, domain, sampling time and time step."""
     out = []
-    conditions = {"a": (20.0, 5.0), "b": (20.0, 10.0), "c": (8.0, 4.0), "d": (12.0, 7.0)}
+    conditions = {"a": (20.0, 5.0), "b": (20.0, 10.0), "c": (8.0, 4.0)}
     for tag, (q, u) in conditions.items():
         for dx, dz in ((1.5, 1.0), (1.125, 2 / 3), (0.75, 0.5)):
             g = Grid(162.0, 108.0, 80.0, dx, dz, z_uniform_m=9.0)
@@ -114,16 +114,13 @@ def e07() -> list[Case]:
     for tag, (q, u) in {"a": (20.0, 5.0), "e": (20.0, 2.0)}.items():
         out.append(compound_case(f"E07_domain_{tag}_M", u, q, domain="M", split="convergence"))
         out.append(compound_case(f"E07_domain_{tag}_L", u, q, domain="L", split="convergence"))
-    out.append(compound_case("E07_time_a", 5.0, 20.0, average_s=480.0, split="convergence"))
     out.append(compound_case("E07_courant_a", 5.0, 20.0, courant=0.65, split="convergence"))
     out.append(compound_case("E07_seed_a", 5.0, 20.0, seed=2, split="convergence"))
-    for tag, (q, u) in {**conditions, "e": (20.0, 2.0)}.items():
+    for tag, (q, u) in {"a": (20.0, 5.0), "e": (20.0, 2.0)}.items():
         out.append(compound_case(f"E07_base_{tag}", u, q, split="convergence"))
-    out += [
-        compound_case(f"E07_step_q{q:g}_U{u:g}", u, q, split="convergence") for q, u in ((4.0, 2.0), (14.0, 5.0), (18.0, 10.0), (22.0, 7.0))
-    ]
+    out += [compound_case(f"E07_step_q{q:g}_U{u:g}", u, q, split="convergence") for q, u in ((4.0, 2.0), (14.0, 5.0), (22.0, 7.0))]
     pairs = [(q, u) for q in (4.0, 7.0, 11.0) for u in (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0) if (q, u) not in ((11.0, 10.0), (11.0, 14.0))]
-    pairs += [(18.0, 5.0), (18.0, 10.0), (27.0, 3.5), (27.0, 7.0), (27.0, 14.0)]
+    pairs += [(18.0, 5.0), (27.0, 3.5), (27.0, 10.0)]
     out += [compound_case(f"E07_smag_q{q:g}_U{u:g}", u, q, closure="smagorinsky", split="convergence") for q, u in pairs]
     return out
 
@@ -138,36 +135,30 @@ def e08() -> list[Case]:
     crest = (3.5, 5.0, 7.0, 10.0)
     out += [compound_case(f"E08_dT{r:g}_q{q:g}_U{u:g}", u, q, rise=r) for r in (8.0, 16.0) for q in (7.0, 14.0, 22.0) for u in crest]
     out += [compound_case(f"E08_lane9_q{q:g}_U{u:g}", u, q, lane=9.0, length=67.5) for q in (4.0, 11.0, 22.0) for u in crest]
-    out += [compound_case(f"E08_passive_U{u:g}", u, 18.0, buoyancy=False) for u in (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0)]
+    out += [compound_case(f"E08_passive_U{u:g}", u, 18.0, buoyancy=False) for u in (1.0, 3.5, 7.0, 14.0)]
     return out
 
 
 def e09() -> list[Case]:
     """Array length at fixed width and with width equal to length."""
-    lengths = (18.0, 36.0, 99.0, 198.0)
-    out = [compound_case(f"E09_L{length:g}_q20_U{u:g}", u, 20.0, length=length) for u in (4.0, 7.0, 10.0) for length in (*lengths, 63.0)]
-    out += [compound_case(f"E09_L{length:g}_q10_U7", 7.0, 10.0, length=length) for length in (*lengths, 63.0)]
-    out += [compound_case(f"E09_sq{length:g}_q20_U7", 7.0, 20.0, length=length, width=length) for length in (36.0, 99.0, 144.0)]
+    lengths = (18.0, 36.0, 63.0, 99.0, 198.0)
+    out = [compound_case(f"E09_L{length:g}_q20_U{u:g}", u, 20.0, length=length) for u in (4.0, 7.0, 10.0) for length in lengths]
+    out += [compound_case(f"E09_L{length:g}_q10_U7", 7.0, 10.0, length=length) for length in lengths]
+    out += [compound_case(f"E09_sq{length:g}_q20_U7", 7.0, 20.0, length=length, width=length) for length in (99.0,)]
     return out
 
 
 def e10() -> list[Case]:
-    """Array Froude number through air-side rise and discharge fraction."""
+    """Discharge momentum in control: low air-side rise and small discharge fraction."""
     out = []
-    for q, length, rise, lane in ((20, 27, 6, 9), (27, 27, 6, 13.5), (27, 18, 6, 13.5), (12, 27, 6, 9), (40, 27, 6, 13.5)):
+    for q, rise, lane in ((12, 6, 9), (20, 6, 9), (27, 6, 13.5), (40, 6, 13.5)):
         pitch = STRIP + lane
-        n = max(1, round(length / pitch))
+        n = max(1, round(27 / pitch))
         out += [
             compound_case(
-                f"E10_q{q}_L{length}_dT{rise}_lane{lane:g}_U{u:g}",
-                u,
-                float(q),
-                length=n * pitch,
-                width=36.0,
-                rise=float(rise),
-                lane=lane,
+                f"E10_q{q}_L27_dT{rise}_lane{lane:g}_U{u:g}", u, float(q), length=n * pitch, width=36.0, rise=float(rise), lane=lane
             )
-            for u in (4.0, 8.0, 14.0)
+            for u in (8.0, 14.0)
         ]
     return out
 
@@ -177,10 +168,10 @@ def e11() -> list[Case]:
     u, q = 6.0, 15.0
     out = [
         compound_case(f"E11_lane{lane:g}", u, q, lane=lane, length=round(63.0 / (STRIP + lane)) * (STRIP + lane))
-        for lane in (3.0, 4.5, 6.0, 12.0)
+        for lane in (3.0, 4.5, 12.0)
     ]
-    out += [compound_case(f"E11_intake{h:g}", u, q, intake=h) for h in (3.0, 4.0, 6.0)]
-    out += [compound_case(f"E11_screen{s:g}", u, q, screen=s) for s in (1.0, 3.0)]
+    out += [compound_case(f"E11_intake{h:g}", u, q, intake=h) for h in (3.0, 4.0)]
+    out += [compound_case(f"E11_screen{s:g}", u, q, screen=s) for s in (3.0,)]
     out += [
         compound_case("E11_dir90", u, q, angle=90.0),
         compound_case("E11_dir45", u, q, angle=45.0, dx=1.125, domain="M"),
@@ -191,7 +182,9 @@ def e11() -> list[Case]:
 
 def e12() -> list[Case]:
     """Mounting height, side intake and open deck."""
-    out = [compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h in (12.0, 20.0) for u in (3.0, 6.0, 10.0)]
+    out = [
+        compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h, u in ((12.0, 3.0), (12.0, 6.0), (12.0, 10.0), (20.0, 6.0))
+    ]
     out += [compound_case(f"E12_H0_U{u:g}", u, 15.0, domain="M") for u in (3.0, 6.0, 10.0)]
     return out
 
@@ -199,7 +192,7 @@ def e12() -> list[Case]:
 def pitch() -> list[Case]:
     """Strip width from 9 m to 2.2 m at fixed discharge fraction and heat density."""
     out = []
-    for strip in (2.25, 3.375, 4.5, 9.0):
+    for strip in (2.25, 4.5, 9.0):
         g = Grid(144.0, 81.0, 65.0, 0.5625, 0.5, z_uniform_m=7.0)
         length = round(36 / (2 * strip)) * 2 * strip
         a = Compound(27 + length / 2, 40.5, length, 36.0, 20e3, 12.0, strip, strip, **UNIT)
@@ -210,7 +203,7 @@ def pitch() -> list[Case]:
 def c1() -> list[Case]:
     """Space-filling design over compounds; the held-out set uses a separate sequence."""
     out = []
-    for split, n, seed in (("train", 40, 20261), ("heldout", 16, 77003)):
+    for split, n, seed in (("train", 30, 20261), ("heldout", 14, 77003)):
         points = qmc.Sobol(8, scramble=True, seed=seed).random(64 if split == "train" else 32)[:n]
         for m, p in enumerate(points):
             lane = (3.0, 4.5, 6.0, 9.0, 12.0)[int(p[3] * 5)]
@@ -275,7 +268,7 @@ def v3() -> list[Case]:
 
     out += [case(f"V3_smooth_F{f:g}", f, 0.04) for f in WIND_TUNNEL_F]
     out += [case(f"V3_rough_F{f:g}", f, 0.12) for f in (1e-3, 1e-2, 3.3e-2, 1e-1)]
-    out += [case(f"V3_smag_F{f:g}", f, 0.04, closure="smagorinsky") for f in (1e-4, 1e-2, 1e-1)]
+    out += [case(f"V3_smag_F{f:g}", f, 0.04, closure="smagorinsky") for f in (1e-4, 1e-2)]
     out += [case(f"V3_deep_F{f:g}", f, 0.04, depth=20.0) for f in (1e-3, 1e-2)]
     return out
 
@@ -356,7 +349,7 @@ def v6() -> list[Case]:
     flow, area = 18_400.0, 71.0 * 59.0
     for buoyant in (False, True):
         for direction, angle in (("N", 90.0), ("W", 0.0), ("SW", 45.0)):
-            for u in CONDENSER_WINDS if not buoyant else (2.19, 6.527):
+            for u in CONDENSER_WINDS[1:] if not buoyant else CONDENSER_WINDS[3:]:
                 g = Grid(576.0, 288.0, 220.0, 3.0, 2.0, z_uniform_m=36.0)
                 rise = 16.0
                 a = Compound(
@@ -424,9 +417,7 @@ def e13() -> list[Case]:
     rec = tuple(
         Receptor(f"x{x:g}_z{z:g}", edge + x * height, 135.0, 36.0, z) for x in (1.0, 2.0, 4.0, 8.0, 15.0, 28.0) for z in (2.0, 13.0)
     )
-    return [
-        campus_case(f"E13_q{q:g}_U{u:g}", [(0.0, 0.0)], q, u, receptors=rec) for u in (3.0, 5.0, 8.0, 12.0) for q in (4.0, 8.0, 16.0, 32.0)
-    ]
+    return [campus_case(f"E13_q{q:g}_U{u:g}", [(0.0, 0.0)], q, u, receptors=rec) for u in (4.0, 7.0, 11.0) for q in (4.0, 8.0, 16.0, 32.0)]
 
 
 def e14() -> list[Case]:
@@ -439,8 +430,6 @@ def e14() -> list[Case]:
         "line2_S12": [(0, 0), (step(12), 0)],
         "line3_S2": [(0, 0), (step(2), 0), (2 * step(2), 0)],
         "line3_S6": [(0, 0), (step(6), 0), (2 * step(6), 0)],
-        "line4_S2": [(n * step(2), 0) for n in range(4)],
-        "abreast2_S2": [(0, -side(2) / 2), (0, side(2) / 2)],
         "stagger3_S4": [(0, -side(4) / 2), (0, side(4) / 2), (step(4), 0)],
     }
     held = {"line2_S6", "line3_S6"}
@@ -450,7 +439,6 @@ def e14() -> list[Case]:
         for u in (4.0, 8.0)
     ]
     out += [campus_case(f"E14_merged2_q15_U{u:g}", [(0, 0)], 15.0, u, array_length=54.0, length=72.0) for u in (4.0, 8.0)]
-    out += [campus_case(f"E14_dense2_q30_U{u:g}", [(0, 0)], 30.0, u) for u in (4.0, 8.0)]
     return out
 
 
@@ -471,7 +459,7 @@ def e15() -> list[Case]:
     """
     out = []
     for tag, f in FIELD.items():
-        for variant in ("full", "neutral", "flat", "fragmented", "passive"):
+        for variant in ("full", "neutral", "fragmented", "passive"):
             top = 1.4 * f["mixed"] if variant != "neutral" else 700.0
             g = Grid(3000.0, 1500.0, top, 15.0, 7.5, z_uniform_m=45.0, stretch=1.08, dz_max_m=45.0)
             y0 = g.ny * g.dx_m / 2

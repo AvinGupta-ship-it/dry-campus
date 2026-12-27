@@ -534,8 +534,7 @@ def figs4() -> None:
 def figs5() -> None:
     e = read("e11_e12")
     g = e["geometry"]
-    names = {"lane3": "lanes 3 m", "lane6": "lanes 6 m", "lane12": "lanes 12 m", "intake3": "intake 3 m", "intake4": "intake 4 m", "intake6": "intake 6 m",
-             "screen1": "screen 1 m", "screen3": "screen 3 m", "dir90": "wind along lanes", "dir45": "wind at 45°"}  # fmt: skip
+    names = {"lane3": "lanes 3 m", "lane12": "lanes 12 m", "intake3": "intake 3 m", "intake4": "intake 4 m", "screen3": "screen 3 m", "dir90": "wind along lanes", "dir45": "wind at 45°"}  # fmt: skip
     fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 2.6), width_ratios=(1.3, 1, 1))
     ax = axes[0]
     y = np.arange(len(names))
@@ -555,7 +554,7 @@ def figs5() -> None:
         m = e["mounting"]
         axes[2].plot(
             [0, 12, 20],
-            [m[f"H12_U{u}"]["yard"], m[f"H12_U{u}"]["theta"], m[f"H20_U{u}"]["theta"]],
+            [m[f"H12_U{u}"]["yard"], m[f"H12_U{u}"]["theta"], m.get(f"H20_U{u}", {"theta": np.nan})["theta"]],
             color=color,
             marker=marker,
             label=f"{u} m s$^{{-1}}$",

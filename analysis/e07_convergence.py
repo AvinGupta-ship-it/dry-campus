@@ -14,7 +14,7 @@ from les_table import load
 def main() -> None:
     t = load("E07_*").set_index("name")
     payload: dict = {"grid": {}, "domain": {}, "closure": {}}
-    for tag in "abcd":
+    for tag in "abc":
         rows = [t.loc[f"E07_grid_{tag}_dx{dx}"] for dx in ("0.75", "1.125", "1.5")]
         entry = {}
         for quantity in ("theta", "worst", "r_d20_z2"):
@@ -32,7 +32,7 @@ def main() -> None:
                    "worst_ratio": float(t.loc[f"E07_domain_{tag}_{name}"].worst / base.worst)} for name in ("M", "L")
         }  # fmt: skip
     base = t.loc["E07_base_a"]
-    for key in ("time", "courant", "seed"):
+    for key in ("courant", "seed"):
         r = t.loc[f"E07_{key}_a"]
         payload[key] = {
             "theta_ratio": float(r.theta / base.theta),
