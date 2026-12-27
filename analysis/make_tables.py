@@ -69,7 +69,7 @@ def validation_rows() -> list[dict[str, str]]:
         )
     p = e01["plumes"]["amd"]
     add("component", "plume in still air", "similarity", f"exponents {p['velocity_exponent']:.2f} and {p['temperature_exponent']:.2f}", "-0.33 and -1.67 within 10%",
-        abs(p["velocity_exponent"] + 1 / 3) <= 0.034 and abs(p["temperature_exponent"] + 5 / 3) <= 0.167)  # fmt: skip
+        abs(p["velocity_exponent"] + 1 / 3) <= 1 / 30 and abs(p["temperature_exponent"] + 5 / 3) <= 0.167)  # fmt: skip
     add("component", "plume in crossflow", "two-thirds law", f"exponent {p['bent_exponent']:.2f}, coefficient {p['bent_coefficient']:.2f}", "0.67 within 0.07; 1.6 within 20%",
         abs(p["bent_exponent"] - 0.667) <= 0.07 and abs(p["bent_coefficient"] / 1.6 - 1) <= 0.2)  # fmt: skip
     a = e04["all"]

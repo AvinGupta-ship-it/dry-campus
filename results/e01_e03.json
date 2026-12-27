@@ -1,0 +1,68 @@
+{
+ "order": {
+  "momentum_xy": 1.9891971814378022,
+  "momentum_xz": 1.8720873411393275,
+  "momentum_yz": 1.8719555329458726,
+  "scalar": 1.9105974494491342
+ },
+ "surface_layer": {
+  "amd_z0_0.03": {
+   "shear_mean": 1.0797615534262297,
+   "shear_min": 1.03494737237428,
+   "shear_max": 1.187712703722862,
+   "wind_10m_over_log_law": 1.111005044231407,
+   "sigma_u_over_ustar_10m": 1.8673559677930405,
+   "sigma_w_over_ustar_10m": 0.9255876998017188
+  },
+  "amd_z0_0.1": {
+   "shear_mean": 1.0708119898783843,
+   "shear_min": 1.0217750847925142,
+   "shear_max": 1.2311576564102573,
+   "wind_10m_over_log_law": 1.2170770927065002,
+   "sigma_u_over_ustar_10m": 1.9493618999189302,
+   "sigma_w_over_ustar_10m": 0.9168100744739746
+  },
+  "amd_z0_0.5": {
+   "shear_mean": 1.073370039257402,
+   "shear_min": 1.0166180461446477,
+   "shear_max": 1.2023499716763528,
+   "wind_10m_over_log_law": 1.5718803373357928,
+   "sigma_u_over_ustar_10m": 2.0664361056542475,
+   "sigma_w_over_ustar_10m": 0.7431893981946871
+  },
+  "smagorinsky_z0_0.1": {
+   "shear_mean": 1.1635423590800031,
+   "shear_min": 1.0341132187722664,
+   "shear_max": 1.317142135675702,
+   "wind_10m_over_log_law": 1.2535658730833392,
+   "sigma_u_over_ustar_10m": 2.180110633228679,
+   "sigma_w_over_ustar_10m": 0.8476917565276997
+  }
+ },
+ "plumes": {
+  "amd": {
+   "buoyancy_flux": 28.207667731629396,
+   "origin": 4.549999999999997,
+   "velocity_exponent": -0.3673412984440128,
+   "temperature_exponent_no_offset": -1.509473402473959,
+   "velocity_exponent_no_offset": -0.33332038986950474,
+   "temperature_exponent": -1.6630930620023892,
+   "velocity_coefficient": 3.474341681928502,
+   "temperature_coefficient": 9.903282624552412,
+   "bent_exponent": 1.3321345036973877,
+   "bent_coefficient": 0.6943279849669955
+  },
+  "smagorinsky": {
+   "buoyancy_flux": 28.207667731629396,
+   "origin": 11.549999999999997,
+   "velocity_exponent": -0.252289744952555,
+   "temperature_exponent_no_offset": -1.3309325571182682,
+   "velocity_exponent_no_offset": -0.20033523537196446,
+   "temperature_exponent": -1.6695752272451343,
+   "velocity_coefficient": 3.983444269184131,
+   "temperature_coefficient": 14.126979369680972,
+   "bent_exponent": 1.323283009432353,
+   "bent_coefficient": 0.6961705618639512
+  }
+ }
+}
