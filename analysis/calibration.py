@@ -24,10 +24,10 @@ from les_table import as_array, load
 NAMES = IntakeClosure.names()
 PRIOR = Prior(
     (*NAMES, "scatter"),
-    center=np.array([0.05, 1.0, 0.3, 1.0, 0.2, 30.0, 1.5, 20.0, 1.0, 0.12]),
+    center=np.array([0.05, 1.0, 0.3, 1.0, 0.2, 2.0, 1.5, 20.0, 1.0, 0.12]),
     sd_ln=np.array([1.0, 0.7, 1.0, 1.0, 1.0, 0.8, 0.5, 0.8, 0.4, 0.6]),
     bounds=(
-        np.array([1e-3, 0.05, 1e-2, 0.02, 1e-3, 3.0, 0.3, 2.0, 0.2, 0.02]),
+        np.array([1e-3, 0.05, 1e-2, 0.02, 1e-3, 0.1, 0.3, 2.0, 0.2, 0.02]),
         np.array([1.0, 10.0, 3.0, 30.0, 5.0, 500.0, 10.0, 200.0, 5.0, 0.6]),
     ),
 )
@@ -39,7 +39,7 @@ def inputs(t: pd.DataFrame) -> dict[str, np.ndarray]:
     return {
         "sigma": t.q.to_numpy() / RHO_CP, "air_rise": t.air_rise.to_numpy(), "wind": t.wind.to_numpy(), "length": t.along.to_numpy(),
         "width": t.across.to_numpy(), "intake_height": t.intake.to_numpy(), "fraction": t.fraction.to_numpy(),
-        "lane_angle": t.angle.to_numpy(), "roof": (t.base > 0).to_numpy(),
+        "lane_angle": t.angle.to_numpy(), "lane_width": t.lane.to_numpy(), "roof": (t.base > 0).to_numpy(),
     }  # fmt: skip
 
 

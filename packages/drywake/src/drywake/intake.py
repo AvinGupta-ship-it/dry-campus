@@ -32,7 +32,7 @@ class IntakeClosure:
     discharge       c3, discharge momentum
     capture         c4, capture of the plume by wind
     side            c5, inflow from the sides
-    sheltering      decay length of the along-wind supply over h_c, wind across the lanes
+    sheltering      decay length of the along-wind supply over the lane width, wind across the lanes
     aligned         factor on the decay length for wind along the lanes
     pitch_m         exchange depth when it is independent of array size
     roof            factor on the wind-driven supply of roof-mounted arrays
@@ -40,16 +40,16 @@ class IntakeClosure:
     depth           which length sets the exchange depth
     """
 
-    wind: float = 0.03
-    venting: float = 1.0
+    wind: float = 0.057
+    venting: float = 0.58
     discharge: float = 0.3
-    capture: float = 0.8
-    side: float = 0.2
-    sheltering: float = 30.0
+    capture: float = 0.6
+    side: float = 0.18
+    sheltering: float = 1.3
     aligned: float = 1.5
-    pitch_m: float = 20.0
+    pitch_m: float = 14.0
     roof: float = 1.0
-    worst: float = 1.5
+    worst: float = 1.6
     depth: Depth = "constant"
 
     def updated(self, values: Mapping[str, float]) -> IntakeClosure:
@@ -90,6 +90,7 @@ def layer_profile(
     intake_height: Any,
     fraction: Any,
     lane_angle: Any,
+    lane_width: Any,
     roof: Any,
     constants: Mapping[str, Any],
     depth: Depth,
@@ -97,14 +98,16 @@ def layer_profile(
 ) -> np.ndarray:
     """Section-mean rise at ``steps`` points along the wind; all inputs broadcast. The first axis is position."""
     c = constants
-    sigma, air_rise, wind, length, width, intake_height, fraction, lane_angle, roof = np.broadcast_arrays(
+    sigma, air_rise, wind, length, width, intake_height, fraction, lane_angle, lane_width, roof = np.broadcast_arrays(
         *(
             np.asarray(v, dtype=float)
-            for v in (sigma, air_rise, wind, length, width, intake_height, fraction, lane_angle, roof)
+            for v in (sigma, air_rise, wind, length, width, intake_height, fraction, lane_angle, lane_width, roof)
         )
     )
     demand = sigma / air_rise
-    scale = {"length": length, "smaller": np.minimum(length, width), "constant": np.asarray(c["pitch_m"], dtype=float)}[depth]
+    scale = {"length": length, "smaller": np.minimum(length, width), "constant": np.asarray(c["pitch_m"], dtype=float)}[
+        depth
+    ]
     venting = np.cbrt(GBETA * sigma * scale)
     speed = np.maximum(wind, 1e-3)
     exchange = np.cbrt(
@@ -114,7 +117,7 @@ def layer_profile(
     )
     share = demand / (demand + exchange)
     alignment = 1.0 + (np.asarray(c["aligned"]) - 1.0) * np.sin(np.deg2rad(lane_angle)) ** 2
-    shelter = np.asarray(c["sheltering"]) * intake_height * alignment
+    shelter = np.asarray(c["sheltering"]) * lane_width * alignment
     supply = speed * intake_height * np.where(roof, c["roof"], 1.0)
     lateral = 2 * np.asarray(c["side"]) * venting * intake_height / width
     dx = length / steps
@@ -148,6 +151,7 @@ def profile(array: Array, wind_m_s: Any, closure: IntakeClosure | None = None, a
         array.intake_height_m,
         array.discharge_fraction,
         angle_deg,
+        array.lane_width_m,
         array.mounting == "roof",
         asdict(k),
         k.depth,

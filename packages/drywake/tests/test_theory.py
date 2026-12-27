@@ -48,7 +48,9 @@ CONSTANTS = {
 
 
 def layer(sigma, wind, length, **changes):
-    return layer_profile(sigma, 12.0, wind, length, 1e9, 1.5, 0.5, 0.0, False, CONSTANTS | changes, "constant", 4000).mean()
+    return layer_profile(
+        sigma, 12.0, wind, length, 1e9, 1.5, 0.5, 0.0, 1.0, False, CONSTANTS | changes, "constant", 4000
+    ).mean()
 
 
 def test_edge_and_interior_limits():
@@ -69,7 +71,7 @@ def test_asymptotic_exponents():
         speeds = np.geomspace(0.5, 200, 500)
         rise = np.array(
             [
-                layer_profile(q / RHO_CP, 12.0, u, 64.0, 1e9, 1.5, 0.5, 0.0, False, CONSTANTS, "constant", 80).mean()
+                layer_profile(q / RHO_CP, 12.0, u, 64.0, 1e9, 1.5, 0.5, 0.0, 1.0, False, CONSTANTS, "constant", 80).mean()
                 for u in speeds
             ]
         )
