@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import numpy as np
+
 from common import RESULTS, ROOT
 from les_table import load
 

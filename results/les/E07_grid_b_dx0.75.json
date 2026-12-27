@@ -1,0 +1,98 @@
+{
+ "case_id": "E07_grid_b_dx0.75",
+ "campaign": "C2",
+ "split": "convergence",
+ "case": {
+  "name": "E07_grid_b_dx0.75",
+  "grid": {
+   "length_m": 162.0,
+   "width_m": 108.0,
+   "height_m": 80.0,
+   "dx_m": 0.75,
+   "dz_m": 0.5,
+   "z_uniform_m": 9.0,
+   "stretch": 1.07,
+   "dz_max_m": 12.0
+  },
+  "wind_m_s": 10.0,
+  "roughness_m": 0.1,
+  "temperature_k": 313.0,
+  "buildings": [],
+  "arrays": [
+   {
+    "x_m": 48,
+    "y_m": 54,
+    "length_m": 36,
+    "width_m": 36,
+    "heat_density_w_m2": 20000.0,
+    "air_rise_k": 12.0,
+    "strip_m": 4.5,
+    "lane_m": 4.5,
+    "base_m": 0.0,
+    "intake_m": 2.0,
+    "casing_m": 1.0,
+    "angle_deg": 0.0,
+    "intake": "side",
+    "screen_m": 0.0,
+    "unit_length_m": 12.0
+   }
+  ],
+  "releases": [],
+  "receptors": [
+   {
+    "name": "d20_z2",
+    "x_m": 86.0,
+    "y_m": 54.0,
+    "width_m": 36.0,
+    "z_m": 2.0
+   }
+  ],
+  "buoyancy": true,
+  "closure": "amd",
+  "scalar_scheme": "koren",
+  "prandtl_t": 0.5,
+  "courant": 1.3,
+  "spin_s": 60.0,
+  "average_s": 90.0,
+  "fringe_fraction": 0.2,
+  "surface_heat_flux_w_m2": 0.0,
+  "mixed_layer_m": 1000.0,
+  "inflow": "turbulent",
+  "seed": 1,
+  "campaign": "C2",
+  "split": "convergence"
+ },
+ "case_sha256": "8b3bcceae4b813827cf12dea456f062735c08e900152d2ddbc2a55a4de4b381a",
+ "theta_mean_k": [
+  8.158109057685152
+ ],
+ "theta_worst_k": [
+  19.199864442650735
+ ],
+ "theta_mean_se_k": [
+  0.03600693858197844
+ ],
+ "receptor_k": {
+  "d20_z2": 7.5138930789063325
+ },
+ "receptor_se_k": {
+  "d20_z2": 0.20742692399386722
+ },
+ "heat_closure": 1.0009776180071517,
+ "inflow_theta_k": 9.170517900592754e-08,
+ "wind_10m_m_s": 9.936887424582943,
+ "diagnostics": {
+  "averaged_time": 89.97896420229488,
+  "dt_mean": 0.029359953024270892,
+  "max_divergence": 1.7914058844326064e-05,
+  "solid_leak": 0.04249945152105271,
+  "wall_seconds": 707.4392704990005,
+  "steps": 5109.0,
+  "limited_fraction": 3.000386663521929e-06,
+  "cells": 1648512.0,
+  "sponge_fraction": 5.81493404964742e-23
+ },
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "profile_artifact": "E07_grid_b_dx0.75.npz",
+ "profile_sha256": "8a1600704721af968dfec5d0a612941954210091ae64445836b2b463ebbf4fcd"
+}
