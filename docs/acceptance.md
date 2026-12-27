@@ -42,11 +42,11 @@ The criteria are defined in section 20 of `RESEARCH_MANUAL.md`. They were fixed 
 | AC-41 | met | largest half-width 0.047 |
 | AC-42 | met for the exponent and the losses | second subgrid model and finer grid for the exponent; halved rises for the losses |
 | AC-43 | met | `results/hypotheses.json` |
-| AC-44 | met on Linux; open on macOS | clean-environment test of the source archive on Linux. The macOS job is defined in `.github/workflows/ci.yml` and runs once the repository is hosted |
+| AC-44 | met | clean-environment installation and full test suites on Linux (x86-64) and macOS (arm64) with Python 3.11 and 3.13, `.github/workflows/ci.yml` |
 | AC-45 | met | test suites of both packages |
 | AC-46 | met | full workflow run from archived simulations |
 | AC-47 | met | the check mode writes to `results/check` only |
-| AC-48 | met on Linux | `docs/run_examples.py`, also a step of the continuous integration |
+| AC-48 | met | `docs/run_examples.py`, a step of the continuous integration on Linux and macOS |
 | AC-49 | met | `analysis/paper_numbers.py` writes every number of the text |
 | AC-50 | met | identifiers of all references resolved against bibliographic services |
 | AC-51 | met | manuscript, supplement and reports compile without errors |
