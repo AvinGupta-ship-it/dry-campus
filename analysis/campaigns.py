@@ -119,6 +119,9 @@ def e07() -> list[Case]:
     out.append(compound_case("E07_seed_a", 5.0, 20.0, seed=2, split="convergence"))
     for tag, (q, u) in {**conditions, "e": (20.0, 2.0)}.items():
         out.append(compound_case(f"E07_base_{tag}", u, q, split="convergence"))
+    out += [
+        compound_case(f"E07_step_q{q:g}_U{u:g}", u, q, split="convergence") for q, u in ((4.0, 2.0), (14.0, 5.0), (18.0, 10.0), (22.0, 7.0))
+    ]
     pairs = [(q, u) for q in (4.0, 7.0, 11.0) for u in (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0) if (q, u) not in ((11.0, 10.0), (11.0, 14.0))]
     pairs += [(18.0, 5.0), (18.0, 10.0), (27.0, 3.5), (27.0, 7.0), (27.0, 14.0)]
     out += [compound_case(f"E07_smag_q{q:g}_U{u:g}", u, q, closure="smagorinsky", split="convergence") for q, u in pairs]

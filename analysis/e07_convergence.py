@@ -46,6 +46,8 @@ def main() -> None:
     payload["closure"] = {"pairs": len(pairs), "mean_ln_ratio": float(log.mean()), "sd_ln_ratio": float(log.std(ddof=1)),
                           "rms_ln": float(np.sqrt((log**2).mean())), "max_abs_ln": float(np.abs(log).max()),
                           "runs": {n: float(np.log(a / b)) for n, a, b in pairs}}  # fmt: skip
+    step = t[t.index.str.startswith("E07_step_")]
+    payload["projection"] = {n: float(np.log(r.theta / main_runs.loc["E08_" + n[9:]].theta)) for n, r in step.iterrows()}
     ratios = np.array([[e[q]["coarse_over_fine"] for q in ("theta", "worst")] for e in payload["grid"].values()])
     payload["summary"] = {
         "production_over_fine_theta": ratios[:, 0].tolist(), "production_over_fine_worst": ratios[:, 1].tolist(),

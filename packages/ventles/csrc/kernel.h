@@ -66,7 +66,8 @@ typedef struct {
   double heat_flux;            /* time-mean streamwise flux of scalar 0, K m3 s-1 */
   double storage_rate;         /* mean change of scalar 0 content, K m3 s-1, fringe excluded */
   double sponge_heat;          /* scalar 0 removed by the sponge upstream of the budget column, K m3 s-1 */
-  double averaged_time, dt_mean, max_divergence, solid_leak, wall_seconds;
+  double averaged_time, dt_mean, max_divergence, wall_seconds;
+  double solid_leak;           /* root-mean-square error of the prescribed velocity on closed and fan faces, m s-1 */
   double limited_fraction;     /* cells whose eddy viscosity was limited for stability, mean over steps */
   int64_t steps;
   int32_t status;              /* 0 complete, 1 diverged, 2 wall limit, 3 memory */

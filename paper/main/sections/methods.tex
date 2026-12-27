@@ -1,0 +1,90 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Large-eddy simulation}
+
+The solver \texttt{ventles} integrates the filtered Boussinesq equations for velocity and temperature excess on a staggered
+grid with uniform horizontal spacing and a vertical spacing that is uniform near the ground and stretched by 7 percent per cell
+above. Momentum fluxes are second-order central. Temperature fluxes are third-order upwind-biased with the Koren
+limiter~\cite{koren1993}. A three-stage Runge--Kutta scheme~\cite{wicker2002} advances the equations, and each stage ends with
+an exact projection by Fourier transforms in the horizontal~\cite{frigo2005} and tridiagonal elimination in the vertical. The
+subgrid stress follows the anisotropic minimum-dissipation model~\cite{rozema2015} with the constant 0.3 for second-order
+schemes and a turbulent Prandtl number of 0.5. The eddy viscosity is limited where explicit diffusion would be unstable, which
+affected fewer than \LimitedPercent{} percent of cells. A Smagorinsky model~\cite{smagorinsky1963} with a stability correction
+serves as the alternative. A logarithmic law gives the stress at the ground.
+
+The approach flow is neutral with a logarithmic mean profile and a roughness length of 0.1\,m unless stated. Turbulence is
+developed once per grid in an empty domain, normalized by the friction velocity and carried past the array by the mean wind.
+A fringe zone over the last fifth of the domain restores this flow and removes heat, so the array never meets its own wake.
+The inflow temperature excess stayed below \InflowMax{}\,K in every run.
+
+Units are represented by strips of impermeable casing through which air passes at a prescribed velocity. Air enters below the
+casing, is warmed by $\Delta T_0$ inside it and leaves upward, so air discharged by a unit is warmer than air entering the same
+unit at the same place by exactly $\Delta T_0$. Strips are 4.5\,m wide and stand for two adjacent rows of chillers of 2.2\,m
+width. A series at 0.56\,m spacing with strips from 9 to 2.25\,m tests this simplification. The production grid has a spacing of
+1.5\,m horizontally and 1\,m vertically. The intake opening is 2\,m high and the discharge plane is 3\,m above the supporting
+surface.
+
+The intake rise $\bar\theta$ is the mean over all intake cells and over an averaging window of 60 to 300\,s that follows a
+spin-up of at least 60\,s. The sampling error is the larger of the batch-mean estimate from twelve batches and the
+estimate from the integral time scale. It was below \SamplingMax{} percent of the mean in \SamplingShare{} percent of the runs.
+The rise of the most affected unit is the largest mean over a 12\,m segment of a strip. The heat that leaves the domain, stays in it
+or is removed at the lid matched the heat released within \HeatClosureMax{} percent.
+
+\subsection{Simulation campaigns}
+
+The program holds \RunCount{} simulations. A base compound of 63\,m by 63\,m with 4.5\,m lanes was run at seven heat densities
+from 4 to 27\,kW\,m$^{-2}$ and seven wind speeds from 1 to 14\,m\,s$^{-1}$, with further series for the air-side rise, the lane
+width and buoyancy switched off. Other series vary the array length from 18 to 198\,m, the discharge velocity, the intake height,
+screens, wind direction and mounting height. A space-filling design of \TrainCount{} runs over length, width, lane width, heat
+density, wind speed, air-side rise, mounting height and orientation supports the calibration of the reduced model, together with
+the series above. A separate sequence of \HeldoutCount{} runs was set aside. It was not used until the reduced model was fixed.
+Blocks of 72\,m by 36\,m and 12\,m height with roof-mounted arrays, alone and in groups of two to four, give the warming
+downwind and between buildings.
+
+\subsection{Verification and validation data}
+
+Order of accuracy was measured on decaying vortices in three planes and on an advected temperature field. A half-channel driven
+by a uniform pressure gradient gives the surface-layer profile. A plume in still air and a plume in a smooth crossflow test buoyant
+transport against similarity laws~\cite{morton1956,shabbir1994,briggs1969,diez2006}.
+
+The main validation uses measurements by Hall and Waters~\cite{hallwaters1986} of a buoyant gas released from the faces and roof
+of a block in a simulated atmospheric boundary layer, reproduced in a figure of Hanna and Chang~\cite{hanna1997}. We digitized the
+figure in three passes. The model curve drawn in the same figure follows a published equation, and the digitized model points match that
+equation with a root-mean-square difference of \DigitizeRms{} percent, which bounds the reading error. The along-wind depth of the
+block is not stated in the source and was set equal to its height. One run with twice the depth tests this choice.
+
+Re-entrainment into a raised condenser deck was measured with a tracer in a neutral wind tunnel for five wind speeds and four
+directions~\cite{white2009}. The upwind plant buildings are represented by one block because their dimensions are not given. Mean
+rises in chiller compounds were computed by Watson and de Charentenay with a steady two-equation turbulence model~\cite{watson2019},
+which gives a comparison between codes and not with measurements. OpenFOAM~\cite{weller1998} repeats \CrossCodeCount{} of our cases
+with the same approach flow, geometry and subgrid model.
+
+The field traverses of Sailor and co-authors~\cite{sailor2026} give air temperature upwind and downwind of four facilities. We
+simulate the three traverses at the two sites whose capacity is published, with generic building arrangements, in a boundary layer
+heated from below.
+
+\subsection{Reduced model}
+
+The package \texttt{drywake} solves Eq.~(\ref{eq:layer}) for one array, adds the wake response of Eq.~(\ref{eq:wake}) between arrays
+and evaluates long weather records. The constants were estimated from the training runs by Bayesian calibration with a Student-$t$
+likelihood on the logarithm of the ratio between model and simulation, log-normal priors, and an affine-invariant ensemble
+sampler~\cite{goodman2010}. The exchange depth was chosen by six-fold cross-validation on the training runs. Constants whose
+profile-likelihood interval spans more than a factor of five are reported as not identified. A Gaussian-process correction
+was to be kept only if it lowered the cross-validated error by at least 10 percent.
+
+\subsection{Climate, plant and capacity}
+
+Hourly temperature and wind at nine airports from 2006 to 2025 come from the Integrated Surface Database~\cite{smith2011}. Only
+routine reports with passing quality flags are used, one per hour. Calms are replaced by speeds uniform below 1.5\,m\,s$^{-1}$. Wind
+is moved from the airport roughness of 0.03\,m to 0.1\,m through a blending height of 60\,m. Intervals come from resampling whole
+years. Return values of annual maxima use a generalized extreme value distribution.
+
+Chiller power and capacity follow the published path-A curves for air-cooled chillers in ASHRAE Standard 90.1~\cite{openstudio},
+which cover air from 12.7 to 51.7\,\textdegree C. The rated coefficient of performance spans 2.75 to 4.1, which includes the six selections
+listed in \cite{watson2019}. Dry coolers are described by the approach between the coolant supply and the intake air, set to 6\,K.
+
+Capacity results combine the posterior of the intake model, its residual error, equipment ranges, layout ranges and resampled weather
+years in one joint sample of 300 draws per case. Heat density spans 15 to 25\,kW\,m$^{-2}$, the range of the published compound
+study. These ranges are bounds and not measured distributions. Sensitivity was screened with Morris trajectories and then measured
+with Sobol indices~\cite{herman2017}.

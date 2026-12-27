@@ -1,5 +1,6 @@
 /* Time integration of the filtered Boussinesq equations around heat-rejection arrays.
- * Three-stage Runge-Kutta (Wicker and Skamarock, 2002) with an incremental-pressure projection per stage. */
+ * Three-stage Runge-Kutta (Wicker and Skamarock, 2002). The stages use the pressure of the previous step and an
+ * incremental projection closes the step. */
 #include "kernel.h"
 #include <math.h>
 #include <stdlib.h>
@@ -207,6 +208,17 @@ static void project(const grid_t *g, poisson_t *ps, const mask_t *m, real h, rea
   ghost_z(g, u);
   ghost_z(g, v);
   ghost_z(g, p);
+  ghost_w(g, w);
+}
+
+/* Boundary values of an intermediate stage, whose pressure gradient is that of the previous step. */
+static void predict_stage(const grid_t *g, const mask_t *m, real *u, real *v, real *w) {
+  mask_apply(m, u, v, w);
+  halo_xy(g, u);
+  halo_xy(g, v);
+  halo_xy(g, w);
+  ghost_z(g, u);
+  ghost_z(g, v);
   ghost_w(g, w);
 }
 
@@ -428,6 +440,10 @@ static void profiles(const grid_t *g, const real *u, const real *v, const real *
 static void flush_subnormals(void) {
 #if defined(__SSE__)
   _mm_setcsr(_mm_getcsr() | 0x8040);
+#elif defined(__aarch64__)
+  uint64_t control;
+  __asm__ volatile("mrs %0, fpcr" : "=r"(control));
+  __asm__ volatile("msr fpcr, %0" : : "r"(control | (1ull << 24)));
 #endif
 }
 
@@ -539,7 +555,10 @@ int vl_run(const vl_config *c, vl_result *r) {
       add_sources(c, src, h, f[S0]);
       if (two)
         advance_scalar(&g, c, &ws, &mask, h, 1, f[iu], f[iv], f[iw], f[ib], f[NU], f[B], f[B0]);
-      project(&g, &ps, &mask, h, f[U0], f[V0], f[W0], f[P], f[D]);
+      if (a == 2 || r->steps == 0) /* the first step has no earlier pressure */
+        project(&g, &ps, &mask, h, f[U0], f[V0], f[W0], f[P], f[D]);
+      else
+        predict_stage(&g, &mask, f[U0], f[V0], f[W0]);
       SWAP(U0, U1);
       SWAP(V0, V1);
       SWAP(W0, W1);
@@ -628,11 +647,13 @@ int vl_run(const vl_config *c, vl_result *r) {
   r->dt_mean = r->steps ? t / (double)r->steps : 0;
   double leak = 0, div = 0;
   for (int64_t q = 0; q < mask.nu; q++)
-    leak = fmax(leak, fabs(f[U][mask.iu[q]]));
+    leak += pow(f[U][mask.iu[q]], 2);
   for (int64_t q = 0; q < mask.nv; q++)
-    leak = fmax(leak, fabs(f[V][mask.iv[q]]));
+    leak += pow(f[V][mask.iv[q]], 2);
   for (int64_t q = 0; q < mask.nw; q++)
-    leak = fmax(leak, fabs(f[W][mask.iw[q]] - mask.vw[q]));
+    leak += pow(f[W][mask.iw[q]] - mask.vw[q], 2);
+  const int64_t faces = mask.nu + mask.nv + mask.nw;
+  leak = faces ? sqrt(leak / (double)faces) : 0;
   const int last = c->fringe_start < g.nx ? c->fringe_start - 1 : g.nx;
   for (int k = 0; k < g.nz; k++)
     for (int j = 0; j < g.ny; j++)

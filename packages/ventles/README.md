@@ -40,7 +40,7 @@ flows.
 | Grid | staggered, uniform in x and y, stretched in z |
 | Momentum | second-order central fluxes in conservative form |
 | Scalars | third-order upwind-biased fluxes with the Koren limiter |
-| Time | three-stage Runge-Kutta with a pressure projection per stage |
+| Time | three-stage Runge-Kutta; a pressure projection closes each step |
 | Pressure | Fourier transforms in x and y, tridiagonal solution in z |
 | Subgrid stress | anisotropic minimum dissipation; Smagorinsky as an alternative |
 | Ground | logarithmic wall model |
