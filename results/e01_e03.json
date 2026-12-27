@@ -50,7 +50,9 @@
    "velocity_coefficient": 3.474341681928502,
    "temperature_coefficient": 9.903282624552412,
    "bent_exponent": 0.7687101097029425,
-   "bent_coefficient": 0.8964116212433969
+   "bent_coefficient": 0.8964116212433969,
+   "bent_exponent_noise": 0.8365618364646475,
+   "bent_coefficient_noise": 1.0470424947035344
   },
   "smagorinsky": {
    "buoyancy_flux": 28.207667731629396,

@@ -5,7 +5,7 @@ With the along-wind supply $M = c_7Uh_c\exp(-x/\ell_s)$, the mass balance gives 
   w_d = \max\!\left(0,\; w_s - w_l - M/\ell_s\right).
 \end{equation}
 The heat balance $\mathrm{d}(M\theta)/\mathrm{d}x = w_d\theta_d - w_s\theta$ and the mass balance combine to the second relation of
-Eq.~(5) of the main text. In a wide array whose interior no longer changes along the wind, all heat leaves through the air above at
+Eq.~(4) of the main text. In a wide array whose interior no longer changes along the wind, all heat leaves through the air above at
 the exchange velocity $w_e$, so $\theta = \theta_d = \sigma/w_e$. Inserting this in $\theta_d = r_d(\theta + \Delta T_0)$ with
 $\sigma = w_s\Delta T_0$ gives $r_d = w_s/(w_s + w_e)$.
 
@@ -28,7 +28,8 @@ factor of two. The factors were added on that evidence, before any held-out run 
 
 The measured order of accuracy is \OrderMomentum{} or higher for momentum in three planes and \OrderScalar{} for
 temperature. Figure~\ref{fig:surface} compares the surface layer with the logarithmic law. The minimum-dissipation model gives a mean
-dimensionless shear of \ShearMean{} between three grid cells and one fifth of the depth. The Smagorinsky model gives \ShearSmagorinsky{}. This
+dimensionless shear of \ShearMean{} between three grid cells and one fifth of the depth. At the lowest point of this range it is \ShearMax{}, which misses the criterion of 15 percent.
+The Smagorinsky model gives a mean of \ShearSmagorinsky{}. This
 comparison is the reason for choosing the first model. Nineteen runs of the main series had been made with the Smagorinsky model by then. They
 serve as the paired comparison of Fig.~\ref{fig:convergence}, and the series was repeated in full. The approach flow of the production
 runs is held to the logarithmic profile by the fringe zone, so the deviation affects the turbulence and not the mean wind.
@@ -70,12 +71,12 @@ OpenFOAM and in the present solver.}\label{fig:codes}\end{figure}
 \caption{Re-entrained share of the discharge of a raised condenser deck, simulated without buoyancy and measured~\cite{white2009}.}
 \label{fig:condenser}\end{figure}
 
-\input{../si/codes_text}
+\input{si/codes_text}
 
 Table~\ref{tab:validation} lists every comparison with the criterion that was set before it was made.
 
 \begin{table}[htbp]\centering\footnotesize\caption{Verification and validation. FAC2 is the share of predictions within a factor of two.}
-\label{tab:validation}\input{../tables/validation}\end{table}
+\label{tab:validation}\input{tables/validation}\end{table}
 
 \section{Digitization}
 
@@ -99,13 +100,13 @@ Table~\ref{tab:posterior} gives the constants of the intake layer. The three clo
 length), \CvSmaller{} (smaller of length and width) and \CvConstant{} (constant) in $\ln\bar\theta$.
 The last has the lowest error and is used. A constant depth enters the model only through its products with $c_2$, $c_4$ and $c_5$, so it is set to 20\,m.
 
-\begin{table}[htbp]\centering\footnotesize\caption{Posterior of the intake-layer constants.}\label{tab:posterior}\input{../tables/posterior}\end{table}
+\begin{table}[htbp]\centering\footnotesize\caption{Posterior of the intake-layer constants.}\label{tab:posterior}\input{tables/posterior}\end{table}
 
 \section{Hypotheses}
 
 Table~\ref{tab:hypotheses} applies the decision rules that were fixed before the main series.
 
-\begin{table}[htbp]\centering\footnotesize\caption{Outcome of the hypotheses.}\label{tab:hypotheses}\input{../tables/hypotheses}\end{table}
+\begin{table}[htbp]\centering\footnotesize\caption{Outcome of the hypotheses.}\label{tab:hypotheses}\input{tables/hypotheses}\end{table}
 
 \section{Changes to the design}
 
@@ -125,18 +126,25 @@ Edge factors & two constants added & short and narrow arrays; training runs only
 Calibration set & one-factor runs added to the space-filling runs & fewer space-filling runs \\
 Field conditions & three of five traverses & computing time; no result seen \\
 Cross-code case & one array on two grids instead of two arrays & cost; coarse result seen \\
+Error of the growth exponent & shifts on a finer grid and with the second subgrid model added & systematic errors are not noise; made before the finer runs \\
+Error in later results & calibrated scatter replaced by the held-out error & the reduced model missed its target \\
+Rated chiller efficiency & upper end 4.1 raised to 4.4 & two of six published selections lay above it; losses fell by 0.2 to 0.3 percentage points \\
 Steady turbulence-model baseline & not run & cost \\
 \bottomrule
 \end{tabular}\end{table}
 
 \section{Sensitivity}
 
+Figure~\ref{fig:sensitivity} gives variance-based indices for the loss of usable IT power. In Phoenix the loss is capped by the chiller envelope, so the hot hour and the efficiency of the chillers
+dominate. In Waco and Springfield the error of the reduced model dominates, which means that better knowledge of the intake rise is worth more than better knowledge of the equipment.
+
 \begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS7_sensitivity}
 \caption{Sobol indices for the IT power lost in the hottest 0.4 percent of hours. Bars: 95 percent intervals. Temperature, speed and direction of each hot
 hour enter as one input, which keeps their dependence.}\label{fig:sensitivity}\end{figure}
 
+\FloatBarrier
 \section{All array simulations}
 
 Heat density in kW\,m$^{-2}$, wind in m\,s$^{-1}$, lengths in m, temperatures in K.
 
-{\scriptsize\input{../tables/runs}}
+{\scriptsize\input{tables/runs}}

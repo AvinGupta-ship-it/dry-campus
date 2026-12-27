@@ -84,7 +84,7 @@ def collect() -> dict[str, str]:
             put(f"{name}Bias", fmt(np.exp(s["mean_log_bias"]), 2))
             put(f"{name}N", s["n"])
     fine, short = (json.loads((RESULTS / "les" / f"V3_{k}_F0.01.json").read_text())["receptor_k"] for k in ("fine", "short"))
-    put("TunnelFineNear", fmt(100 * (fine["x1.2"] / short["x1.2"] - 1), 0))
+    put("TunnelFineNear", fmt(100 * (1 - fine["x1.2"] / short["x1.2"]), 0))
     put("TunnelFineFar", fmt(100 * (fine["x12"] / short["x12"] - 1), 0))
     w = e04["worst_ratio"]
     put("LambdaSim", fmt(w["simulated_x1.2"], 2))
@@ -127,6 +127,7 @@ def collect() -> dict[str, str]:
     put("LongRise", fmt(seven["rise"][-1]))
     put("ShortRise", fmt(seven["rise"][0]))
     put("PitchRatio", fmt(e11["pitch"]["ratio_4.5_to_2.25"], 2))
+    put("PitchPercent", fmt(100 * (e11["pitch"]["ratio_4.5_to_2.25"] - 1), 0))
     put("ExpFine", fmt(e07["crest"]["exponent_finer_grid"], 2))
     put("ExpSmag", fmt(e07["crest"]["exponent_smagorinsky"], 2))
     put("FineChange", fmt(100 * max(abs(a / b - 1) for a, b in zip(e07["crest"]["finer_grid"], e07["crest"]["production"], strict=True)), 0))
@@ -144,10 +145,10 @@ def collect() -> dict[str, str]:
     g = e11["geometry"]
     for key, tag in (("intake3", "IntakeThree"), ("intake4", "IntakeFour"), ("lane3", "LaneThree"), ("lane12", "LaneTwelve"), ("screen3", "Screen"),
                      ("dir45", "Oblique"), ("dir90", "Along")):  # fmt: skip
-        put(f"{tag}Change", fmt(100 * (np.exp(g[key]["ln_ratio"]) - 1), 0))
-    roof = [100 * (v["theta"] / v["yard"] - 1) for v in e11["mounting"].values()]
-    put("RoofMin", fmt(max(roof), 0))
-    put("RoofMax", fmt(min(roof), 0))
+        put(f"{tag}Drop", fmt(100 * (1 - np.exp(g[key]["ln_ratio"])), 0))
+    roof = [100 * (1 - v["theta"] / v["yard"]) for v in e11["mounting"].values()]
+    put("RoofMin", fmt(min(roof), 0))
+    put("RoofMax", fmt(max(roof), 0))
     for c in e05["cross_code"]:
         tag = ("Coarse" if c["dx_m"] > 1.5 else "Fine") + c["scheme"].capitalize()
         put(f"Cross{tag}", fmt(c["openfoam_k"]))
@@ -237,7 +238,8 @@ def collect() -> dict[str, str]:
         put(f"DensityHalf{n}", "above 40" if half is None else fmt(half / 1e3, 0))
     put("EnvelopeC", fmt(e18["envelope"]["R1"]["limit_c"]))
     for name in ("Waco", "Springfield"):
-        put(f"Hours{name}", fmt(e19["leverage"][f"{name}_45"]["hours_without_rise"], 0))
+        base_hours = e19["leverage"][f"{name}_45"]["hours_without_rise"]
+        put(f"Hours{name}", fmt(base_hours, 0 if base_hours >= 1 else 1))
         for q, tag in ((5, "Five"), (20, "Twenty")):
             h = e19["hours"][f"{name}_45_q{q}"]
             put(f"Hours{name}{tag}", fmt(h["hours"], 0))
@@ -266,8 +268,9 @@ def collect() -> dict[str, str]:
 
 def main() -> None:
     values = collect()
-    lines = [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(values.items())]
-    (ROOT / "paper" / "main" / "numbers.tex").write_text("\n".join(lines) + "\n")
+    signed = {k: "$-$" + v[1:] if v.startswith("-") else v for k, v in values.items()}
+    lines = [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(signed.items())]
+    (ROOT / "paper" / "numbers.tex").write_text("\n".join(lines) + "\n")
     (RESULTS / "paper_numbers.json").write_text(json.dumps(values, indent=1, sort_keys=True))
     print(len(values), "macros")
     print(json.dumps(values, indent=0, sort_keys=True))

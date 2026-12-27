@@ -1,7 +1,48 @@
 {
  "artifact": "results/e18.json",
  "sha256": "ff6c0b55c85a7e65879cb5f64cafebd935dbcdc415af0e7d2700e4e5a969b5fa",
- "inputs": [],
+ "inputs": [
+  {
+   "path": "packages/drywake/src/drywake/data/closure.json",
+   "sha256": "4d756f048f2334ddf278ae225c7d9b0bb4f5d9d8256330ab2f00f70d766dd8fe"
+  },
+  {
+   "path": "data/processed/climate_72278023183.parquet",
+   "sha256": "46c935797651126d38456e5b47d58751b11051e778ba0b20ffa6734700cc09f5"
+  },
+  {
+   "path": "data/processed/climate_72256013959.parquet",
+   "sha256": "ccf771d32d7ba3b9ef379d3080b1a86685015fefde1223de4251d5050d998e4f"
+  },
+  {
+   "path": "data/processed/climate_72439093822.parquet",
+   "sha256": "296548c56b52c388745d80cb373bccaf1b1391eff13cd0de4e8802bf2ecdde4d"
+  },
+  {
+   "path": "data/processed/climate_72259003927.parquet",
+   "sha256": "453a13d293b07718ae5edfd7a44fc4c6d5a1a93287e52d52a3be0e262ab1663a"
+  },
+  {
+   "path": "data/processed/climate_72253012921.parquet",
+   "sha256": "6cd4bced01f2559f3c6dc7a5d829757c7e02eb9d149f812ea5120c53192f6fe5"
+  },
+  {
+   "path": "data/processed/climate_72403093738.parquet",
+   "sha256": "76095a1c3dfd842d0ec61d2f0533d1084be8208433ce8c69a70383eaeb22e167"
+  },
+  {
+   "path": "data/processed/climate_72530094846.parquet",
+   "sha256": "f7aee9895c4f6e7c90dff081408299fd815715eb32fb55663e02c6cb9761a8d5"
+  },
+  {
+   "path": "data/processed/climate_72550014942.parquet",
+   "sha256": "597b483cd1389a34261d5459d584095d14640cc45623016260762553d98b266d"
+  },
+  {
+   "path": "data/processed/climate_72428014821.parquet",
+   "sha256": "33bc0a26f529d03012ef8a198824b79b2b57bebea7a69c0363d3235c1bf4fceb"
+  }
+ ],
  "code_version": "1.0.0",
  "parameters_file": "analysis/common.py",
  "seed": 18,

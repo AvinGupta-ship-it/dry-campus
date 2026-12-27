@@ -33,7 +33,7 @@ def cases(prefix):
 
 rule all:
     input:
-        "paper/main/main.pdf" if MODE == "full" else "results/check/report.txt",
+        "paper/manuscript.pdf" if MODE == "full" else "results/check/report.txt",
 
 
 rule check:
@@ -254,21 +254,20 @@ rule figures:
 rule paper:
     input:
         "paper/figures/done.txt",
-        "paper/main/main.tex",
-        "paper/main/references.bib",
+        "paper/manuscript.tex",
+        "paper/references.bib",
     output:
-        "paper/main/main.pdf",
-        "paper/si/supplement.pdf",
-        "paper/industry/report.pdf",
-        "paper/industry/summary.pdf",
+        "paper/manuscript.pdf",
+        "paper/supplement.pdf",
+        "paper/report.pdf",
+        "paper/summary.pdf",
     shell:
-        "cd paper/si && latexmk -pdf -silent supplement.tex && cd ../main && latexmk -pdf -silent main.tex "
-        "&& cd ../industry && latexmk -pdf -silent report.tex summary.tex"
+        "cd paper && latexmk -pdf -silent supplement.tex && latexmk -pdf -silent manuscript.tex report.tex summary.tex"
 
 
 rule release:
     input:
-        "paper/main/main.pdf",
+        "paper/manuscript.pdf",
     output:
         "dist/SHA256SUMS",
     shell:

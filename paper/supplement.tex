@@ -6,14 +6,14 @@
 \usepackage[margin=22mm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,array,longtable}
-\usepackage{graphicx}
+\usepackage{graphicx,placeins}
 \usepackage[font=small,labelfont=bf]{caption}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
-\graphicspath{{../figures/}}
-\input{../main/numbers}
+\graphicspath{{figures/}}
+\input{numbers}
 \renewcommand{\thefigure}{S\arabic{figure}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thesection}{S\arabic{section}}
@@ -22,7 +22,7 @@
 \date{}
 \begin{document}
 \maketitle
-\input{sections}
+\input{si/sections}
 \bibliographystyle{unsrtnat}
-\bibliography{../main/references}
+\bibliography{references}
 \end{document}

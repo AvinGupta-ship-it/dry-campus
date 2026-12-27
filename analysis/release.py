@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -65,7 +66,11 @@ def main() -> None:
     shutil.rmtree(DIST, ignore_errors=True)
     DIST.mkdir()
     for name in ("drywake", "ventles"):
-        subprocess.run([sys.executable, "-m", "build", "--outdir", str(DIST), str(ROOT / "packages" / name)], check=True)
+        subprocess.run(
+            [sys.executable, "-m", "build", "--outdir", str(DIST), str(ROOT / "packages" / name)],
+            check=True,
+            env=os.environ | {"VENTLES_PORTABLE": "1"},
+        )
     files = tracked()
     data = [f for f in files if f.startswith(DATASET)]
     pack(DIST / f"dry-campus-simulations-{version}.tar.xz", data, f"dry-campus-simulations-{version}")

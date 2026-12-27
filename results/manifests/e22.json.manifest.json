@@ -1,7 +1,20 @@
 {
  "artifact": "results/e22.json",
  "sha256": "f6d0ae0f22c3041a067c7db426ee3179012f6567630922ba70b324cc15014a22",
- "inputs": [],
+ "inputs": [
+  {
+   "path": "packages/drywake/src/drywake/data/closure.json",
+   "sha256": "4d756f048f2334ddf278ae225c7d9b0bb4f5d9d8256330ab2f00f70d766dd8fe"
+  },
+  {
+   "path": "results/e16.json",
+   "sha256": "c0b2dab1089bdca8928681b26b9fb8425a30b246436a26b8c50f7a8786e4856a"
+  },
+  {
+   "path": "results/e17.json",
+   "sha256": "9f1e4be986630dc1da1af48bc7350e9be6de9134a43ecfb477b835697527323b"
+  }
+ ],
  "code_version": "1.0.0",
  "parameters_file": "analysis/common.py",
  "seed": 22,

@@ -192,3 +192,15 @@ A bound already constrains M2. Heat from a 220 MW source mixed through a 1500 m 
 | TH-6 | Eq. (14) matches the exact loss from (13) to second order in θ |
 | TH-7 | Eq. (16) holds on a dense grid of F and m for all parameter draws |
 | TH-8 | With c3 = 0, exponents computed from (4) to (6b) lie within 0.05 of 2/3 and 1/3 at N_v* above 30; with c3 > 0 the rise exponent falls below 2/3 at high q |
+
+## 11. Outcome of the tests
+
+| Proposition | Outcome |
+|---|---|
+| P1, worst wind | A worst wind exists and is created by buoyancy. It lies near 5 m/s and does not follow q^(1/3). The exponent of the largest rise in heat density is 0.46 (0.34 to 0.59) between 11 and 22 kW/m², below 2/3, and falls as Fr_a grows |
+| P2, saturation with length | Confirmed. A constant exchange depth fits best. The edges need two further lengths, about 10 m and 18 m |
+| P3, saturation of downwind warming | Confirmed for F** ≥ 0.05 in simulations and wind-tunnel data. In stronger wind warming still grows, less than in proportion to heat |
+| P4, superposition | Pooled buoyancy is best on the training pairs. Its error on the pair set aside exceeds that of no interaction, so effects between blocks are known to about 1 K |
+| P5, heat release at the power limit | Holds by construction. In hot climates the operating envelope of the chillers is reached first |
+| P6, leverage | The bound of 5 is met in 20 of 21 combinations of climate and supply temperature |
+| P7, consolidation | Merging lowers downwind warming but raises the heat-weighted intake temperature at every point examined. No sign change was found |

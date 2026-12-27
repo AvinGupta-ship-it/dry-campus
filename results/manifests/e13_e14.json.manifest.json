@@ -1,7 +1,16 @@
 {
  "artifact": "results/e13_e14.json",
  "sha256": "432d16c6b3b411efcf15a7d43e8411b5116e3ce8e04972265704afaa5ad3876c",
- "inputs": [],
+ "inputs": [
+  {
+   "path": "results/les_summary.parquet",
+   "sha256": "a601f315d8403943553138e2e835f827783681cbbb6a652e2dc7a0a0217faab0"
+  },
+  {
+   "path": "results/e16.json",
+   "sha256": "c0b2dab1089bdca8928681b26b9fb8425a30b246436a26b8c50f7a8786e4856a"
+  }
+ ],
  "code_version": "1.0.0",
  "parameters_file": "analysis/common.py",
  "seed": 13,

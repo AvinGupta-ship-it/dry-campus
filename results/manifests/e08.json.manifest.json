@@ -1,7 +1,12 @@
 {
  "artifact": "results/e08.json",
  "sha256": "dd6711fe4725be39a37b60e4436574ff109c1d41f8194c042b038914f051c2c2",
- "inputs": [],
+ "inputs": [
+  {
+   "path": "results/e07.json",
+   "sha256": "b89bfb4197e7108065b97f327c78f5334181b548643558f84a9558617b8b88ce"
+  }
+ ],
  "code_version": "1.0.0",
  "parameters_file": "analysis/common.py",
  "seed": 8,

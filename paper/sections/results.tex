@@ -3,8 +3,9 @@
 \subsection{What the simulations reproduce}
 \label{sec:validation}
 
-The solver reaches second-order accuracy, conserves heat within \HeatClosureMax{} percent and recovers the similarity laws of a round plume in still
-air. Table~\ref{tab:summary} lists the comparisons with independent evidence. The table includes every criterion that was missed.
+The solver reaches second-order accuracy and conserves heat within \HeatClosureMax{} percent. In a round plume in still air the temperature falls with the expected power of height and the velocity with a
+power of \PlumeVelocity{} where $-1/3$ is expected. Table~\ref{tab:summary} lists the comparisons with independent evidence. Supplementary Table~\ref{tab:validation} adds the numerical checks and
+includes every criterion that was missed.
 
 \begin{table}[tb]\centering\footnotesize
 \caption{Comparison of the simulations with independent evidence. Criteria were fixed before the comparisons were made.}\label{tab:summary}
@@ -65,8 +66,8 @@ The rise grows quickly with length in short arrays and then levels off (Fig.~\re
 10\,m\,s$^{-1}$. All bounds lie below the limit of 0.6 set for saturation. The published line for 10\,m\,s$^{-1}$ matches our values up to 63\,m and
 then overestimates.
 
-Two geometric changes matter most. Raising the intake opening from 2 to 4\,m changes the rise by \IntakeFourChange{} percent, and widening the lanes from 4.5 to
-12\,m changes it by \LaneTwelveChange{} percent at equal heat density. An array on a 12\,m roof warms its intakes less than the same array on the
+Two geometric changes matter most. Raising the intake opening from 2 to 4\,m lowers the rise by \IntakeFourDrop{} percent, and widening the lanes from 4.5 to
+12\,m lowers it by \LaneTwelveDrop{} percent at equal heat density. An array on a 12\,m roof warms its intakes less than the same array on the
 ground, by \RoofMin{} to \RoofMax{} percent. Wind along the lanes and a 3\,m screen change the mean by less than 5 percent (Supplementary Fig.~\ref{fig:geometry}).
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig4_length}
@@ -124,7 +125,7 @@ removed.}\label{fig:model}\end{figure}
 \subsection{Hot hours are ordinary hours for self-heating}
 
 We had expected the hottest hours to be worse for self-heating because they are windier. They are windier, and it hardly matters. In the hottest 0.4 percent of hours the mean rise is
-\OmegaMin{} to \OmegaMax{} times its average over all hours at nine stations (Fig.~\ref{fig:hot}). The ratio exceeds 1.1 at \OmegaCount{} of them. The reason is the broad
+\OmegaMin{} to \OmegaMax{} times its average over all hours at nine stations (Fig.~\ref{fig:hot}). The ratio exceeds 1.1 at none of them. The reason is the broad
 maximum. Ordinary winds lie near it, so the rise in hot hours reaches \HotShareMin{} to \HotShareMax{} percent of the largest value at any wind. The worst-wind rise is thus a good design
 value, and no wind record is needed to choose it.
 
@@ -152,7 +153,7 @@ climates (Supplementary Fig.~\ref{fig:sensitivity}).
 
 \begin{table}[tb]\centering\footnotesize
 \caption{Representative campuses. Only the total and the climate come from public sources. Layout, equipment and heat density are assumed ranges.}\label{tab:cases}
-\input{../tables/cases}\end{table}
+\input{tables/cases}\end{table}
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig9_capacity}
 \caption{(a) Loss of usable IT power at fixed site power in the hottest 0.4 percent of hours for three synthetic campuses, with intake air capped at the chiller envelope. Dots: samples. Bars: 50 and
@@ -164,7 +165,7 @@ A dry cooler has no reserve against warm intake air. One kelvin changes the hour
 ratio grows as the limit moves into the tail of the temperature record. The lower 95 percent bound reaches 5 in \LeverageCount{} of \LeverageEligible{} combinations of climate and supply
 temperature. With a supply of 45\,\textdegree C and an approach of 6\,K, undisturbed air exceeds the limit for \HoursWaco{} hours a year in Waco and \HoursSpringfield{} in Springfield. A 63\,m yard at
 5\,kW\,m$^{-2}$ raises this to \HoursWacoFive{} and \HoursSpringfieldFive{} hours, and at 20\,kW\,m$^{-2}$ to \HoursWacoTwenty{} and \HoursSpringfieldTwenty{} (Fig.~\ref{fig:free}). Among the
-\LimitCases{} combinations in which undisturbed air stays above the limit for at most 100 hours a year, \LimitCount{} still do so with a yard of any density in the studied range, and none above
+\LimitCases{} combinations in which undisturbed air stays above the limit for at most 100 hours a year, only \LimitCount{} still do so with a 63\,m yard, at heat densities of at most
 \LimitMax{}\,kW\,m$^{-2}$.
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig10_chiller_free}

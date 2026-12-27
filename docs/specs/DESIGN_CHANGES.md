@@ -16,6 +16,8 @@ below changed how the evidence was produced. "Seen" states what had been observe
 | Calibration set | C1 training runs | C1 and C2 training runs | fewer C1 runs | none |
 | Sheltering length | multiple of intake height | proportional to lane width times intake height | wide lanes and high intakes gave longer supply decay; canopy drag gives this product | training runs, no held-out run |
 | Edge factors in the return of discharged air | none | fetch and side widths, two constants | the first form overpredicted short and narrow arrays by up to a factor of two | 116 training runs, no comparison with held-out runs |
+| Error carried into later results | calibrated scatter | error on the held-out runs | the reduced model missed its accuracy target; the register foresaw wider intervals for this case | held-out scores |
+| Rated chiller efficiency | 2.75 to 4.1 | 2.75 to 4.4 | two of the six published selections lay above the first range | capacity results; losses changed by 0.2 to 0.3 percentage points |
 | Wind angle in C1 | 0, 45, 90 degrees | 0 and 90 degrees; 45 degrees in the direction series | oblique lanes need the fine grid | none |
 | Field-condition runs | five traverses | three traverses that span the range of wind and heating | computing time | none |
 | Cross-code comparison | two cases, 15 percent | one array on two grids | cost of the second code | coarse-grid result |
