@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 
 import numpy as np
@@ -67,7 +68,14 @@ def plumes() -> dict[str, dict[str, float]]:
     return out
 
 
+def main() -> None:
+    parts = {"order": orders, "surface_layer": surface_layer, "plumes": plumes}
+    path = RESULTS / "e01_e03.json"
+    payload = json.loads(path.read_text()) if path.exists() else {}
+    for name in sys.argv[1:] or parts:
+        payload[name] = parts[name]()
+        save_json("e01_e03", payload)
+
+
 if __name__ == "__main__":
-    payload = {"order": orders(), "surface_layer": surface_layer(), "plumes": plumes()}
-    save_json("e01_e03", payload)
-    print(payload["order"])
+    main()

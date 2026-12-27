@@ -177,15 +177,20 @@ def round_plume(spacing_m: float = 1.0, heat_k_m3_s: float = 900.0, closure: str
 
 def bent_plume(
     spacing_m: float = 2.0,
-    heat_k_m3_s: float = 600.0,
+    heat_k_m3_s: float = 6000.0,
     wind_m_s: float = 5.0,
     closure: str = "amd",
 ) -> dict[str, Any]:
-    """Compact buoyant source in a uniform smooth crossflow: height of the heat-weighted centreline against distance."""
+    """Compact buoyant source in a uniform smooth crossflow: height of the heat-weighted centreline against distance.
+
+    The two-thirds law describes a plume that has risen well above the size of its source, so the fit starts where the
+    rise exceeds three source radii.
+    """
     s = spacing_m
     grid = Grid(250 * s, 72 * s, 96 * s, s, s, z_uniform_m=1e9)
     x0, z0 = 20 * s, 20 * s
-    index, volume = _disc(grid, x0, grid.ny * s / 2, z0, 2.5 * s, 4 * s)
+    radius = 2.5 * s
+    index, volume = _disc(grid, x0, grid.ny * s / 2, z0, radius, 4 * s)
     code, coefficient = CLOSURES[closure]
     fields = _quiet(grid, amplitude=0.05 * wind_m_s)
     fields["u"] += np.float32(wind_m_s)
@@ -229,7 +234,7 @@ def bent_plume(
     x = grid.x - x0
     flux = GBETA * heat_k_m3_s / np.pi
     scale = flux / wind_m_s**3
-    fit = (x > 6 * 2.5 * s) & (x < 0.8 * length - x0)
+    fit = (height > 3 * radius) & (x > 0) & (x < 0.8 * length - x0)
     exponent, _ = np.polyfit(np.log(x[fit]), np.log(height[fit]), 1)
     coefficient_13 = float(np.mean(height[fit] / (scale ** (1 / 3) * x[fit] ** (2 / 3))))
     return {
