@@ -42,7 +42,7 @@ def main() -> None:
         t_c, years = hours.t_c.to_numpy(), np.asarray(hours.index.year)
         unique = np.unique(years)
         position = {y: np.flatnonzero(years == y) for y in unique}
-        at_design, at_extreme, annual, rises, flags = [], [], [], [], []
+        at_design, at_half, at_extreme, annual, rises, flags = [], [], [], [], [], []
         for sample, (closure, error) in zip(year_resamples(unique, DRAWS, rng), draws(DRAWS, SEED), strict=True):
             s = scenario(rng)
             index = np.concatenate([position[y] for y in sample])
@@ -55,6 +55,7 @@ def main() -> None:
             air = t_c + 273.15 + s["offset"]
             loss_hot, beyond = loss_capped(site, plant, air[hot], rise[hot])
             at_design.append(float(np.median(loss_hot)))
+            at_half.append(float(np.median(loss_capped(site, plant, air[hot], 0.5 * rise[hot])[0])))
             rises.append(float(np.median(rise[hot])))
             flags.append(float(beyond.mean()))
             extreme = design[case.climate]["tx20_c"] + 273.15 + s["offset"]
@@ -70,6 +71,7 @@ def main() -> None:
         base = usable_it_power(Site(case.site_mw * 1e6), reference, design[case.climate]["t996_c"] + 273.15)
         payload["cases"][case.key] = {
             "title": case.title, "climate": case.climate, "site_mw": case.site_mw, "loss_t996": quantiles(at_design), "loss_tx20": quantiles(at_extreme),
+            "loss_t996_half_rise": quantiles(at_half),
             "loss_annual_mean": quantiles(annual), "rise_t996_k": quantiles(rises), "share_beyond_curves": quantiles(flags),
             "mw_lost_t996": quantiles(np.array(at_design) * base.it_power_w / 1e6), "it_power_mw_without_rise": base.it_power_w / 1e6,
             "samples": {"loss_t996": np.round(at_design, 5).tolist(), "rise": np.round(rises, 3).tolist()},

@@ -1,0 +1,86 @@
+{
+ "case_id": "V6_buoyant_SW_U6.527",
+ "campaign": "V",
+ "split": "validation",
+ "case": {
+  "name": "V6_buoyant_SW_U6.527",
+  "grid": {
+   "length_m": 576.0,
+   "width_m": 288.0,
+   "height_m": 220.0,
+   "dx_m": 3.0,
+   "dz_m": 2.0,
+   "z_uniform_m": 36.0,
+   "stretch": 1.07,
+   "dz_max_m": 12.0
+  },
+  "wind_m_s": 6.527,
+  "roughness_m": 0.5,
+  "temperature_k": 313.0,
+  "buildings": [],
+  "arrays": [
+   {
+    "x_m": 200.0,
+    "y_m": 144.0,
+    "length_m": 59.0,
+    "width_m": 71.0,
+    "heat_density_w_m2": 77799.18835044163,
+    "air_rise_k": 16.0,
+    "strip_m": 59.0,
+    "lane_m": 0.0,
+    "base_m": 19.2,
+    "intake_m": 1.5,
+    "casing_m": 8.4,
+    "angle_deg": 45.0,
+    "intake": "deck",
+    "screen_m": 0.0,
+    "unit_length_m": 12.0
+   }
+  ],
+  "releases": [],
+  "receptors": [],
+  "buoyancy": true,
+  "closure": "amd",
+  "scalar_scheme": "koren",
+  "prandtl_t": 0.5,
+  "courant": 1.3,
+  "spin_s": 80.0,
+  "average_s": 200.0,
+  "fringe_fraction": 0.2,
+  "surface_heat_flux_w_m2": 0.0,
+  "mixed_layer_m": 1000.0,
+  "inflow": "turbulent",
+  "seed": 1,
+  "campaign": "V",
+  "split": "validation"
+ },
+ "case_sha256": "3cf9f0332df34cbd8b7b2756869df9f6fde5ec75fc63b3f51b8dc3c72d8d98dc",
+ "theta_mean_k": [
+  0.4852497338555194
+ ],
+ "theta_worst_k": [
+  1.0395834009402547
+ ],
+ "theta_mean_se_k": [
+  0.018175860823396176
+ ],
+ "receptor_k": {},
+ "receptor_se_k": {},
+ "heat_closure": 1.0008551435414486,
+ "inflow_theta_k": 9.90711375351367e-08,
+ "wind_10m_m_s": 6.568799245590421,
+ "diagnostics": {
+  "averaged_time": 199.96760251337798,
+  "dt_mean": 0.07484629778160919,
+  "max_divergence": 5.6393593695247546e-05,
+  "solid_leak": 0.023258064609736007,
+  "wall_seconds": 340.6914229209942,
+  "steps": 3741.0,
+  "limited_fraction": 0.0,
+  "cells": 884736.0,
+  "sponge_fraction": 1.2912685497401985e-08
+ },
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "profile_artifact": "V6_buoyant_SW_U6.527.npz",
+ "profile_sha256": "663a0cc8774745a981f30b6c1b4af082f429d6ee0059ddf29d7b3258830af146"
+}

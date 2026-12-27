@@ -1,0 +1,86 @@
+{
+ "case_id": "V6_neutral_W_U6.527",
+ "campaign": "V",
+ "split": "validation",
+ "case": {
+  "name": "V6_neutral_W_U6.527",
+  "grid": {
+   "length_m": 576.0,
+   "width_m": 288.0,
+   "height_m": 220.0,
+   "dx_m": 3.0,
+   "dz_m": 2.0,
+   "z_uniform_m": 36.0,
+   "stretch": 1.07,
+   "dz_max_m": 12.0
+  },
+  "wind_m_s": 6.527,
+  "roughness_m": 0.5,
+  "temperature_k": 313.0,
+  "buildings": [],
+  "arrays": [
+   {
+    "x_m": 200.0,
+    "y_m": 144.0,
+    "length_m": 59.0,
+    "width_m": 71.0,
+    "heat_density_w_m2": 77799.18835044163,
+    "air_rise_k": 16.0,
+    "strip_m": 59.0,
+    "lane_m": 0.0,
+    "base_m": 19.2,
+    "intake_m": 1.5,
+    "casing_m": 8.4,
+    "angle_deg": 0.0,
+    "intake": "deck",
+    "screen_m": 0.0,
+    "unit_length_m": 12.0
+   }
+  ],
+  "releases": [],
+  "receptors": [],
+  "buoyancy": false,
+  "closure": "amd",
+  "scalar_scheme": "koren",
+  "prandtl_t": 0.5,
+  "courant": 1.3,
+  "spin_s": 80.0,
+  "average_s": 200.0,
+  "fringe_fraction": 0.2,
+  "surface_heat_flux_w_m2": 0.0,
+  "mixed_layer_m": 1000.0,
+  "inflow": "turbulent",
+  "seed": 1,
+  "campaign": "V",
+  "split": "validation"
+ },
+ "case_sha256": "5bb8752cca4a3c49dac06805686720630f9069fc9a54ed9a675bae2389d73ae7",
+ "theta_mean_k": [
+  3.2258995460046025
+ ],
+ "theta_worst_k": [
+  8.247770443085736
+ ],
+ "theta_mean_se_k": [
+  0.12634118633163482
+ ],
+ "receptor_k": {},
+ "receptor_se_k": {},
+ "heat_closure": 1.000871136282597,
+ "inflow_theta_k": 8.938841527366543e-07,
+ "wind_10m_m_s": 6.495052480075925,
+ "diagnostics": {
+  "averaged_time": 199.94249690765784,
+  "dt_mean": 0.0811829515804581,
+  "max_divergence": 9.930769738275558e-05,
+  "solid_leak": 0.042725497453563806,
+  "wall_seconds": 324.6509889490044,
+  "steps": 3449.0,
+  "limited_fraction": 1.823720480070713e-06,
+  "cells": 884736.0,
+  "sponge_fraction": 3.615983524173033e-16
+ },
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "profile_artifact": "V6_neutral_W_U6.527.npz",
+ "profile_sha256": "88f686e633cd490cf40f78f8a20973f9f843e4a93f2d8478c5876c84277dc73c"
+}

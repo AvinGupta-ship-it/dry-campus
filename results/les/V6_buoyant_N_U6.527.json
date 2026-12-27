@@ -1,0 +1,95 @@
+{
+ "case_id": "V6_buoyant_N_U6.527",
+ "campaign": "V",
+ "split": "validation",
+ "case": {
+  "name": "V6_buoyant_N_U6.527",
+  "grid": {
+   "length_m": 576.0,
+   "width_m": 288.0,
+   "height_m": 220.0,
+   "dx_m": 3.0,
+   "dz_m": 2.0,
+   "z_uniform_m": 36.0,
+   "stretch": 1.07,
+   "dz_max_m": 12.0
+  },
+  "wind_m_s": 6.527,
+  "roughness_m": 0.5,
+  "temperature_k": 313.0,
+  "buildings": [
+   {
+    "x_m": 130.0,
+    "y_m": 144.0,
+    "length_m": 36.0,
+    "width_m": 72.0,
+    "height_m": 26.0,
+    "angle_deg": 0.0
+   }
+  ],
+  "arrays": [
+   {
+    "x_m": 200.0,
+    "y_m": 144.0,
+    "length_m": 59.0,
+    "width_m": 71.0,
+    "heat_density_w_m2": 77799.18835044163,
+    "air_rise_k": 16.0,
+    "strip_m": 59.0,
+    "lane_m": 0.0,
+    "base_m": 19.2,
+    "intake_m": 1.5,
+    "casing_m": 8.4,
+    "angle_deg": 90.0,
+    "intake": "deck",
+    "screen_m": 0.0,
+    "unit_length_m": 12.0
+   }
+  ],
+  "releases": [],
+  "receptors": [],
+  "buoyancy": true,
+  "closure": "amd",
+  "scalar_scheme": "koren",
+  "prandtl_t": 0.5,
+  "courant": 1.3,
+  "spin_s": 80.0,
+  "average_s": 200.0,
+  "fringe_fraction": 0.2,
+  "surface_heat_flux_w_m2": 0.0,
+  "mixed_layer_m": 1000.0,
+  "inflow": "turbulent",
+  "seed": 1,
+  "campaign": "V",
+  "split": "validation"
+ },
+ "case_sha256": "c5d6e1967a1cc18336f331e136e9ac6cda3aad65d1c836ea4c0aa1138956a870",
+ "theta_mean_k": [
+  4.876625441609342
+ ],
+ "theta_worst_k": [
+  6.934203217525843
+ ],
+ "theta_mean_se_k": [
+  0.07553116546368581
+ ],
+ "receptor_k": {},
+ "receptor_se_k": {},
+ "heat_closure": 1.0009773490857887,
+ "inflow_theta_k": 4.02138279693781e-08,
+ "wind_10m_m_s": 6.474773542761371,
+ "diagnostics": {
+  "averaged_time": 199.98431692164505,
+  "dt_mean": 0.08340780458772713,
+  "max_divergence": 0.00011872886534547433,
+  "solid_leak": 0.02639322973709684,
+  "wall_seconds": 399.8349581290022,
+  "steps": 3357.0,
+  "limited_fraction": 1.1309540586488707e-06,
+  "cells": 884736.0,
+  "sponge_fraction": 2.66729272556072e-09
+ },
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "profile_artifact": "V6_buoyant_N_U6.527.npz",
+ "profile_sha256": "96688be5751136378aced03237d837109a20f38983db20b27d95dca18318cd11"
+}

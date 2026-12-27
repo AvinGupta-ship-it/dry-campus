@@ -1,0 +1,103 @@
+{
+ "fac2": 0.4444444444444444,
+ "fractional_bias": 0.8036067942136165,
+ "n": 9,
+ "rank_order_simulated": [
+  "N",
+  "W",
+  "SW"
+ ],
+ "rank_order_measured": [
+  "N",
+  "W",
+  "SW"
+ ],
+ "rank_correlation": 0.8166666666666667,
+ "direction_means": {
+  "percent": {
+   "N": 41.2819922201,
+   "SW": 8.5206185031,
+   "W": 21.4901123446
+  },
+  "observed": {
+   "N": 18.41,
+   "SW": 4.296,
+   "W": 7.717
+  }
+ },
+ "pairs": [
+  {
+   "direction": "N",
+   "wind": 2.19,
+   "percent": 39.3104322496,
+   "observed": 24.97
+  },
+  {
+   "direction": "N",
+   "wind": 3.979,
+   "percent": 42.7094341903,
+   "observed": 20.21
+  },
+  {
+   "direction": "N",
+   "wind": 6.527,
+   "percent": 41.8261102205,
+   "observed": 10.05
+  },
+  {
+   "direction": "SW",
+   "wind": 2.19,
+   "percent": 10.6672448196,
+   "observed": 5.092
+  },
+  {
+   "direction": "SW",
+   "wind": 3.979,
+   "percent": 9.9678727054,
+   "observed": 5.316
+  },
+  {
+   "direction": "SW",
+   "wind": 6.527,
+   "percent": 4.9267379842,
+   "observed": 2.48
+  },
+  {
+   "direction": "W",
+   "wind": 2.19,
+   "percent": 18.3448000567,
+   "observed": 11.62
+  },
+  {
+   "direction": "W",
+   "wind": 3.979,
+   "percent": 25.9636648146,
+   "observed": 5.847
+  },
+  {
+   "direction": "W",
+   "wind": 6.527,
+   "percent": 20.1618721625,
+   "observed": 5.684
+  }
+ ],
+ "buoyant_rise_f": [
+  {
+   "direction": "N",
+   "wind": 6.527,
+   "rise_f": 8.7779257949
+  },
+  {
+   "direction": "SW",
+   "wind": 6.527,
+   "rise_f": 0.8734495209
+  },
+  {
+   "direction": "W",
+   "wind": 6.527,
+   "rise_f": 4.396915213
+  }
+ ],
+ "buoyant_share_below_3f": 0.3333333333333333,
+ "buoyant_max_f": 8.777925794896815
+}

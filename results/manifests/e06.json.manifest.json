@@ -1,0 +1,15 @@
+{
+ "artifact": "results/e06.json",
+ "sha256": "4aafcf01b27b1def01fcddf3df76dd10a2c5f2e73ddb3cee6eb83aef94bde33a",
+ "inputs": [
+  {
+   "path": "data/digitized/condenser_fig23.csv",
+   "sha256": "c90d2918f3b6e2060780898650235085e0ce71780b92379e2b8fed17e592a533"
+  }
+ ],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 0,
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "mode": "full"
+}

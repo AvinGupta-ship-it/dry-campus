@@ -3,10 +3,10 @@
 The casing cells are removed from the mesh. Their lower faces form an outflow patch at the unit airflow and their
 upper faces an inflow patch whose temperature is that of the matching lower face plus the unit air temperature rise.
 
-Momentum advection is the blend of 75 percent central and 25 percent second-order upwind that is common in large-eddy
-simulation with this code. A pure central scheme on the collocated grid leaves the velocity at the centres of the cells
-below the casing and next to the ground undamped. For the same reason a porous resistance acts on the vertical component
-in the cells below the casing. It does not change the airflow, which the boundary fixes.
+Momentum advection is either the blend of 75 percent central and 25 percent second-order upwind that is common in large-eddy
+simulation with this code, or purely central as in ventles. On the collocated grid the velocity at the centres of the cells
+below the casing and next to the ground is undamped with central fluxes. A porous resistance therefore acts on the vertical
+component in the cells below the casing. It does not change the airflow, which the boundary fixes.
 """
 
 from __future__ import annotations
@@ -95,8 +95,13 @@ def mesh(case: Case, columns: int, root: Path) -> dict[str, int]:
     below = np.zeros(keep.shape, dtype=bool)
     below[:-1] = keep[:-1] & (kind[1:] == 2)
     zone = label[below]
-    write(where / "cellZones", "regIOobject", "1\n(\nintakeCells\n{\n    type cellZone;\n    cellLabels List<label> "
-          + listing([str(c) for c in zone]) + ";\n}\n)\n")
+    write(
+        where / "cellZones",
+        "regIOobject",
+        "1\n(\nintakeCells\n{\n    type cellZone;\n    cellLabels List<label> "
+        + listing([str(c) for c in zone])
+        + ";\n}\n)\n",
+    )
     np.savez(root / "layout.npz", cell_j=j[keep], cell_i=i[keep], cell_k=k[keep], columns=nx)
     return {name: len(v) for name, v in groups.items()} | {"cells": int(keep.sum())}
 
@@ -249,7 +254,10 @@ boundaryField
 """,
     )
     write(root / "constant" / "g", "uniformDimensionedVectorField", "\ndimensions [0 1 -2 0 0 0 0];\nvalue (0 0 -9.81);\n")
-    write(root / "constant" / "fvOptions", "dictionary", """
+    write(
+        root / "constant" / "fvOptions",
+        "dictionary",
+        """
 intakeResistance
 {
     type explicitPorositySource; active yes;
@@ -263,7 +271,8 @@ intakeResistance
         }
     }
 }
-""")
+""",
+    )
     ce = 1.048
     ck = (0.13**2 * np.sqrt(ce)) ** (2 / 3)
     write(
@@ -286,7 +295,7 @@ LES
     )
 
 
-def controls(case: Case, root: Path) -> None:
+def controls(case: Case, root: Path, scheme: str = "blended") -> None:
     end = case.spin_time + case.average_s
     write(
         root / "system" / "controlDict",
@@ -320,14 +329,14 @@ gradSchemes { default Gauss linear; }
 divSchemes
 {
     default none;
-    div(phi,U) Gauss LUST grad(U);
+    div(phi,U) Gauss SCHEME;
     div(phi,T) Gauss limitedLinear 1;
     div((nuEff*dev2(T(grad(U))))) Gauss linear;
 }
 laplacianSchemes { default Gauss linear corrected; }
 interpolationSchemes { default linear; }
 snGradSchemes { default corrected; }
-""",
+""".replace("SCHEME", {"blended": "LUST grad(U)", "central": "linear"}[scheme]),
     )
     write(
         root / "system" / "fvSolution",
@@ -348,12 +357,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", type=Path, help="ventles case in TOML format")
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--scheme", default="blended", choices=("blended", "central"), help="momentum scheme")
     options = parser.parse_args()
     case = Case.from_toml(options.case)
     columns = round(case.grid.nx * (1 - case.fringe_fraction))
     print(mesh(case, columns, options.directory))
     fields(case, columns, options.directory)
-    controls(case, options.directory)
+    controls(case, options.directory, options.scheme)
 
 
 if __name__ == "__main__":
