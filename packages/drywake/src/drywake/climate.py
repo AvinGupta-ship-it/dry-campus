@@ -256,4 +256,5 @@ def stationary_bootstrap(n: int, mean_block: float, rng: np.random.Generator) ->
     new[0] = True
     starts = rng.integers(0, n, n)
     block = np.maximum.accumulate(np.where(new, np.arange(n), 0))
-    return (starts[block] + np.arange(n) - block) % n
+    index: np.ndarray = (starts[block] + np.arange(n) - block) % n
+    return index

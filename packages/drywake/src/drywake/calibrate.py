@@ -158,7 +158,8 @@ def laplace_sd(negative_log_posterior: Callable[[Vector], float], mode: Vector, 
             ) / (4 * step**2)
             hessian[i, j] = hessian[j, i] = value
     covariance = np.linalg.pinv(hessian)
-    return np.sqrt(np.clip(np.diag(covariance), 0, None))
+    deviation: Vector = np.sqrt(np.clip(np.diag(covariance), 0, None))
+    return deviation
 
 
 @dataclass(frozen=True)

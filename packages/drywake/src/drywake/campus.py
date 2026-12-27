@@ -74,7 +74,8 @@ def campus_rise(
             for b in campus.blocks
         ]
     )
-    return own + influence(campus, ambient, wake, superposition).sum(axis=1)
+    total: NDArray[np.float64] = own + influence(campus, ambient, wake, superposition).sum(axis=1)
+    return total
 
 
 def heat_weighted_rise(
