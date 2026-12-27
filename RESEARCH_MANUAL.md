@@ -11,6 +11,7 @@ This manual is the authoritative specification of the research program. Linked s
 | [`docs/specs/THEORY.md`](docs/specs/THEORY.md) | Derivations of propositions P1 to P7 and their checks |
 | [`docs/specs/EXPERIMENT_REGISTER.yaml`](docs/specs/EXPERIMENT_REGISTER.yaml) | Machine-readable definition of experiments E01 to E22 |
 | [`docs/specs/schemas.json`](docs/specs/schemas.json) | Data contracts (JSON Schema) |
+| [`docs/specs/DESIGN_CHANGES.md`](docs/specs/DESIGN_CHANGES.md) | Every change of the design during execution, its reason, and what had been observed at that point |
 | [`sources/SOURCE_REGISTRY.csv`](sources/SOURCE_REGISTRY.csv) | Every external source, its access test, reading depth, terms and limitations |
 | [`sources/CYRUSONE_CONTEXT.csv`](sources/CYRUSONE_CONTEXT.csv) | Every company-specific fact, its evidence class and what it does not establish |
 | [`feasibility/`](feasibility/FEASIBILITY.md) | Pilot computations used to select the problem and set ranges |
@@ -841,7 +842,7 @@ Peak memory is 1.2 GB per production run and 2.5 GB for the pitch series. Stored
 | Source or dependency disappears | access test | archived copy where licensed; otherwise alternative in the registry |
 | Safety, licensing or intellectual-property limit | review | omit the item and state the effect on claims |
 
-A contradicted hypothesis is a result. Thresholds are not relaxed after results are seen; any change to a prespecified criterion is listed with its reason in the supplement.
+A contradicted hypothesis is a result. Thresholds are not relaxed after results are seen; any change to the design is listed with its reason in `docs/specs/DESIGN_CHANGES.md` and in the supplement.
 
 ---
 

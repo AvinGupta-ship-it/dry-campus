@@ -29,7 +29,8 @@ factor of two. The factors were added on that evidence, before any held-out run 
 The measured order of accuracy is \OrderMomentum{} or higher for momentum in three planes and \OrderScalar{} for
 temperature. Figure~\ref{fig:surface} compares the surface layer with the logarithmic law. The minimum-dissipation model gives a mean
 dimensionless shear of \ShearMean{} between three grid cells and one fifth of the depth. The Smagorinsky model gives \ShearSmagorinsky{}. This
-comparison, which was made before the main series, is the reason for choosing the first model. The approach flow of the production
+comparison is the reason for choosing the first model. Nineteen runs of the main series had been made with the Smagorinsky model by then. They
+serve as the paired comparison of Fig.~\ref{fig:convergence}, and the series was repeated in full. The approach flow of the production
 runs is held to the logarithmic profile by the fringe zone, so the deviation affects the turbulence and not the mean wind.
 
 \begin{figure}[htbp]\centering\includegraphics[width=0.95\textwidth]{figS1_surface_layer}
@@ -104,6 +105,28 @@ length), \CvSmaller{} (smaller of length and width) and \CvConstant{} (constant)
 Table~\ref{tab:hypotheses} applies the decision rules that were fixed before the main series.
 
 \begin{table}[htbp]\centering\footnotesize\caption{Outcome of the hypotheses.}\label{tab:hypotheses}\input{../tables/hypotheses}\end{table}
+
+\section{Changes to the design}
+
+Table~\ref{tab:changes} lists what differs from the design fixed before the main series. The decision rules and thresholds did not change.
+
+\begin{table}[htbp]\centering\footnotesize\caption{Changes to the prespecified design.}\label{tab:changes}
+\begin{tabular}{p{0.2\textwidth}p{0.3\textwidth}p{0.4\textwidth}}
+\toprule
+Item & Change & Reason and state of knowledge \\
+\midrule
+Subgrid model & Smagorinsky to minimum dissipation & failed the surface-layer criterion; 19 runs seen, then repeated \\
+Pressure treatment & one projection per step instead of one per stage & cost; paired runs agree \\
+Approach turbulence & precomputed surface layer in the fringe zone & wake returned through the periodic boundary \\
+Number of runs & reduced by campaign & computing time; part of the main series seen \\
+Sheltering length & scales with lane width & lane series; training runs only \\
+Edge factors & two constants added & short and narrow arrays; training runs only \\
+Calibration set & one-factor runs added to the space-filling runs & fewer space-filling runs \\
+Field conditions & three of five traverses & computing time; no result seen \\
+Cross-code case & one array on two grids instead of two arrays & cost; coarse result seen \\
+Steady turbulence-model baseline & not run & cost \\
+\bottomrule
+\end{tabular}\end{table}
 
 \section{Sensitivity}
 
