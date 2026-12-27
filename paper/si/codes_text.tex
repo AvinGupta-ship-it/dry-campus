@@ -1,0 +1,14 @@
+The cross-code case is an array of 32\,m by 32\,m with 4\,m strips and lanes, 20\,kW\,m$^{-2}$ and 5\,m\,s$^{-1}$. OpenFOAM uses the same mesh planes, the same
+turbulent approach flow, the same Smagorinsky constant without stability correction, and the same unit model. On a 2\,m grid its mean rise is \CrossCoarseBlended{}\,K with the
+blend of 75 percent central and 25 percent upwind momentum fluxes and \CrossCoarseCentral{}\,K with central fluxes. The present solver gives \CrossOursCoarseBlended{}\,K. On a
+1\,m grid the values are \CrossFineBlended{}, \CrossFineCentral{} and \CrossOursFineBlended{}\,K. Upwind blending lowers the rise in OpenFOAM, and refinement raises it in both codes. The
+time step and the scalar scheme change the rise in the present solver by less than 2 percent. A difference of about a quarter remains with matching schemes. Its cause was not
+found. The criterion of 15 percent is not met.
+
+In the crossflow test a round source heats a smooth uniform stream. The heat-weighted height follows the power \BentExponent{} of distance once it exceeds three source
+radii, with a coefficient of \BentCoefficient{} in the scaling of Briggs~\cite{briggs1969}, against 1.6 in field data. The plume forms a flat pair of vortices, which has a large added mass.
+Random disturbances of 20 percent of the wind speed raise the coefficient to \BentCoefficientNoise{}. The test was first run with a source ten times weaker, whose plume never rose far
+above the size of the source, so the similarity law did not apply.
+
+For the condenser the simulated re-entrainment follows the measured order of wind directions, north, west and southwest, and is higher by a factor of about two. The
+buildings upwind of the condenser were reduced to one block and the porous screens were left out because their data are not given.

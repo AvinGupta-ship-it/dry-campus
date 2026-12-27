@@ -56,18 +56,21 @@ def summaries() -> dict[str, dict]:
 
 
 def draws(n: int, seed: int = 0) -> Iterator[tuple[IntakeClosure, float]]:
-    """Posterior draws of the closure, each with a log-normal model error common to all predictions of the draw."""
+    """Posterior draws of the closure, each with a log-normal model error common to all predictions of the draw.
+
+    The size of the error is the one found on the runs that were set aside.
+    """
     stored = closure_samples()
     rng = np.random.default_rng(seed)
-    sd = np.hypot(residual_sd(), 0.08)
+    sd = prediction_sd()
     for k in rng.integers(0, len(stored), n):
         yield stored[int(k)], float(np.exp(sd * rng.standard_normal()))
 
 
-def residual_sd() -> float:
-    from drywake.intake import _stored
+def prediction_sd() -> float:
+    from drywake.intake import prediction_error
 
-    return float(_stored()["intake"]["residual_sd_ln"])
+    return prediction_error()
 
 
 def lookup(array: Array, closure: IntakeClosure, hours: pd.DataFrame, bearing: float = 0.0) -> np.ndarray:
@@ -75,4 +78,4 @@ def lookup(array: Array, closure: IntakeClosure, hours: pd.DataFrame, bearing: f
     return np.asarray(table_lookup(table, ANGLES, SPEEDS, fold_angle(hours.direction_deg, bearing), hours.wind_m_s.to_numpy()))
 
 
-__all__ = ["CASES", "Case", "climate", "compound", "default_closure", "draws", "lookup", "residual_sd", "summaries"]
+__all__ = ["CASES", "Case", "climate", "compound", "default_closure", "draws", "lookup", "prediction_sd", "summaries"]

@@ -32,6 +32,8 @@ PRIOR = Prior(
         np.array([1.0, 10.0, 3.0, 30.0, 5.0, 500.0, 10.0, 200.0, 20.0, 200.0, 200.0, 0.6]),
     ),
 )
+FIXED = {"pitch_m": 20.0}
+"""Only the products of the exchange depth with c2, c4 and c5 enter the model when the depth is constant, so it is not identified."""
 CLOSURE_PATH = ROOT / "packages" / "drywake" / "src" / "drywake" / "data" / "closure.json"
 
 
@@ -51,7 +53,7 @@ def inputs(t: pd.DataFrame) -> dict[str, np.ndarray]:
 def constants(theta: np.ndarray, fixed: dict[str, float] | None = None) -> dict[str, np.ndarray]:
     """Constants by name from logarithms with shape (..., n); a trailing axis is added for broadcasting over runs."""
     c = {n: np.exp(theta[..., i])[..., None] for i, n in enumerate(NAMES)}
-    for name, value in (fixed or {}).items():
+    for name, value in (FIXED | (fixed or {})).items():
         c[name] = np.full_like(c[name], value)
     return c
 
@@ -168,9 +170,10 @@ def main() -> None:
         return out
 
     mode[-1] = np.log(max(payload["closures"][best]["rms_ln"] * 0.8, 0.03))
-    steps = 1500 if options.quick else 12000
+    steps = 1500 if options.quick else 36000
+    first_sd = np.clip(laplace_sd(lambda theta: -float(log_posterior(theta[None])[0]), mode), 0.01, 0.5)
     chain = ensemble_sample(
-        log_posterior, mode, 0.03, walkers=64, steps=steps, burn=steps // 3, seed=16, minimum_times=5 if options.quick else 50
+        log_posterior, mode, first_sd, walkers=64, steps=steps, burn=steps // 6, seed=16, minimum_times=5 if options.quick else 50
     )
     sample = chain.samples
     summary = {}
@@ -193,6 +196,7 @@ def main() -> None:
         "acceptance": chain.acceptance,
         "steps": steps,
     }
+    sample[:, NAMES.index("pitch_m")] = np.log(FIXED["pitch_m"])
     median = np.median(sample, axis=0)
     gp = gaussian_process(train, x, y, se, median, best)
     payload["discrepancy"] = {k: v for k, v in gp.items() if k != "model"}
@@ -213,7 +217,7 @@ def main() -> None:
     stored["version"] = "1.0.0"
     stored["intake"] = {
         "median": closure, "sample_names": list(NAMES), "samples": np.exp(chosen[:, :-1]).round(6).tolist(),
-        "residual_sd_ln": float(np.exp(median[-1])), "worst_sd_ln": payload["worst_ratio"]["sd_ln"], "training_runs": len(train),
+        "residual_sd_ln": float(np.exp(median[-1])), "heldout_rms_ln": payload["evaluation"]["model"]["rms_ln"], "worst_sd_ln": payload["worst_ratio"]["sd_ln"], "training_runs": len(train),
     }  # fmt: skip
     CLOSURE_PATH.write_text(json.dumps(stored, indent=1))
     np.savez_compressed(RESULTS / "posterior_intake.npz", samples=sample[:: max(1, len(sample) // 20000)], names=np.array(PRIOR.names))
@@ -231,8 +235,11 @@ def evaluate(
         return {"model": None, "baselines": None}
     x, observed = inputs(test), test.theta.to_numpy()
     prediction = predict(median, x, depth)
-    if gp["kept"]:
-        design = np.array([features(as_array(r), r.wind, r.angle) for r in test.itertuples()])
+    # The learned correction has to lower the error on these runs by 10 percent, otherwise it is dropped.
+    design = np.array([features(as_array(r), r.wind, r.angle) for r in test.itertuples()])
+    corrected = scores(prediction * np.exp(gp["model"].predict(design)[0]), observed)
+    keep = gp["kept"] and corrected["rmse_k"] <= 0.9 * scores(prediction, observed)["rmse_k"]
+    if keep:
         prediction = prediction * np.exp(gp["model"].predict(design)[0])
     rng = np.random.default_rng(18)
     draws = sample[rng.choice(len(sample), 4000)]
@@ -249,7 +256,7 @@ def evaluate(
         ablation[label] = {"train_rms_ln": rms, **scores(predict(m, x, depth, fixed), observed)}
     peak = layer_profile(**x, constants=constants(median), depth=depth).max(axis=0)
     return {
-        "runs": len(test), "model": scores(prediction, observed), "coverage_90": float(covered.mean()),
+        "runs": len(test), "learned_correction": {"kept": bool(keep), **corrected}, "model": scores(prediction, observed), "coverage_90": float(covered.mean()),
         "worst_unit": scores(worst * peak, test.worst), "baselines": {k: scores(v, observed) for k, v in baselines(train, test).items()},
         "ablation": ablation,
         "pairs": {"name": test.name.tolist() if isinstance(test.name, pd.Series) else [], "observed": observed.tolist(), "predicted": prediction.tolist(),

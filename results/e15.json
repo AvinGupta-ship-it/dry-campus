@@ -1,0 +1,70 @@
+{
+ "traverses": {
+  "a": {
+   "site": "Chandler, 18 June 2025",
+   "observed_k": 0.8,
+   "f_star": 0.4077863360163096,
+   "simulated_k": {
+    "fragmented": 0.3268968028055205,
+    "full": 0.22595724902289333,
+    "neutral": 0.06354804101603224,
+    "passive": 0.46237197850345935
+   },
+   "published_lofted_k": 0.10350426840897888,
+   "published_passive_k": 57.73695370137085,
+   "retention_observed": 0.013855944048205051,
+   "ratio_full_to_observed": 0.2824465612786166,
+   "class": {
+    "fragmented": "contributory",
+    "full": "contributory",
+    "neutral": "insufficient",
+    "passive": "contributory"
+   }
+  },
+  "b": {
+   "site": "Chandler, 8 August 2025",
+   "observed_k": 0.5,
+   "f_star": 1.118965706028754,
+   "simulated_k": {
+    "fragmented": 0.11629341513587803,
+    "full": 0.0760923164607656,
+    "neutral": 0.1106952854400671,
+    "passive": 0.4012106127826948
+   },
+   "published_lofted_k": 0.009199926695105087,
+   "published_passive_k": 80.83173518191921,
+   "retention_observed": 0.006185689307234396,
+   "ratio_full_to_observed": 0.1521846329215312,
+   "class": {
+    "fragmented": "contributory",
+    "full": "insufficient",
+    "neutral": "contributory",
+    "passive": "sufficient"
+   }
+  },
+  "e": {
+   "site": "Mesa, 25 October 2025",
+   "observed_k": 0.9,
+   "f_star": 2.0917029391105686,
+   "simulated_k": {
+    "fragmented": 0.009855454678268268,
+    "full": 0.010789808597982196,
+    "neutral": 0.011409703376299566,
+    "passive": 0.12574744250355765
+   },
+   "published_lofted_k": 0.00012948117493862235,
+   "published_passive_k": 18.426763106158873,
+   "retention_observed": 0.04884200197370467,
+   "ratio_full_to_observed": 0.011988676219980218,
+   "class": {
+    "fragmented": "insufficient",
+    "full": "insufficient",
+    "neutral": "insufficient",
+    "passive": "insufficient"
+   }
+  }
+ },
+ "fac2_full": 0.0,
+ "mean_ratio_full": 0.1488732901400427,
+ "mixed_layer_bound_k": 0.06309057799572704
+}

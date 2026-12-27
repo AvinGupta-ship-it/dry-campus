@@ -89,7 +89,7 @@ The three terms are wind-driven mixing, buoyant venting and discharge momentum. 
 
 **Origin of f.** The first form of the model had f = 1. On the training runs it overpredicted short and narrow arrays by up to a factor of two and underpredicted long ones. The edge factors were added on that evidence, before any held-out run was compared with the model.
 
-**Exchange depth ℓ_m.** Theory does not fix the depth over which discharge buoyancy accelerates the venting. Three closures are carried: ℓ_m = L (the array vents as one plume), ℓ_m = min(L, W), and ℓ_m constant, set by the pitch of the units (they vent as separate plumes). E09 is designed to separate them, because they give different length dependence of θ and U*. At fixed geometry ℓ_m/L is constant, so P1 does not depend on the choice.
+**Exchange depth ℓ_m.** Theory does not fix the depth over which discharge buoyancy accelerates the venting. Three closures are carried: ℓ_m = L (the array vents as one plume), ℓ_m = min(L, W), and ℓ_m constant, set by the pitch of the units (they vent as separate plumes). E09 is designed to separate them, because they give different length dependence of θ and U*. At fixed geometry ℓ_m/L is constant, so P1 does not depend on the choice. If ℓ_m is constant, only its products with c2, c4 and c5 enter the model. It is then set to 20 m, and c2, c4 and c5 refer to that value.
 
 **Limits.** With N_v = w_s L/(U h_c):
 

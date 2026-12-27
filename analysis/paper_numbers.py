@@ -44,7 +44,7 @@ def collect() -> dict[str, str]:
     put("HeatClosureMax", fmt(100 * (t.heat_closure - 1).abs().max(), 1))
     put("DigitizeRms", fmt(100 * (10 ** dig["hall_waters"]["model_check_rms_decades"] - 1), 0))
     cross = e05.get("cross_code", [])
-    put("CrossCodeCount", {1: "one", 2: "two", 3: "three", 4: "four"}.get(len(cross), len(cross)))
+    put("CrossCodeCount", len(cross))
     # verification
     order = e01["order"]
     put("OrderMomentum", fmt(min(v for k, v in order.items() if k.startswith("momentum"))))
@@ -58,6 +58,9 @@ def collect() -> dict[str, str]:
     put("PlumeTemperature", fmt(plume["temperature_exponent"], 2))
     put("BentExponent", fmt(plume["bent_exponent"], 2))
     put("BentCoefficient", fmt(plume["bent_coefficient"], 2))
+    put("BentExponentNoise", fmt(plume["bent_exponent_noise"], 2))
+    put("BentCoefficientNoise", fmt(plume["bent_coefficient_noise"], 2))
+    put("ShearMax", fmt(amd["shear_max"], 2))
     # convergence
     put("GridLn", fmt(100 * e07["summary"]["u_grid_ln_theta"], 0))
     put("GridLnWorst", fmt(100 * e07["summary"]["u_grid_ln_worst"], 0))
@@ -115,9 +118,38 @@ def collect() -> dict[str, str]:
             put(f"Saturation{tag}Low", fmt(s["low"], 2))
             put(f"Saturation{tag}High", fmt(s["high"], 2))
     seven = e09["series"]["L_q20_U7"]
+    lengths = [e09["series"][f"L_q20_U{u}"]["rise"][-1] for u in (4, 7, 10)]
+    put("LongMin", fmt(min(lengths), 0))
+    put("LongMax", fmt(max(lengths), 0))
     put("LongRise", fmt(seven["rise"][-1]))
     put("ShortRise", fmt(seven["rise"][0]))
     put("PitchRatio", fmt(e11["pitch"]["ratio_4.5_to_2.25"], 2))
+    put("ExpFine", fmt(e07["crest"]["exponent_finer_grid"], 2))
+    put("ExpSmag", fmt(e07["crest"]["exponent_smagorinsky"], 2))
+    put("FineChange", fmt(100 * max(abs(a / b - 1) for a, b in zip(e07["crest"]["finer_grid"], e07["crest"]["production"], strict=True)), 0))
+    ratios = e07["summary"]["production_over_fine_theta"]
+    put("GridLowMin", fmt(100 * (1 - max(ratios)), 0))
+    put("GridLowMax", fmt(100 * (1 - min(ratios)), 0))
+    passive = dict(zip(e08["passive"]["wind"], e08["passive"]["rise"], strict=True))
+    put("PassiveSlow", fmt(passive[1.0]))
+    put("PassiveFast", fmt(passive[14.0]))
+    flat = [t.set_index("name").loc[f"E08_q{q}_U{u}"].theta / base[f"{q}000.0"]["rise"] for q in (11, 14, 18, 22, 27) for u in ("3.5", "5", "7")]
+    put("FlatCrest", fmt(100 * (1 - min(flat)), 0))
+    momentum = e08["tests"]["H1c_momentum"][0]
+    put("MomentumN", fmt(momentum["n"], 2))
+    put("MomentumFr", fmt(momentum["froude"]))
+    g = e11["geometry"]
+    for key, tag in (("intake3", "IntakeThree"), ("intake4", "IntakeFour"), ("lane3", "LaneThree"), ("lane12", "LaneTwelve"), ("screen3", "Screen"),
+                     ("dir45", "Oblique"), ("dir90", "Along")):  # fmt: skip
+        put(f"{tag}Change", fmt(100 * (np.exp(g[key]["ln_ratio"]) - 1), 0))
+    roof = [100 * (v["theta"] / v["yard"] - 1) for v in e11["mounting"].values()]
+    put("RoofMin", fmt(max(roof), 0))
+    put("RoofMax", fmt(min(roof), 0))
+    for c in e05["cross_code"]:
+        tag = ("Coarse" if c["dx_m"] > 1.5 else "Fine") + c["scheme"].capitalize()
+        put(f"Cross{tag}", fmt(c["openfoam_k"]))
+        put(f"CrossOurs{tag}", fmt(c["ventles_k"]))
+        put(f"CrossRatio{tag}", fmt(c["openfoam_k"] / c["ventles_k"], 2))
     # downwind
     put("Elasticity", fmt(e13["H3"]["mean_elasticity_f_above_0.05"], 2))
     put("ElasticityShare", fmt(100 * e13["H3"]["share_below_0.25"], 0))

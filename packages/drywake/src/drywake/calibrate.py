@@ -78,7 +78,11 @@ def ensemble_sample(
     seed: int = 0,
     minimum_times: float = 50.0,
 ) -> Chain:
-    """Affine-invariant stretch moves (Goodman and Weare, 2010) with a vectorized log density."""
+    """Ensemble sampler with a vectorized log density.
+
+    One third of the updates are affine-invariant stretch moves (Goodman and Weare, 2010). The others move a walker by the
+    scaled difference of two walkers of the other half, which crosses narrow ridges faster.
+    """
     rng = np.random.default_rng(seed)
     n = len(start)
     x = start + spread * rng.standard_normal((walkers, n))
@@ -94,11 +98,16 @@ def ensemble_sample(
     kept, probabilities, accepted = np.empty((steps, walkers, n)), np.empty((steps, walkers)), 0
     for step in range(-burn, steps):
         for active, other in (groups, groups[::-1]):
-            z = (1 + rng.random(len(active))) ** 2 / 2
             partner = x[rng.choice(other, len(active))]
-            proposal = partner + z[:, None] * (x[active] - partner)
+            if rng.random() < 1 / 3:
+                z = (1 + rng.random(len(active))) ** 2 / 2
+                proposal, weight = partner + z[:, None] * (x[active] - partner), (n - 1) * np.log(z)
+            else:
+                scale = 1.0 if rng.random() < 0.1 else 2.38 / np.sqrt(2 * n) * rng.uniform(0.5, 1.2)
+                jitter = 1e-4 * rng.standard_normal((len(active), n))
+                proposal, weight = x[active] + scale * (partner - x[rng.choice(other, len(active))]) + jitter, np.zeros(len(active))
             new = log_prob(proposal)
-            accept = np.log(rng.random(len(active))) < (n - 1) * np.log(z) + new - lp[active]
+            accept = np.log(rng.random(len(active))) < weight + new - lp[active]
             x[active[accept]], lp[active[accept]] = proposal[accept], new[accept]
             accepted += int(accept.sum()) if step >= 0 else 0
         if step >= 0:
@@ -180,7 +189,7 @@ def profile_interval(
     best = negative_log_likelihood(mode)
     limits = []
     for direction, stop in ((-1.0, low[index]), (1.0, high[index])):
-        guess, edge = mode[others].copy(), mode[index]
+        guess, edge, inside = mode[others].copy(), float(mode[index]), 0.0
         for value in np.linspace(mode[index], stop, points)[1:]:
 
             def objective(free: Vector, fixed: float = float(value)) -> float:
@@ -191,9 +200,11 @@ def profile_interval(
                 return negative_log_likelihood(theta)
 
             fit = minimize(objective, guess, method="Nelder-Mead", options={"maxiter": 600, "xatol": 1e-3, "fatol": 1e-3})
-            if fit.fun - best > drop:
+            excess = float(fit.fun - best)
+            if excess > drop:
+                edge += (float(value) - edge) * (drop - inside) / (excess - inside)
                 break
-            guess, edge = fit.x, value
+            guess, edge, inside = fit.x, float(value), excess
         limits.append(edge)
         del direction
     lo, hi = float(np.exp(limits[0])), float(np.exp(limits[1]))

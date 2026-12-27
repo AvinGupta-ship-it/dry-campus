@@ -35,7 +35,7 @@ class IntakeClosure:
     discharge       c3, discharge momentum
     capture         c4, capture of the plume by wind
     side            c5, inflow from the sides
-    sheltering      decay length of the along-wind supply over the lane width at an intake height of 2 m, wind across the lanes
+    sheltering      decay length of the along-wind supply over the lane width for 2 m intakes, wind across the lanes
     aligned         factor on the decay length for wind along the lanes
     pitch_m         exchange depth when it is independent of array size
     roof            factor on the wind-driven supply of roof-mounted arrays
@@ -87,6 +87,11 @@ def closure_samples() -> list[IntakeClosure]:
     base = default_closure()
     names = _stored()["intake"]["sample_names"]
     return [base.updated(dict(zip(names, row, strict=True))) for row in _stored()["intake"]["samples"]]
+
+
+def prediction_error() -> float:
+    """Root-mean-square error of ln(rise) on the simulations that were set aside from the calibration."""
+    return float(_stored()["intake"]["heldout_rms_ln"])
 
 
 def layer_profile(
@@ -226,7 +231,7 @@ def intake_rise(array: Array, ambient: Ambient, closure: IntakeClosure | None = 
     spread = 0.0
     if closure is None:
         draws = [float(mean_rise(array, ambient.wind_m_s, k, ambient.direction_deg)) for k in closure_samples()[:200]]
-        spread = float(np.hypot(np.std(draws), _stored()["intake"]["residual_sd_ln"] * mean))
+        spread = float(np.hypot(np.std(draws), prediction_error() * mean))
     return IntakeRise(mean, worst, spread, classify(array, ambient.wind_m_s), not known)
 
 
