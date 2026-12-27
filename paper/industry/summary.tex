@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\pagestyle{empty}
+\begin{document}
+{\Large\bfseries The air a dry-cooled campus breathes}
+
+{\large Executive technical summary}\hfill Avin Gupta
+
+\textbf{Question.} Air-cooled chillers and dry coolers draw in part of the hot air they have just discharged. How warm does their intake get, and what follows for capacity?
+
+\textbf{Method.} \RunCount{} three-dimensional flow simulations of chiller compounds and roof arrays in wind, a fast model fitted to them, and twenty years of hourly weather at nine airports.
+
+\textbf{What holds.}
+\begin{itemize}
+\item \textbf{One wind speed is enough.} Intake rise peaks near 5\,m/s, and from 2 to 10\,m/s it stays within 20 percent of the peak. Almost every hot hour is close to the worst hour.
+\item \textbf{Size saturates.} Rise grows with compound length up to about 100\,m and then levels off. Straight-line extrapolation from short compounds overstates long ones two to three times.
+\item \textbf{Intake height is the strongest lever.} Opening the intake from 2 to 4\,m halves the rise. Halving heat density lowers it by about 30 percent.
+\item \textbf{Keep blocks apart.} Two separate blocks run \MergeMin{} to \MergeMax{}\,K cooler than one merged block. A gap of six block heights gives most of the benefit.
+\end{itemize}
+
+\textbf{How large.} For a 63\,m by 63\,m yard the simulated mean rise at the worst wind is \PeakFour{}\,K at 4\,kW/m\textsuperscript{2} and \PeakEighteen{}\,K at 18\,kW/m\textsuperscript{2}. Comparisons with
+wind tunnels and a second code suggest that these values are high, by up to a factor of two.
+
+\textbf{What it means.}
+\begin{itemize}
+\item The chiller envelope can be reached before the power limit. With published curves that end at \EnvelopeC{}\,\textdegree C, a 63\,m yard uses up its margin at the design temperature at \DensityOne{}\,kW/m\textsuperscript{2} in Phoenix,
+\DensityTwo{} in Waco and \DensityThree{} in Springfield. With halved rises Phoenix allows \DensityHalfOne{}.
+\item In a synthetic 400\,MW campus in a Waco climate the usable IT power falls by \LossTwo{} percent in the hottest hours (90 percent range \LossTwoLow{} to \LossTwoHigh{}), and by \HalfTwo{} percent if rises are half as large.
+\item A 45\,\textdegree C coolant loop without chillers works in mild climates only if the coolers stand far apart. At 5\,kW/m\textsuperscript{2} the hours above its limit in Springfield rise from \HoursSpringfield{} to
+\HoursSpringfieldFive{} a year.
+\end{itemize}
+
+\textbf{What is unknown.} No public measurement of intake temperature inside a campus was found. Ten sensors at the intakes of one yard and one upwind, over a few hot weeks, would fix the scale of every number above.
+
+\vfill{\small \independence}
+\end{document}

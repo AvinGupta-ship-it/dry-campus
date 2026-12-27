@@ -54,19 +54,37 @@
  "cross_code": [
   {
    "case": "V0f_small_array_coarse",
+   "scheme": "blended",
    "wind_m_s": 5,
    "heat_kw_m2": 20,
    "dx_m": 2,
    "dz_m": 1.5,
-   "openfoam_k": 6.2341,
-   "openfoam_se_k": 0.0044082,
-   "ventles_k": 9.3321,
-   "ventles_se_k": 0.1393,
-   "ventles_worst_k": 19.087,
-   "ventles_amd_k": 9.7212,
-   "ventles_amd_se_k": 0.062748,
-   "ventles_amd_worst_k": 21.028,
-   "ratio": 1.4969442261
+   "openfoam_k": 5.4728,
+   "openfoam_se_k": 0.035378,
+   "ventles_k": 9.4777,
+   "ventles_se_k": 0.055365,
+   "ventles_worst_k": 19.286,
+   "ventles_amd_k": 8.655,
+   "ventles_amd_se_k": 0.13215,
+   "ventles_amd_worst_k": 18.371,
+   "ratio": 1.7317826341
+  },
+  {
+   "case": "V0f_small_array_fine",
+   "scheme": "blended",
+   "wind_m_s": 5,
+   "heat_kw_m2": 20,
+   "dx_m": 1,
+   "dz_m": 0.75,
+   "openfoam_k": 7.3662,
+   "openfoam_se_k": 0.040952,
+   "ventles_k": 11.216,
+   "ventles_se_k": 0.13968,
+   "ventles_worst_k": 25.964,
+   "ventles_amd_k": 10.924,
+   "ventles_amd_se_k": 0.27223,
+   "ventles_amd_worst_k": 25.102,
+   "ratio": 1.5226303929
   }
  ]
 }

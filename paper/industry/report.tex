@@ -1,0 +1,104 @@
+\documentclass[10.5pt]{article}
+\input{preamble}
+\title{\vspace{-12mm}Self-heating of dry-cooled data center yards and roofs\\[2pt]\large Technical report for engineers who set intake temperatures}
+\author{Avin Gupta}
+\date{}
+\begin{document}
+\maketitle
+
+{\small \independence}
+
+\section{Problem}
+
+A plant that rejects all heat to air moves about 0.08\,kg/s of air for each kilowatt at an air-side rise of 12\,K. At 15 to 25\,kW per square metre of yard this air has to come down at 1 to 2\,m/s over the whole yard,
+between columns of hot discharge. Part of the discharge comes back. Chiller power, chiller capacity and dry-cooler supply temperature all depend on the air that reaches the coil, and design practice covers the
+difference to the weather station with an allowance of a few kelvin or with nothing.
+
+\section{What was done}
+
+\RunCount{} large-eddy simulations cover yards and roof arrays of 16 to 200\,m, heat densities of 3 to 30\,kW/m\textsuperscript{2}, winds of 1 to 14\,m/s, air-side rises of 6 to 16\,K, lanes of 3 to 12\,m and mounting heights up to
+20\,m. A fast model was fitted to \CalibrationCount{} of them and tested on \HeldoutUsed{} others. Weather comes from nine airports, 2006 to 2025. Chiller performance follows the public curves of ASHRAE Standard 90.1.
+
+\section{Findings}
+
+\begin{figure}[ht]\centering\includegraphics[width=\textwidth]{fig3_worst_wind}
+\caption{(a) Mean intake rise of a 63\,m yard against wind speed at seven heat densities. (b, c) Scaled forms used in the paper.}\end{figure}
+
+\begin{tabular}{@{}p{0.27\textwidth}p{0.68\textwidth}@{}}
+\toprule
+Finding & Evidence \\
+\midrule
+Worst wind near 5\,m/s, broad & peak between \WindMin{} and \WindMax{}\,m/s for every heat density; within 20 percent of the peak from 2 to 10\,m/s at 11\,kW/m\textsuperscript{2} and more \\
+Slow growth with heat density & rise at the worst wind \PeakFour{}, \PeakEleven{}, \PeakEighteen{} and \PeakTwentySeven{}\,K at 4, 11, 18 and 27\,kW/m\textsuperscript{2} \\
+Saturation with length & \ShortRise{}\,K at 18\,m, \LongMin{} to \LongMax{}\,K at 198\,m, 20\,kW/m\textsuperscript{2} \\
+Intake height & 2 to 3\,m: \IntakeThreeChange{} percent; 2 to 4\,m: \IntakeFourChange{} percent \\
+Lane width at equal heat density & 4.5 to 12\,m: \LaneTwelveChange{} percent; 4.5 to 3\,m: \LaneThreeChange{} percent \\
+Roof at 12\,m instead of ground & \RoofMin{} to \RoofMax{} percent \\
+Screen of 3\,m, wind direction & less than 5 percent on the mean \\
+Second block two heights downwind & \CloseExtraMin{} to \CloseExtraMax{}\,K more than the first; \WideExtraMin{} to \WideExtraMax{}\,K at six to twelve heights \\
+One merged block instead of two & \MergeMin{} to \MergeMax{}\,K more \\
+Most affected unit & about \WorstOverMean{} times the mean rise of the yard \\
+\bottomrule
+\end{tabular}
+
+\section{How far to trust the numbers}
+
+The table lists the comparisons that bear on magnitude. All misses point the same way: the simulated rise is probably too high.
+
+\begin{tabular}{@{}p{0.42\textwidth}p{0.53\textwidth}@{}}
+\toprule
+Comparison & Result \\
+\midrule
+Wind tunnel, buoyant gas from a block & concentration \TunnelBias{} times the measured on average, \TunnelNearBias{} times near the block \\
+Wind tunnel, raised condenser & right order of wind directions, re-entrainment about twice the measured \\
+OpenFOAM, same array & \CrossRatioFineBlended{} to \CrossRatioFineCentral{} times our rise, depending on its momentum scheme \\
+Published steady simulations of chiller compounds & our rise is \CompoundRatio{} times theirs in the median \\
+Fast model on unseen simulations & error \ModelRmse{}\,K at a mean of \ModelMean{}\,K; target of 1.2\,K missed \\
+\bottomrule
+\end{tabular}
+
+For design discussions we suggest a range from half of the simulated rise to the full value. The ranking of options, which rests on paired simulations, is better founded than the values.
+
+\section{Three synthetic campuses}
+
+Totals and climates follow public statements. Everything else is assumed: compounds of 15 to 25\,kW/m\textsuperscript{2}, 60\,m wide, 27 to 126\,m long, on ground or roof.
+
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+ & Climate & Total & Median rise & IT power lost & same, half rise & Density at envelope \\
+ & & MW & K & percent & percent & kW/m\textsuperscript{2}, full / half rise \\
+\midrule
+R1 & Phoenix & 220 & \RiseOne{} & \LossOne{} (\LossOneLow{}--\LossOneHigh{}) & \HalfOne{} & \DensityOne{} / \DensityHalfOne{} \\
+R2 & Waco & 400 & \RiseTwo{} & \LossTwo{} (\LossTwoLow{}--\LossTwoHigh{}) & \HalfTwo{} & \DensityTwo{} / \DensityHalfTwo{} \\
+R3 & Springfield & 600 & \RiseThree{} & \LossThree{} (\LossThreeLow{}--\LossThreeHigh{}) & \HalfThree{} & \DensityThree{} / \DensityHalfThree{} \\
+\bottomrule
+\end{tabular}
+
+Values refer to the hottest 0.4 percent of hours at fixed site power. Losses assume that intake air never exceeds \EnvelopeC{}\,\textdegree C, the end of the chiller curves. In R1 most hot hours lie beyond that point, so the
+loss shown is a lower bound and the envelope is the real constraint.
+
+\section{Where the results apply}
+
+\textbf{Useful for} setting an intake allowance at concept stage; comparing yard shapes, gaps and intake heights; judging whether a chiller-free loop is plausible at a site; choosing which layouts deserve a detailed study.
+
+\textbf{Not a basis for} equipment selection, guarantees, or statements about neighborhoods. Simulated warming downwind of whole facilities disagrees with field data, and we make no claim there.
+
+\textbf{Check at a real site.}
+\begin{itemize}
+\item Intake opening, unit height, lane widths and screens as built, since height and lanes change the rise by a third to a half.
+\item Fan curves in cross wind. The simulations hold airflow fixed.
+\item Unit envelope and high-pressure trip settings from the manufacturer, in place of the public curve limit.
+\item Terrain, neighboring buildings and tanks, by site-specific simulation or a wind tunnel.
+\item Intake temperature by measurement.
+\end{itemize}
+
+\section{A measurement that would settle the scale}
+
+Ten shielded sensors at intakes from the upwind to the downwind edge of one yard, one sensor in undisturbed air, wind speed and direction, and plant power, logged every minute for a few hot weeks. The results above predict a rise that
+barely changes between 3 and 8\,m/s, is lowest within 10\,m of the upwind edge and flattens 40 to 60\,m downwind of it.
+
+\section{Software}
+
+\texttt{drywake} evaluates one yard, a campus or a twenty-year weather record in seconds, and \texttt{ventles} runs the simulations on one processor core. Both are open source. Their guides, the validation report and all
+simulation summaries are in the repository.
+\end{document}

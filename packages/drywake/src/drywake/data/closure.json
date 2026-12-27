@@ -5232,9 +5232,9 @@
    ]
   ],
   "residual_sd_ln": 0.06734238675070074,
+  "heldout_rms_ln": 0.5254679158768828,
   "worst_sd_ln": 0.3102324493748154,
-  "training_runs": 134,
-  "heldout_rms_ln": 0.5255
+  "training_runs": 134
  },
  "wake": {
   "median": {

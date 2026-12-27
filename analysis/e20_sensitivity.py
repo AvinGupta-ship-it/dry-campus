@@ -15,12 +15,12 @@ from SALib.sample import morris as morris_sample
 from SALib.sample import sobol as sobol_sample
 
 from common import save_json
-from consequences import climate, compound, residual_sd
+from consequences import climate, compound, prediction_sd
 
 SEED = 20
 FACTORS = {
     "heat density": (15e3, 25e3), "length": (27.0, 126.0), "width": (30.0, 120.0), "roof mounting": (0.0, 1.0), "lane width": (3.0, 9.0),
-    "air-side rise": (8.0, 12.5), "rated COP": (2.75, 4.1), "water temperature": (12.0, 22.0), "curve slope": (0.9, 1.1), "wind factor": (0.7, 1.2),
+    "air-side rise": (8.0, 12.5), "rated COP": (2.75, 4.4), "water temperature": (12.0, 22.0), "curve slope": (0.9, 1.1), "wind factor": (0.7, 1.2),
     "temperature offset": (-1.0, 1.0), "closure constants": (0.0, 1.0), "model error": (-1.645, 1.645), "hot hour": (0.0, 1.0),
 }  # fmt: skip
 
@@ -28,7 +28,7 @@ FACTORS = {
 def evaluate(x: np.ndarray, hot: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     stored = closure_samples()
     order = np.argsort([float(mean_rise(compound(20e3), 5.0, k)) for k in stored])
-    sd = np.hypot(residual_sd(), 0.08)
+    sd = prediction_sd()
     rise, loss = np.empty(len(x)), np.empty(len(x))
     site = Site(400e6)
     for i, r in enumerate(x):

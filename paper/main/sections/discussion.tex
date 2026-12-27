@@ -1,0 +1,40 @@
+\section{Discussion}
+
+A dry-cooled plant sets the temperature of its own air. In the simulated compounds the mean intake rise at practical heat density is 10 to 20\,K, which is as large as the temperature difference
+that the units themselves impose on the air. The exact size is uncertain by about a factor of two. Four findings do not depend on that factor.
+
+First, the wind hardly matters for design. At heat densities from 11\,kW\,m$^{-2}$ the rise is within 20 percent of its maximum from 2 to 10\,m\,s$^{-1}$, so nearly every hot hour is close to the worst hour. A design study can use one wind
+speed, about 5\,m\,s$^{-1}$, instead of a wind record.
+
+Second, size saturates. Beyond about 100\,m the rise no longer grows, because each part of a large array exchanges air with the space above it. Extrapolating a linear fit from short compounds
+overstates the rise of long ones by a factor of two to three. The part of an array that stays cool is its edge, about 10\,m on the upwind side and 18\,m on the flanks.
+
+Third, geometry is a stronger lever than heat density. Doubling the height of the intake opening from 2 to 4\,m halves the rise. Halving the heat density lowers it by about 30 percent. Splitting a
+block in two gives several kelvin, and most of that is reached at a gap of six block heights.
+
+Fourth, the temperature near a data center is poor evidence for its heat. Simulated warming saturates and then falls as heat release grows, and three field traverses measured more warming than the
+simulations produce even with buoyancy removed.
+
+\subsection{Implications}
+
+For compressor plants the binding limit in hot climates is the operating envelope of the chiller. A site that is planned with an ambient design temperature and a small allowance can lose its cooling
+in the hours that matter, well before its electrical supply is used up. For chiller-free plants the effect is larger still. Coolant at 45\,\textdegree C is often proposed as warm enough to abandon
+chillers. That holds for undisturbed air in mild climates, and in our results it stops holding when the coolers stand in a dense yard. The remedy is space, intake height and separation, and not a
+higher coolant temperature alone.
+
+\subsection{Limits}
+
+The magnitudes need measurement. The solver keeps plumes too low in a crossflow and brings more discharge back to intakes than two wind tunnels show. A second code gives a rise that is about a quarter
+lower with matching numerics. No published measurement of intake temperature inside a data center campus was found, so the absolute rise has no direct test. The units are idealized: airflow is
+fixed, fans do not lose flow in cross wind, and strips stand for pairs of chillers, which changes the mean rise by \PitchRatio{} against strips of half the width. Terrain, tall neighbors, stable night air and
+gusts are left out. The reduced model misses its accuracy target on unseen arrays and should be used for screening.
+
+Of the \HypothesisCount{} hypotheses tested, \HypothesisSupported{} were supported, \HypothesisContradicted{} contradicted and \HypothesisOpen{} left undecided by rules fixed in advance
+(Supplementary Table~\ref{tab:hypotheses}). The two-thirds growth law, the one-third power law of the worst wind, the special role of hot hours and the existence of layouts that favor merging did
+not hold as we had stated them.
+
+\subsection{What would settle the magnitude}
+
+Ten temperature sensors at the intakes of one compound and one in undisturbed air upwind, logged with wind speed for a few hot weeks, would fix the scale of every number in this paper. The
+prediction to test is specific. The rise should be nearly constant with wind speed between 3 and 8\,m\,s$^{-1}$, should be lowest within 10\,m of the upwind edge, and should reach a plateau about 40 to 60\,m
+downwind of it.

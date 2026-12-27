@@ -1,0 +1,117 @@
+{
+ "case_id": "V3_fine_F0.01",
+ "campaign": "V",
+ "split": "validation",
+ "case": {
+  "name": "V3_fine_F0.01",
+  "grid": {
+   "length_m": 300.0,
+   "width_m": 120.0,
+   "height_m": 120.0,
+   "dx_m": 0.625,
+   "dz_m": 0.5,
+   "z_uniform_m": 15.0,
+   "stretch": 1.07,
+   "dz_max_m": 12.0
+  },
+  "wind_m_s": 5.0,
+  "roughness_m": 0.04,
+  "temperature_k": 313.0,
+  "buildings": [
+   {
+    "x_m": 60.0,
+    "y_m": 60.0,
+    "length_m": 10.0,
+    "width_m": 20.0,
+    "height_m": 10.0,
+    "angle_deg": 0.0
+   }
+  ],
+  "arrays": [],
+  "releases": [
+   {
+    "building": 0,
+    "heat_w": 2774040.724095262,
+    "roof": true,
+    "walls": true
+   }
+  ],
+  "receptors": [
+   {
+    "name": "x1.2",
+    "x_m": 77.0,
+    "y_m": 60.0,
+    "width_m": 4.0,
+    "z_m": 0.4
+   },
+   {
+    "name": "x3",
+    "x_m": 95.0,
+    "y_m": 60.0,
+    "width_m": 4.0,
+    "z_m": 0.4
+   },
+   {
+    "name": "x6",
+    "x_m": 125.0,
+    "y_m": 60.0,
+    "width_m": 4.0,
+    "z_m": 0.4
+   },
+   {
+    "name": "x12",
+    "x_m": 185.0,
+    "y_m": 60.0,
+    "width_m": 4.0,
+    "z_m": 0.4
+   }
+  ],
+  "buoyancy": true,
+  "closure": "amd",
+  "scalar_scheme": "koren",
+  "prandtl_t": 0.5,
+  "courant": 1.3,
+  "spin_s": 60.0,
+  "average_s": 90.0,
+  "fringe_fraction": 0.2,
+  "surface_heat_flux_w_m2": 0.0,
+  "mixed_layer_m": 1000.0,
+  "inflow": "turbulent",
+  "seed": 1,
+  "campaign": "V",
+  "split": "validation"
+ },
+ "case_sha256": "47b24e6e30c8e326a7eb6344231ff288ff159d1eaeb3f905970a0548e24efaa6",
+ "theta_mean_k": [],
+ "theta_worst_k": [],
+ "theta_mean_se_k": [],
+ "receptor_k": {
+  "x1.2": 2.594488708774826,
+  "x3": 1.824543485856795,
+  "x6": 1.1991091366383402,
+  "x12": 0.8022373803242268
+ },
+ "receptor_se_k": {
+  "x1.2": 0.14640863778161206,
+  "x3": 0.16930538226957786,
+  "x6": 0.04936985228962366,
+  "x12": 0.05418948520555692
+ },
+ "heat_closure": 1.0002580560270464,
+ "inflow_theta_k": 3.351279092436834e-08,
+ "wind_10m_m_s": 4.981957427691806,
+ "diagnostics": {
+  "averaged_time": 89.95099098299107,
+  "dt_mean": 0.05919494869810576,
+  "max_divergence": 4.683453425968764e-06,
+  "solid_leak": 0.0009968685744036192,
+  "wall_seconds": 3141.285184760003,
+  "steps": 2534.0,
+  "limited_fraction": 6.288484546673181e-08,
+  "cells": 6451200.0,
+  "sponge_fraction": 3.878995193748142e-23
+ },
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "profile_artifact": "V3_fine_F0.01.npz",
+ "profile_sha256": "8028bbf0a7052b739a0c23b2b25c49db30657eee359875b75d2535e9158631b4"
+}

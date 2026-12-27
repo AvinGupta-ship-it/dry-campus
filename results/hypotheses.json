@@ -1,0 +1,56 @@
+{
+ "H1a": {
+  "estimate": "n = 0.46 (0.34 to 0.59)",
+  "criterion": "95% interval inside 0.57 to 0.77",
+  "verdict": "undecided"
+ },
+ "H1b": {
+  "estimate": "p = -0.16 (-0.47 to 0.20)",
+  "criterion": "95% interval contains 1/3, half-width at most 0.12",
+  "verdict": "contradicted"
+ },
+ "H1c": {
+  "estimate": "fewer than two heat densities at low ventilation number; 0.44 at Fr = 4.2",
+  "criterion": "n above 0.77 for ventilation numbers up to 3 and at most 0.35 for Froude numbers from 2",
+  "verdict": "contradicted",
+  "parts": {
+   "side_supply": false,
+   "momentum": false
+  }
+ },
+ "H2": {
+  "estimate": "10 m/s: 0.46 (0.39 to 0.54); 4 m/s: 0.43 (0.36 to 0.51); 7 m/s: 0.42 (0.36 to 0.50)",
+  "criterion": "rise at 200 m below 0.6 of the linear extrapolation, 95% bound",
+  "verdict": "supported"
+ },
+ "H3": {
+  "estimate": "simulated -0.21, wind tunnel -0.31",
+  "criterion": "elasticity at most 0.25 for F** from 0.05, in both",
+  "verdict": "supported"
+ },
+ "H4": {
+  "estimate": "above 1.1 in 0 of 9 climates at 10 kW/m2 and 0 of 9 at 20 kW/m2",
+  "criterion": "lower 95% bound above 1.1 in at least 6 of 9 climates",
+  "verdict": "undecided"
+ },
+ "H5": {
+  "estimate": "R1: 4.7% (3.4 to 5.9); R2: 7.2% (3.1 to 9.4); R3: 7.9% (2.5 to 12.0)",
+  "criterion": "lower 90% bound of the median loss at least 2% in two of three cases",
+  "verdict": "supported"
+ },
+ "H6": {
+  "estimate": "4.6 to 51.3; bound met in 20 of 21",
+  "criterion": "lower 95% bound of the leverage at least 5 wherever the limit is exceeded for 10 hours a year",
+  "verdict": "undecided"
+ },
+ "H7": {
+  "estimate": "0 points favor merging and 420 favor separation, of 420",
+  "criterion": "both signs occur by at least 0.5 K with 90% intervals that exclude zero",
+  "verdict": "contradicted"
+ },
+ "H8": {
+  "estimate": "{\"a\": {\"fragmented\": \"contributory\", \"full\": \"contributory\", \"neutral\": \"insufficient\", \"passive\": \"contributory\"}, \"b\": {\"fragmented\": \"contributory\", \"full\": \"insufficient\", \"neutral\": \"contributory\", \"passive\": \"sufficient\"}, \"e\": {\"fragmented\": \"insufficient\", \"full\": \"insufficient\", \"neutral\": \"insufficient\", \"passive\": \"insufficient\"}}",
+  "criterion": "exploratory",
+  "verdict": "reported"
+ }
+}

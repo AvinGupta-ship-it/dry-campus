@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 
 import numpy as np
+from drywake.plant import AirCooledChiller
 
 from common import RESULTS, ROOT, TABLES
 from les_table import load
@@ -14,10 +15,17 @@ def read(name: str) -> dict:
     return json.loads((RESULTS / f"{name}.json").read_text())
 
 
+SELECTIONS = ((250, 54), (750, 171), (1500, 445), (264, 85), (762, 236), (1519, 459))
+"""Cooling capacity and input power (kW) of six chiller selections at 40 °C air and 17 °C water, Watson and de Charentenay (2019)."""
+
+
 def escape(text: str) -> str:
-    return (
-        text.replace("%", "\\%").replace("&", "\\&").replace("F**", "$F_{**}$").replace("_", "\\_") if "$" not in text else text
-    ).replace("m2", "m$^2$")
+    return text.replace("%", "\\%").replace("&", "\\&").replace("_", "\\_").replace("F**", "$F_{**}$").replace("m2", "m$^2$")
+
+
+def rated_cop() -> list[float]:
+    """Coefficient of performance at the rating point that reproduces each selection through the published curve."""
+    return [float(q / p * AirCooledChiller(1e6, 1.0, 17.0, pump_fraction=0.0).specific_power(313.15)) for q, p in SELECTIONS]
 
 
 def tabular(columns: str, header: list[str], rows: list[list[str]], name: str) -> None:
@@ -49,6 +57,9 @@ def validation_rows() -> list[dict[str, str]]:
         "1.8",
         min(low, e01["order"]["scalar"]) >= 1.8,
     )
+    cop = rated_cop()
+    add("component", "chiller selections", "Watson and de Charentenay", f"rated COP {min(cop):.2f} to {max(cop):.2f}", "inside the sampled range 2.75 to 4.4",
+        min(cop) >= 2.75 and max(cop) <= 4.4)  # fmt: skip
     s = e01["surface_layer"]["amd_z0_0.1"]
     ok = abs(s["shear_mean"] - 1) <= 0.15
     add("verification", "surface layer", "logarithmic law", f"shear {s['shear_mean']:.2f} (range {s['shear_min']:.2f} to {s['shear_max']:.2f})", "1 within 15% at every height",
@@ -61,7 +72,7 @@ def validation_rows() -> list[dict[str, str]]:
         r = c["ventles_k"] / c["openfoam_k"]
         add(
             "verification",
-            f"second code, {c['heat_kw_m2']:g} kW/m2, {c['wind_m_s']:g} m/s, {c['dx_m']:g} m grid",
+            f"second code, {c['scheme']} scheme, {c['dx_m']:g} m grid",
             "OpenFOAM",
             f"ratio {r:.2f}",
             "within 15%",
@@ -134,10 +145,11 @@ def main() -> None:
     p = read("e16")["posterior"]
     symbol = {"wind": "$c_1$, wind mixing", "venting": "$c_2$, buoyant venting", "discharge": "$c_3$, discharge momentum", "capture": "$c_4$, capture by wind",
               "side": "$c_5$, side supply", "sheltering": "$\\ell_s$ over lane width", "aligned": "factor on $\\ell_s$, wind along lanes",
-              "pitch_m": "$\\ell_m$ (m), if constant", "roof": "factor on wind supply, roofs", "scatter": "residual scatter of $\\ln\\bar\\theta$"}  # fmt: skip
+              "pitch_m": "$\\ell_m$ (m), set",
+              "fetch_m": "$\\ell_f$ (m)", "edge_m": "$\\ell_y$ (m)", "roof": "factor on wind supply, roofs", "scatter": "residual scatter of $\\ln\\bar\\theta$"}  # fmt: skip
     tabular("@{}lcccc@{}", ["Constant", "Median", "95\\% interval", "Profile interval", "Identified"],
             [[symbol[k], f"{v['median']:.3g}", f"{v['low']:.3g}--{v['high']:.3g}", f"{v['profile_low']:.3g}--{v['profile_high']:.3g}", "yes" if v["identified"] else "no"]
-             for k, v in p.items()], "posterior")  # fmt: skip
+             for k, v in p.items() if k != "pitch_m"], "posterior")  # fmt: skip
     t = load().sort_values("name")
     lines = ["\\begin{longtable}{@{}lrrrrrrrrr@{}}", "\\toprule", "Run & $q$ & $U$ & $L$ & $W$ & $\\Delta T_0$ & lane & height & $\\bar\\theta$ & s.e. \\\\",
              "\\midrule", "\\endhead"]  # fmt: skip

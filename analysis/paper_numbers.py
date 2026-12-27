@@ -83,6 +83,9 @@ def collect() -> dict[str, str]:
             put(f"{name}Fac", fmt(100 * s["fac2"], 0))
             put(f"{name}Bias", fmt(np.exp(s["mean_log_bias"]), 2))
             put(f"{name}N", s["n"])
+    fine, short = (json.loads((RESULTS / "les" / f"V3_{k}_F0.01.json").read_text())["receptor_k"] for k in ("fine", "short"))
+    put("TunnelFineNear", fmt(100 * (fine["x1.2"] / short["x1.2"] - 1), 0))
+    put("TunnelFineFar", fmt(100 * (fine["x12"] / short["x12"] - 1), 0))
     w = e04["worst_ratio"]
     put("LambdaSim", fmt(w["simulated_x1.2"], 2))
     put("LambdaObs", fmt(w["measured_x1.2"], 2))
@@ -158,6 +161,25 @@ def collect() -> dict[str, str]:
         put(f"Lift{tag}", fmt(c["constants"]["lift"], 1))
         put(f"WakeRms{tag}", fmt(c["rms_ln"], 2))
         put(f"WakeRmsPublished{tag}", fmt(c["rms_ln_published"], 2))
+    rows = {r["name"]: r for r in e13["superposition_ground_constants"]["runs"]}
+    extra = lambda s: [rows[f"E14_line2_S{s}_q15_U{u}"]["extra"][1] for u in (4, 8)]
+    put("CloseExtraMin", fmt(min(extra(2))))
+    put("CloseExtraMax", fmt(max(extra(2))))
+    put("WideExtraMin", fmt(min(extra(6) + extra(12))))
+    put("WideExtraMax", fmt(max(extra(6) + extra(12))))
+    gain = [rows[f"E14_merged2_q15_U{u}"]["rise"][0] - np.mean(rows[f"E14_line2_S{s}_q15_U{u}"]["rise"]) for u in (4, 8) for s in (2, 6, 12)]
+    put("MergeMin", fmt(min(gain)))
+    put("MergeMax", fmt(max(gain)))
+    errors = e13["superposition_roof_constants"]
+    put("PooledTrain", fmt(errors["train"]["pooled"]))
+    put("PooledTest", fmt(errors["heldout"]["pooled"]))
+    put("NoInteractionTest", fmt(errors["heldout"]["no_interaction"]))
+    down = t.set_index("name")
+    for u, tag in ((4, "Light"), (11, "Strong")):
+        a, b = (down.loc[f"E13_q{q}_U{u}"] for q in (4, 32))
+        column = "r_x4_z2" if "r_x4_z2" in down.columns else next(c for c in down.columns if c.startswith("r_") and c.endswith("_z2") and "4" in c)
+        put(f"Down{tag}Low", fmt(a[column]))
+        put(f"Down{tag}High", fmt(b[column]))
     # field
     for tag, s in e15["traverses"].items():
         put(f"Field{tag.upper()}Observed", fmt(s["observed_k"]))
@@ -175,6 +197,13 @@ def collect() -> dict[str, str]:
     put("BaselineBest", fmt(min(others.values())))
     put("BaselineBestName", min(others, key=lambda k: others[k]).split(" ", 1)[1])
     put("RegressionRmse", fmt(ev["baselines"]["power-law regression"]["rmse_k"]))
+    put("LearnedRmse", fmt(ev["learned_correction"]["rmse_k"]))
+    put("ModelLn", fmt(ev["model"]["rms_ln"], 2))
+    put("FetchLength", fmt(e16["posterior"]["fetch_m"]["median"], 0))
+    put("EdgeLength", fmt(e16["posterior"]["edge_m"]["median"], 0))
+    put("BaselineShare", fmt(100 * ev["model"]["rmse_k"] / min(others.values()), 0))
+    base_runs = arrays[arrays.name.str.match(r"E08_q") & arrays.buoyancy]
+    put("WorstOverMean", fmt(float((base_runs.worst / base_runs.theta).median())))
     put("WorstFactor", fmt(e16["worst_ratio"]["factor"], 2))
     put(
         "SelectedDepth",
@@ -198,6 +227,24 @@ def collect() -> dict[str, str]:
         put(f"Rise{n}High", fmt(c["rise_t996_k"]["p95"]))
         put(f"Lost{n}", fmt(c["mw_lost_t996"]["median"], 0))
         put(f"Beyond{n}", fmt(100 * c["share_beyond_curves"]["median"], 0))
+        put(f"Half{n}", fmt(100 * c["loss_t996_half_rise"]["median"]))
+        put(f"Half{n}Low", fmt(100 * c["loss_t996_half_rise"]["p5"]))
+        put(f"BeyondHalf{n}", fmt(100 * c["share_beyond_curves_half_rise"]["median"], 0))
+        limit = e18["envelope"][key]
+        put(f"Margin{n}", fmt(limit["margin_k"]))
+        put(f"Density{n}", fmt(limit["density_w_m2_factor_1"] / 1e3, 0))
+        half = limit["density_w_m2_factor_0.5"]
+        put(f"DensityHalf{n}", "above 40" if half is None else fmt(half / 1e3, 0))
+    put("EnvelopeC", fmt(e18["envelope"]["R1"]["limit_c"]))
+    for name in ("Waco", "Springfield"):
+        put(f"Hours{name}", fmt(e19["leverage"][f"{name}_45"]["hours_without_rise"], 0))
+        for q, tag in ((5, "Five"), (20, "Twenty")):
+            h = e19["hours"][f"{name}_45_q{q}"]
+            put(f"Hours{name}{tag}", fmt(h["hours"], 0))
+    limits = [v for k, v in e19["density_limit"].items() if k.endswith("_a100") and v["hours_without_rise"] <= 100]
+    put("LimitCount", sum(v["feasible"] for v in limits))
+    put("LimitCases", len(limits))
+    put("LimitMax", fmt(max(v["q_max"] for v in limits if v["feasible"]) / 1e3, 0))
     lev = [v for v in e19["leverage"].values() if "leverage" in v]
     put("LeverageMin", fmt(min(v["leverage"] for v in lev)))
     put("LeverageMax", fmt(max(v["leverage"] for v in lev)))
@@ -206,6 +253,13 @@ def collect() -> dict[str, str]:
     put("ConsolidationFavored", e21["H7"]["favors_consolidation"])
     put("DispersionFavored", e21["H7"]["favors_dispersion"])
     put("LayoutPoints", e21["H7"]["points"])
+    verdicts = [v["verdict"] for k, v in read("hypotheses").items() if k != "H8"]
+    words = ("none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+    put("HypothesisCount", words[len(verdicts)])
+    put("HypothesisSupported", words[verdicts.count("supported")])
+    put("HypothesisContradicted", words[verdicts.count("contradicted")])
+    put("HypothesisOpen", words[len(verdicts) - verdicts.count("supported") - verdicts.count("contradicted")])
+    put("CrossMet", "yes" if abs(1 / next(c["openfoam_k"] / c["ventles_k"] for c in e05["cross_code"] if c["scheme"] == "central" and c["dx_m"] < 1.5) - 1) <= 0.15 else "no")
     put("Isolated", fmt(e22["controls"]["iii_isolated_unit"]["rise_k"], 2))
     return out
 

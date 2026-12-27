@@ -1,0 +1,1469 @@
+{
+ "leverage": {
+  "Phoenix_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 3191.928237947857,
+   "hazard_per_k": 0.0979306207313427,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 4.559953612442558,
+   "leverage_low": 4.1983573832980525,
+   "leverage_high": 4.95633057018987
+  },
+  "Phoenix_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 1731.1070660441692,
+   "hazard_per_k": 0.18308119575955467,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 7.3180323100925,
+   "leverage_low": 6.980617802436845,
+   "leverage_high": 7.644999882445464
+  },
+  "Phoenix_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 586.8627183549283,
+   "hazard_per_k": 0.3430661414508219,
+   "chiller_sensitivity_per_k": 0.027133456490781745,
+   "leverage": 12.643657897672359,
+   "leverage_low": 11.67644649828052,
+   "leverage_high": 13.671887570550133
+  },
+  "Waco_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 1518.5262015046467,
+   "hazard_per_k": 0.18864448203472198,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 8.78387250992146,
+   "leverage_low": 8.362730417014458,
+   "leverage_high": 9.289784421714936
+  },
+  "Waco_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 484.60630771500223,
+   "hazard_per_k": 0.35705732874996876,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 14.272121489632699,
+   "leverage_low": 12.501268139762999,
+   "leverage_high": 16.589420072181802
+  },
+  "Waco_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 30.931216993656882,
+   "hazard_per_k": 0.9918183745873215,
+   "chiller_sensitivity_per_k": 0.027133456490781745,
+   "leverage": 36.55333683433511,
+   "leverage_low": 30.16884200268118,
+   "leverage_high": 53.23200866939877
+  },
+  "Springfield_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 441.3328438340715,
+   "hazard_per_k": 0.3886193804985214,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 18.095324370820265,
+   "leverage_low": 16.250184592509424,
+   "leverage_high": 20.154745684528514
+  },
+  "Springfield_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 27.238953959657426,
+   "hazard_per_k": 0.8075198889302845,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 32.27779135763988,
+   "leverage_low": 22.64825365550961,
+   "leverage_high": 53.364329502889596
+  },
+  "Springfield_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 0.15447421905287764
+  },
+  "Dallas Fort Worth_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 1600.1363726392563,
+   "hazard_per_k": 0.20834810328674574,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 9.701334262286418,
+   "leverage_low": 9.12452488272793,
+   "leverage_high": 10.284143655257237
+  },
+  "Dallas Fort Worth_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 454.27838426675675,
+   "hazard_per_k": 0.4165578452578825,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 16.65044713069942,
+   "leverage_low": 14.382659793091367,
+   "leverage_high": 19.41423041120889
+  },
+  "Dallas Fort Worth_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 29.771166594820052,
+   "hazard_per_k": 0.8842614893018784,
+   "chiller_sensitivity_per_k": 0.027133456490781745,
+   "leverage": 32.58934185559054,
+   "leverage_low": 26.188324202211664,
+   "leverage_high": 47.02851505199857
+  },
+  "San Antonio_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 1508.0588344814746,
+   "hazard_per_k": 0.215567469955127,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 10.03749037845506,
+   "leverage_low": 9.472266756478817,
+   "leverage_high": 10.625294068904678
+  },
+  "San Antonio_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 418.1231846955874,
+   "hazard_per_k": 0.40627531678120726,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 16.239438914866152,
+   "leverage_low": 14.305758187789325,
+   "leverage_high": 18.690259610901
+  },
+  "San Antonio_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 10.098608266617017,
+   "hazard_per_k": 1.3915994133495837,
+   "chiller_sensitivity_per_k": 0.027133456490781745,
+   "leverage": 51.2872148751989,
+   "leverage_low": 41.94690234130895,
+   "leverage_high": 66.7453065483309
+  },
+  "Washington Dulles_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 470.3958597577295,
+   "hazard_per_k": 0.3540367990347012,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 16.485052056646463,
+   "leverage_low": 15.313857742844188,
+   "leverage_high": 18.05067324181939
+  },
+  "Washington Dulles_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 37.486821741508315,
+   "hazard_per_k": 0.8606112189040878,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 34.39993211885893,
+   "leverage_low": 29.11752103733681,
+   "leverage_high": 42.34276957271834
+  },
+  "Washington Dulles_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 0.051002478559875254
+  },
+  "Chicago O'Hare_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 283.1361087194285,
+   "hazard_per_k": 0.4393817905515055,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 20.458979715479096,
+   "leverage_low": 18.837652723377865,
+   "leverage_high": 22.56252027201881
+  },
+  "Chicago O'Hare_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 14.840167081655924,
+   "hazard_per_k": 0.931898629540146,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 37.24939774624453,
+   "leverage_low": 27.023790115628955,
+   "leverage_high": 55.99213219851078
+  },
+  "Chicago O'Hare_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 0.10199427547529843
+  },
+  "Omaha_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 505.5768463538183,
+   "hazard_per_k": 0.3337958693909386,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 15.542571558116027,
+   "leverage_low": 14.20788856104322,
+   "leverage_high": 17.015014995413082
+  },
+  "Omaha_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 64.43976341547105,
+   "hazard_per_k": 0.6371645458090087,
+   "chiller_sensitivity_per_k": 0.025017817358781315,
+   "leverage": 25.46843062571813,
+   "leverage_low": 21.464116062840734,
+   "leverage_high": 30.33118961260767
+  },
+  "Omaha_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 1.2745206371730824
+  },
+  "Columbus_35": {
+   "limit_c": 29.0,
+   "hours_without_rise": 329.713963584376,
+   "hazard_per_k": 0.4624261470338238,
+   "chiller_sensitivity_per_k": 0.021476231789754052,
+   "leverage": 21.53199646757582,
+   "leverage_low": 19.39857033069947,
+   "leverage_high": 23.803660182156626
+  },
+  "Columbus_40": {
+   "limit_c": 34.0,
+   "hours_without_rise": 8.864374175476117
+  },
+  "Columbus_45": {
+   "limit_c": 39.0,
+   "hours_without_rise": 0.0
+  }
+ },
+ "hours": {
+  "Phoenix_35_q5": {
+   "hours": 5071.258248963961,
+   "low": 3988.239532077847,
+   "high": 7072.686974767875,
+   "factor": 1.5887757715456523
+  },
+  "Phoenix_35_q10": {
+   "hours": 6011.842941824476,
+   "low": 4333.28323453811,
+   "high": 8444.26526255049,
+   "factor": 1.8834517864003073
+  },
+  "Phoenix_35_q20": {
+   "hours": 7092.475580968368,
+   "low": 4724.548890520904,
+   "high": 8762.78364895347,
+   "factor": 2.222003457548982
+  },
+  "Phoenix_40_q5": {
+   "hours": 3747.8792425116717,
+   "low": 2573.9162199024286,
+   "high": 5741.3858836489535,
+   "factor": 2.1650187420678257
+  },
+  "Phoenix_40_q10": {
+   "hours": 4676.81456224099,
+   "low": 2953.2719246708284,
+   "high": 7618.554629386769,
+   "factor": 2.7016321832295387
+  },
+  "Phoenix_40_q20": {
+   "hours": 5764.242669044746,
+   "low": 3383.189996327965,
+   "high": 8694.20051933064,
+   "factor": 3.329801363596116
+  },
+  "Phoenix_45_q5": {
+   "hours": 2320.7288464564863,
+   "low": 1185.8116613334732,
+   "high": 4421.128704820856,
+   "factor": 3.9544663068082886
+  },
+  "Phoenix_45_q10": {
+   "hours": 3341.2241514976654,
+   "low": 1519.0373813145884,
+   "high": 6397.989004878559,
+   "factor": 5.69336583667073
+  },
+  "Phoenix_45_q20": {
+   "hours": 4436.520694539159,
+   "low": 1939.8658763048838,
+   "high": 8302.664066516287,
+   "factor": 7.55972488246561
+  },
+  "Waco_35_q5": {
+   "hours": 3944.764655553917,
+   "low": 2378.041617937749,
+   "high": 6105.356714559669,
+   "factor": 2.5977587029089175
+  },
+  "Waco_35_q10": {
+   "hours": 5207.358312435462,
+   "low": 2979.7365475733886,
+   "high": 7651.66411447116,
+   "factor": 3.4292186116220447
+  },
+  "Waco_35_q20": {
+   "hours": 6268.795609971972,
+   "low": 3589.772043664257,
+   "high": 8601.00161262723,
+   "factor": 4.128210368553717
+  },
+  "Waco_40_q5": {
+   "hours": 2092.512346953828,
+   "low": 1002.4766048089689,
+   "high": 4730.515843634755,
+   "factor": 4.317963496637848
+  },
+  "Waco_40_q10": {
+   "hours": 3547.158861188966,
+   "low": 1349.2243404631952,
+   "high": 6748.10792093229,
+   "factor": 7.31967125627068
+  },
+  "Waco_40_q20": {
+   "hours": 5014.01234400354,
+   "low": 1796.113184245464,
+   "high": 8229.400282047498,
+   "factor": 10.346568470487778
+  },
+  "Waco_45_q5": {
+   "hours": 840.2635786989232,
+   "low": 201.40205044991887,
+   "high": 2999.937528839061,
+   "factor": 27.165551839464886
+  },
+  "Waco_45_q10": {
+   "hours": 1804.6140964744063,
+   "low": 391.9342091753946,
+   "high": 5645.249689334709,
+   "factor": 58.34280936454849
+  },
+  "Waco_45_q20": {
+   "hours": 3318.485098097064,
+   "low": 658.824577076265,
+   "high": 7540.733287505531,
+   "factor": 107.28595317725751
+  },
+  "Springfield_35_q5": {
+   "hours": 2064.9083774861665,
+   "low": 980.3551837971829,
+   "high": 4008.8093754772617,
+   "factor": 4.678800606697001
+  },
+  "Springfield_35_q10": {
+   "hours": 3111.3167373503597,
+   "low": 1329.4154274503358,
+   "high": 5900.181415279424,
+   "factor": 7.049819157624547
+  },
+  "Springfield_35_q20": {
+   "hours": 4175.335158186581,
+   "low": 1733.9834071498221,
+   "high": 7850.59092703328,
+   "factor": 9.460739703651848
+  },
+  "Springfield_40_q5": {
+   "hours": 803.5748875130696,
+   "low": 180.1272376969256,
+   "high": 2748.8764517569102,
+   "factor": 29.50094517958412
+  },
+  "Springfield_40_q10": {
+   "hours": 1701.018608803938,
+   "low": 336.4577219487553,
+   "high": 4737.371582218253,
+   "factor": 62.44801512287335
+  },
+  "Springfield_40_q20": {
+   "hours": 2895.310287708086,
+   "low": 579.0054169946312,
+   "high": 6906.395583346059,
+   "factor": 106.29300567107751
+  },
+  "Springfield_45_q5": {
+   "hours": 122.49805570893199,
+   "low": 5.519878760822829,
+   "high": 1390.7983329613135,
+   "factor": null
+  },
+  "Springfield_45_q10": {
+   "hours": 577.115682381551,
+   "low": 16.665193665487955,
+   "high": 3482.631566828396,
+   "factor": null
+  },
+  "Springfield_45_q20": {
+   "hours": 1502.4162545082881,
+   "low": 55.654486554434285,
+   "high": 5779.524177347538,
+   "factor": null
+  },
+  "Dallas Fort Worth_35_q5": {
+   "hours": 3990.4086984888913,
+   "low": 2537.9868456618237,
+   "high": 6073.27202642402,
+   "factor": 2.4937928833572682
+  },
+  "Dallas Fort Worth_35_q10": {
+   "hours": 5192.132306509304,
+   "low": 3102.6560007456515,
+   "high": 7716.505098973564,
+   "factor": 3.2448061273336526
+  },
+  "Dallas Fort Worth_35_q20": {
+   "hours": 6277.375586909158,
+   "low": 3693.0621506215703,
+   "high": 8658.706349687176,
+   "factor": 3.923025370990904
+  },
+  "Dallas Fort Worth_40_q5": {
+   "hours": 2217.1603965933054,
+   "low": 1007.1846092903496,
+   "high": 4712.43353333877,
+   "factor": 4.880620503597123
+  },
+  "Dallas Fort Worth_40_q10": {
+   "hours": 3637.9037876757816,
+   "low": 1401.4866039076792,
+   "high": 6782.318573126258,
+   "factor": 8.008093525179858
+  },
+  "Dallas Fort Worth_40_q20": {
+   "hours": 5034.288951544314,
+   "low": 1904.029513229486,
+   "high": 8325.790151576935,
+   "factor": 11.081946942446043
+  },
+  "Dallas Fort Worth_45_q5": {
+   "hours": 827.7712015472265,
+   "low": 173.00979832461468,
+   "high": 3077.8509507054555,
+   "factor": 27.804459691252145
+  },
+  "Dallas Fort Worth_45_q10": {
+   "hours": 1906.1717095222007,
+   "low": 350.82741025969636,
+   "high": 5649.237164311261,
+   "factor": 64.02744425385936
+  },
+  "Dallas Fort Worth_45_q20": {
+   "hours": 3427.769395672892,
+   "low": 638.0170369679953,
+   "high": 7622.907206603673,
+   "factor": 115.13722126929675
+  },
+  "San Antonio_35_q5": {
+   "hours": 4556.869472630795,
+   "low": 2564.48291577453,
+   "high": 6754.400585901135,
+   "factor": 3.021678841991342
+  },
+  "San Antonio_35_q10": {
+   "hours": 5827.049979054179,
+   "low": 3383.561651112456,
+   "high": 8057.26386089648,
+   "factor": 3.8639407467532463
+  },
+  "San Antonio_35_q20": {
+   "hours": 6842.725155929995,
+   "low": 4103.885688186557,
+   "high": 8718.447285770806,
+   "factor": 4.537439123376624
+  },
+  "San Antonio_40_q5": {
+   "hours": 2207.4129584807297,
+   "low": 948.034902718302,
+   "high": 5448.778044707688,
+   "factor": 5.279336423517932
+  },
+  "San Antonio_40_q10": {
+   "hours": 4052.704105380749,
+   "low": 1318.416661818097,
+   "high": 7245.2388504235705,
+   "factor": 9.692607953159309
+  },
+  "San Antonio_40_q20": {
+   "hours": 5592.486850679576,
+   "low": 1794.7522028020853,
+   "high": 8483.950461389872,
+   "factor": 13.375213466699195
+  },
+  "San Antonio_45_q5": {
+   "hours": 778.7149041146901,
+   "low": 145.10373999255262,
+   "high": 3527.3699130748455,
+   "factor": 77.11111111111111
+  },
+  "San Antonio_45_q10": {
+   "hours": 1817.9024972072239,
+   "low": 322.3955187581456,
+   "high": 6205.296411864642,
+   "factor": 180.0151515151515
+  },
+  "San Antonio_45_q20": {
+   "hours": 3712.666623999255,
+   "low": 572.4610308834481,
+   "high": 7930.755840974677,
+   "factor": 367.64141414141415
+  },
+  "Washington Dulles_35_q5": {
+   "hours": 2095.436831632475,
+   "low": 975.8074711707413,
+   "high": 4229.648297590094,
+   "factor": 4.4546243087932345
+  },
+  "Washington Dulles_35_q10": {
+   "hours": 3222.0305805415596,
+   "low": 1299.050979787519,
+   "high": 6138.561414757321,
+   "factor": 6.849615092703025
+  },
+  "Washington Dulles_35_q20": {
+   "hours": 4353.928587220871,
+   "low": 1715.5142685921082,
+   "high": 8045.7302471578005,
+   "factor": 9.255882034045321
+  },
+  "Washington Dulles_40_q5": {
+   "hours": 806.2471810745081,
+   "low": 201.11807370515612,
+   "high": 2836.235082095023,
+   "factor": 21.507482993197282
+  },
+  "Washington Dulles_40_q10": {
+   "hours": 1651.86827559724,
+   "low": 363.82108055901415,
+   "high": 4887.825082909572,
+   "factor": 44.06530612244898
+  },
+  "Washington Dulles_40_q20": {
+   "hours": 2963.2950068073123,
+   "low": 587.8953698639702,
+   "high": 7117.431584765582,
+   "factor": 79.04897959183673
+  },
+  "Washington Dulles_45_q5": {
+   "hours": 142.5009250962915,
+   "low": 6.125397675041019,
+   "high": 1358.137351199134,
+   "factor": null
+  },
+  "Washington Dulles_45_q10": {
+   "hours": 579.9491837043416,
+   "low": 22.673151843792546,
+   "high": 3574.2842989631927,
+   "factor": null
+  },
+  "Washington Dulles_45_q20": {
+   "hours": 1422.051107206442,
+   "low": 68.39942399664872,
+   "high": 5944.662741892314,
+   "factor": null
+  },
+  "Chicago O'Hare_35_q5": {
+   "hours": 1734.6166430084006,
+   "low": 716.2242012426407,
+   "high": 3646.014863984362,
+   "factor": 6.126440922190202
+  },
+  "Chicago O'Hare_35_q10": {
+   "hours": 2775.774207060247,
+   "low": 1020.1824413003513,
+   "high": 5485.277633630418,
+   "factor": 9.803674351585014
+  },
+  "Chicago O'Hare_35_q20": {
+   "hours": 3769.249447327392,
+   "low": 1403.063851720848,
+   "high": 7701.052271193539,
+   "factor": 13.312500000000002
+  },
+  "Chicago O'Hare_40_q5": {
+   "hours": 585.1411584017872,
+   "low": 108.11138214692947,
+   "high": 2459.2553719777534,
+   "factor": 39.429553264604806
+  },
+  "Chicago O'Hare_40_q10": {
+   "hours": 1408.6429385893468,
+   "low": 221.34287692271892,
+   "high": 4310.030745468083,
+   "factor": 94.92096219931271
+  },
+  "Chicago O'Hare_40_q20": {
+   "hours": 2572.6526074511903,
+   "low": 403.6856927605706,
+   "high": 6594.447530426079,
+   "factor": 173.3573883161512
+  },
+  "Chicago O'Hare_45_q5": {
+   "hours": 70.98801573080772,
+   "low": 3.233218532566961,
+   "high": 1136.4839637679472,
+   "factor": null
+  },
+  "Chicago O'Hare_45_q10": {
+   "hours": 423.07225467153796,
+   "low": 9.462518907220813,
+   "high": 3174.6024224513053,
+   "factor": null
+  },
+  "Chicago O'Hare_45_q20": {
+   "hours": 1215.2107951504433,
+   "low": 34.53016196216229,
+   "high": 5347.526715030365,
+   "factor": null
+  },
+  "Omaha_35_q5": {
+   "hours": 2014.9151657196694,
+   "low": 1019.5451365827844,
+   "high": 3823.6995597480623,
+   "factor": 3.9853786427346978
+  },
+  "Omaha_35_q10": {
+   "hours": 3027.3433790644794,
+   "low": 1359.7860677999615,
+   "high": 5490.020585994521,
+   "factor": 5.98789956640113
+  },
+  "Omaha_35_q20": {
+   "hours": 3996.743775698326,
+   "low": 1744.0412947012742,
+   "high": 7408.83179758879,
+   "factor": 7.905314107088838
+  },
+  "Omaha_40_q5": {
+   "hours": 840.8777355813129,
+   "low": 228.0576247332027,
+   "high": 2663.253617684519,
+   "factor": 13.049050632911392
+  },
+  "Omaha_40_q10": {
+   "hours": 1717.5949914799328,
+   "low": 406.88306629368356,
+   "high": 4470.444860916445,
+   "factor": 26.654272151898734
+  },
+  "Omaha_40_q20": {
+   "hours": 2848.655585732813,
+   "low": 657.3900975300529,
+   "high": 6402.011475047541,
+   "factor": 44.20648734177215
+  },
+  "Omaha_45_q5": {
+   "hours": 156.10328764095914,
+   "low": 13.7597247989206,
+   "high": 1374.7591362454707,
+   "factor": 122.48
+  },
+  "Omaha_45_q10": {
+   "hours": 656.3781281441373,
+   "low": 43.593703873868115,
+   "high": 3386.5899620231803,
+   "factor": 514.9999999999999
+  },
+  "Omaha_45_q20": {
+   "hours": 1555.5779280824904,
+   "low": 111.21976888227186,
+   "high": 5396.35606436867,
+   "factor": 1220.52
+  },
+  "Columbus_35_q5": {
+   "hours": 1890.9136567307303,
+   "low": 809.3555707303465,
+   "high": 4010.6988318639615,
+   "factor": 5.735012360939432
+  },
+  "Columbus_35_q10": {
+   "hours": 2989.026216227211,
+   "low": 1128.8729567789667,
+   "high": 5879.874393993106,
+   "factor": 9.065512978986403
+  },
+  "Columbus_35_q20": {
+   "hours": 4126.62090207998,
+   "low": 1525.2123717810878,
+   "high": 7890.701636552778,
+   "factor": 12.515760197775032
+  },
+  "Columbus_40_q5": {
+   "hours": 651.4805572183252,
+   "low": 113.76456305319377,
+   "high": 2618.1565935758326,
+   "factor": 73.49425287356323
+  },
+  "Columbus_40_q10": {
+   "hours": 1478.5674235335825,
+   "low": 242.37950008426853,
+   "high": 4693.945943778367,
+   "factor": 166.79885057471265
+  },
+  "Columbus_40_q20": {
+   "hours": 2729.870633292458,
+   "low": 453.4458531170635,
+   "high": 6878.071701468596,
+   "factor": 307.9597701149425
+  },
+  "Columbus_45_q5": {
+   "hours": 69.38665302872684,
+   "low": 1.3576756998645894,
+   "high": 1195.3099128837846,
+   "factor": null
+  },
+  "Columbus_45_q10": {
+   "hours": 455.9039338869872,
+   "low": 5.119940256524999,
+   "high": 3361.0268107561487,
+   "factor": null
+  },
+  "Columbus_45_q20": {
+   "hours": 1266.8413369055438,
+   "low": 25.599701282624995,
+   "high": 5717.452567865215,
+   "factor": null
+  }
+ },
+ "density_limit": {
+  "Phoenix_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 3191.928237947857,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 3191.928237947857,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 3191.928237947857,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 3191.928237947857,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1731.1070660441692,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1731.1070660441692,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1731.1070660441692,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_40_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1731.1070660441692,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 586.8627183549283,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_45_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 586.8627183549283,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_45_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 586.8627183549283,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Phoenix_45_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 586.8627183549283,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1518.5262015046467,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1518.5262015046467,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1518.5262015046467,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1518.5262015046467,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 484.60630771500223,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 484.60630771500223,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 484.60630771500223,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_40_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 484.60630771500223,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 30.931216993656882,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_45_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 30.931216993656882,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_45_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 30.931216993656882,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Waco_45_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 30.931216993656882,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Springfield_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 441.3328438340715,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 441.3328438340715,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 441.3328438340715,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 441.3328438340715,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 27.238953959657426,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 27.238953959657426,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 27.238953959657426,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_40_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 27.238953959657426,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Springfield_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 0.15447421905287764,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Springfield_45_a1": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.15447421905287764,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Springfield_45_a10": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.15447421905287764,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Springfield_45_a100": {
+   "q_max": 4679.364481298399,
+   "feasible": true,
+   "hours_without_rise": 0.15447421905287764,
+   "low": 4259.465920479155,
+   "high": 4949.697153860652
+  },
+  "Dallas Fort Worth_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1600.1363726392563,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1600.1363726392563,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1600.1363726392563,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1600.1363726392563,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 454.27838426675675,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 454.27838426675675,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 454.27838426675675,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_40_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 454.27838426675675,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 29.771166594820052,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_45_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 29.771166594820052,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_45_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 29.771166594820052,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Dallas Fort Worth_45_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 29.771166594820052,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "San Antonio_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1508.0588344814746,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1508.0588344814746,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1508.0588344814746,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1508.0588344814746,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 418.1231846955874,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 418.1231846955874,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 418.1231846955874,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_40_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 418.1231846955874,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 10.098608266617017,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_45_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 10.098608266617017,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_45_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 10.098608266617017,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "San Antonio_45_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 10.098608266617017,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Washington Dulles_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 470.3958597577295,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 470.3958597577295,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 470.3958597577295,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 470.3958597577295,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 37.486821741508315,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 37.486821741508315,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 37.486821741508315,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_40_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 37.486821741508315,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Washington Dulles_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 0.051002478559875254,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Washington Dulles_45_a1": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.051002478559875254,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Washington Dulles_45_a10": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.051002478559875254,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Washington Dulles_45_a100": {
+   "q_max": 4296.877267139718,
+   "feasible": true,
+   "hours_without_rise": 0.051002478559875254,
+   "low": 3920.858541352094,
+   "high": 4598.008983435149
+  },
+  "Chicago O'Hare_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 283.1361087194285,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 283.1361087194285,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 283.1361087194285,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 283.1361087194285,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 14.840167081655924,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 14.840167081655924,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 14.840167081655924,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_40_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 14.840167081655924,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Chicago O'Hare_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 0.10199427547529843,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Chicago O'Hare_45_a1": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.10199427547529843,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Chicago O'Hare_45_a10": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.10199427547529843,
+   "low": 3000.0,
+   "high": 3247.669426733671
+  },
+  "Chicago O'Hare_45_a100": {
+   "q_max": 5510.115430067779,
+   "feasible": true,
+   "hours_without_rise": 0.10199427547529843,
+   "low": 5127.821530473008,
+   "high": 5871.737533955114
+  },
+  "Omaha_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 505.5768463538183,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 505.5768463538183,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 505.5768463538183,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 505.5768463538183,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 64.43976341547105,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 64.43976341547105,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_40_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 64.43976341547105,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_40_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 64.43976341547105,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Omaha_45_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1.2745206371730824,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_45_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 1.2745206371730824,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Omaha_45_a10": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 1.2745206371730824,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Omaha_45_a100": {
+   "q_max": 4145.527673904061,
+   "feasible": true,
+   "hours_without_rise": 1.2745206371730824,
+   "low": 3869.5153938956087,
+   "high": 4415.149801978821
+  },
+  "Columbus_35_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 329.713963584376,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Columbus_35_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 329.713963584376,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Columbus_35_a10": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 329.713963584376,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Columbus_35_a100": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 329.713963584376,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Columbus_40_a0": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 8.864374175476117,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Columbus_40_a1": {
+   "q_max": 0.0,
+   "feasible": false,
+   "hours_without_rise": 8.864374175476117,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "Columbus_40_a10": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 8.864374175476117,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Columbus_40_a100": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 8.864374175476117,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Columbus_45_a0": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.0,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Columbus_45_a1": {
+   "q_max": 3000.0,
+   "feasible": false,
+   "hours_without_rise": 0.0,
+   "low": 3000.0,
+   "high": 3000.0
+  },
+  "Columbus_45_a10": {
+   "q_max": 3137.7376862303163,
+   "feasible": true,
+   "hours_without_rise": 0.0,
+   "low": 3000.0,
+   "high": 3519.3655868819083
+  },
+  "Columbus_45_a100": {
+   "q_max": 5510.115430067779,
+   "feasible": true,
+   "hours_without_rise": 0.0,
+   "low": 5069.4317906022225,
+   "high": 5812.740366718781
+  }
+ },
+ "H6": {
+  "eligible": 21,
+  "low_bound_at_least_5": 20,
+  "upper_below_2": 0,
+  "hours_per_year": 8766.0
+ }
+}

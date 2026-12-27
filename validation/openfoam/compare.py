@@ -32,12 +32,14 @@ def main() -> None:
     parser.add_argument(
         "--scheme", default="blended", choices=("blended", "central"), help="momentum scheme of the OpenFOAM run"
     )
+    parser.add_argument("--start", type=float, help="start of the averaging window in s; default: the spin-up time of the case")
     options = parser.parse_args()
     case = Case.from_toml(options.case)
     path = ROOT / "results" / "cross_code.csv"
     table = pd.read_csv(path) if path.exists() else pd.DataFrame({"case": [], "scheme": []})
     series = intake_series(options.openfoam)
-    window = series[series[:, 0] >= case.spin_time, 1] - case.temperature_k
+    start = case.spin_time if options.start is None else options.start
+    window = series[series[:, 0] >= start, 1] - case.temperature_k
     row = {
         "case": case.name,
         "scheme": options.scheme,

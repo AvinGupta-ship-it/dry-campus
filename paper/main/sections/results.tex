@@ -37,7 +37,7 @@ simulated. (d) The same response scaled for fixed heat, whose maximum marks the 
 
 \subsection{A broad worst wind and a slow growth with heat density}
 
-In calm air the discharge rises away and in strong wind it is diluted. The largest intake rise occurs between, at \WindMin{} to \WindMax{}\,m\,s$^{-1}$ for all seven
+In calm air part of the discharge rises away and in strong wind it is diluted. The largest intake rise occurs between, at \WindMin{} to \WindMax{}\,m\,s$^{-1}$ for all seven
 heat densities (Fig.~\ref{fig:worst}a). The maximum is broad. From 3.5 to 7\,m\,s$^{-1}$ the rise stays within \FlatCrest{} percent of its peak at heat densities from
 11\,kW\,m$^{-2}$. The worst wind is a product of buoyancy. With buoyancy switched off the rise falls steadily with wind, from \PassiveSlow{}\,K at
 1\,m\,s$^{-1}$ to \PassiveFast{}\,K at 14\,m\,s$^{-1}$.
@@ -73,19 +73,22 @@ ground, by \RoofMin{} to \RoofMax{} percent. Wind along the lanes and a 3\,m scr
 \caption{(a) Mean rise against array length at 20\,kW\,m$^{-2}$. Points: simulations. Lines: reduced model. Dashed: published linear fit~\cite{watson2019}. (b) Rise along the
 wind for three lengths.}\label{fig:length}\end{figure}
 
-\subsection{More heat upwind does not mean more warming downwind}
+\subsection{Warming between buildings stops following heat}
 
-Behind a single block the warming rises with heat while the plume stays in the wake, then stops rising and falls (Fig.~\ref{fig:downwind}a). For $F_{**}$ of at least 0.05
-the elasticity with respect to heat is \Elasticity{} in the simulations. The wind-tunnel data show the same change of sign (Fig.~\ref{fig:tunnel}). A site can
-therefore warm a neighbor most at moderate heat release or in stronger wind. The wake response of Eq.~(\ref{eq:wake}) describes the simulated blocks with a
-root-mean-square error of \WakeRmsRoof{} in the logarithm at roof level after its constants are refitted, against \WakeRmsPublishedRoof{} with the published ones.
+Warming behind a single block grows more slowly than its heat release (Fig.~\ref{fig:downwind}). When the heat density of the block rises eightfold, from 4 to 32\,kW\,m$^{-2}$, the
+warming four block heights downwind falls from \DownLightLow{} to \DownLightHigh{}\,K at 4\,m\,s$^{-1}$ and rises from \DownStrongLow{} to \DownStrongHigh{}\,K at 11\,m\,s$^{-1}$.
+The buoyancy parameter $F_{**}$ orders both cases. For $F_{**}$ of at least 0.05 the elasticity of warming with respect to heat is \Elasticity{} in the simulations, and in the
+wind-tunnel data it changes sign in the same range. The wake response of Eq.~(\ref{eq:wake}) describes the simulated blocks at roof level with a root-mean-square error of
+\WakeRmsRoof{} in the logarithm after its constants are refitted, against \WakeRmsPublishedRoof{} with the published ones.
 
-Close spacing is different. A block two heights behind another has \CloseExtraMin{} to \CloseExtraMax{}\,K more intake rise than the first, and most of this is gone at
-six to twelve heights, where \WideExtraMin{} to \WideExtraMax{}\,K remain (Fig.~\ref{fig:downwind}b).
+Spacing matters over short distances. A block two heights behind another takes in air that is \CloseExtraMin{} to \CloseExtraMax{}\,K warmer than the first does. At six to twelve heights the
+difference is \WideExtraMin{} to \WideExtraMax{}\,K. Adding the wakes of single blocks with pooled buoyancy predicts the extra rise with an error of \PooledTrain{}\,K in the runs used for the
+wake constants and \PooledTest{}\,K in the pair set aside, where assuming no interaction would have been better (\NoInteractionTest{}\,K). Effects between blocks are therefore known only
+to about 1\,K.
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig5_downwind}
-\caption{(a) Warming downwind of a block against the buoyancy parameter. (b) Additional rise of blocks behind the first, simulated and predicted by adding
-single-block effects.}\label{fig:downwind}\end{figure}
+\caption{(a) Warming four block heights downwind against heat density of the upwind block. (b) Elasticity of the warming with respect to heat against the buoyancy
+parameter, simulated and measured. (c) Additional rise of blocks behind the first, simulated and predicted.}\label{fig:downwind}\end{figure}
 
 \subsection{The measured warming near data centers is larger than the simulated}
 
@@ -101,55 +104,79 @@ neighborhoods.
 \caption{Air temperature downwind minus upwind for three field traverses~\cite{sailor2026} and simulations with single mechanisms switched. The published plume
 relation is shown with and without lift-off.}\label{fig:field}\end{figure}
 
-\subsection{A reduced model predicts unseen arrays}
+\subsection{How well a reduced model predicts unseen arrays}
 
-The intake layer of Eq.~(\ref{eq:layer}) was fitted to \CalibrationCount{} runs and then tested on \HeldoutUsed{} runs that had been set aside. It predicts their mean rise with a
-root-mean-square error of \ModelRmse{}\,K at an average of \ModelMean{}\,K, and \ModelFac{} percent lie within a factor of two (Fig.~\ref{fig:model}). The best of the reference
-rules, \BaselineBestName{}, has an error of \BaselineBest{}\,K and a power-law regression on the same training runs has \RegressionRmse{}\,K. The 90 percent
-intervals cover \Coverage{} percent of the runs. A constant exchange depth fits better than one that grows with the array, which means that the units vent as separate plumes and not as
-one. The edges matter: fresh air reaches between the plumes over a fetch of \FetchLength{}\,m and from the sides over \EdgeLength{}\,m.
+The intake layer of Eq.~(\ref{eq:layer}) was fitted to \CalibrationCount{} runs and then tested once on \HeldoutUsed{} runs that had been set aside. Its root-mean-square error is
+\ModelRmse{}\,K at a mean rise of \ModelMean{}\,K, and \ModelFac{} percent of the predictions lie within a factor of two (Fig.~\ref{fig:model}). This misses the accuracy we had
+required, 20 percent of the mean and 90 percent of the runs. The error is \BaselineShare{} percent of that of the best simple rule, \BaselineBestName{}, and a power-law regression on
+the same training runs does worse than either. The largest errors occur for 9 to 12\,m lanes with the wind along them and for a short array in very light wind. The 90 percent
+intervals from the calibration cover only \Coverage{} percent of the runs. For all results below we therefore replace the calibrated scatter by the error found on these runs, \ModelLn{} in
+the logarithm of the rise.
+
+The fit also carries information on the process. An exchange depth that does not depend on array size fits better than one that grows with it, which means that units vent as separate plumes.
+The edges matter: fresh air reaches between the plumes over a fetch of about \FetchLength{}\,m and from the sides over about \EdgeLength{}\,m. Removing discharge momentum, the fetch or
+wind mixing raises the error on unseen runs by 10 to 20 percent. The remaining terms are needed to fit the training runs and make little difference on the unseen ones.
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig7_prediction}
-\caption{(a) Predicted and simulated rise for the runs set aside, with 90 percent intervals. (b) Error of the model and of reference rules. (c) Change of the error when one process is
+\caption{(a) Predicted and simulated rise for the runs set aside, with 90 percent intervals from the calibration. (b) Error of the model and of reference rules. (c) Error when one process is
 removed.}\label{fig:model}\end{figure}
 
-\subsection{Hot hours are close to the worst wind}
+\subsection{Hot hours are ordinary hours for self-heating}
 
-In the hottest 0.4 percent of hours the mean rise is \OmegaMin{} to \OmegaMax{} times its average over all hours at nine stations, and it exceeds 1.1 with 95 percent
-confidence at \OmegaCount{} of them (Fig.~\ref{fig:hot}). The rise in these hours reaches \HotShareMin{} to \HotShareMax{} percent of the largest value at any wind. The reason is the broad
-maximum: ordinary daytime winds of 3 to 8\,m\,s$^{-1}$ all lie near it. The worst-wind rise is thus a good design value, and no wind record is needed to choose it.
+We had expected the hottest hours to be worse for self-heating because they are windier. They are windier, and it hardly matters. In the hottest 0.4 percent of hours the mean rise is
+\OmegaMin{} to \OmegaMax{} times its average over all hours at nine stations (Fig.~\ref{fig:hot}). The ratio exceeds 1.1 at \OmegaCount{} of them. The reason is the broad
+maximum. Ordinary winds lie near it, so the rise in hot hours reaches \HotShareMin{} to \HotShareMax{} percent of the largest value at any wind. The worst-wind rise is thus a good design
+value, and no wind record is needed to choose it.
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig8_climate}
-\caption{Wind speed in all hours and in the hottest 0.4 percent of hours at nine stations, with the band of winds that give at least 90 percent of the largest rise.}\label{fig:hot}\end{figure}
+\caption{Joint distribution of temperature and wind speed at nine stations. Orange: hottest 0.4 percent of hours. Grey: range of the worst wind in the reduced model for 10 and
+20\,kW\,m$^{-2}$. $\Omega$: mean rise in the hot hours over the mean of all hours at 20\,kW\,m$^{-2}$.}\label{fig:hot}\end{figure}
 
-\subsection{Computing power lost at a fixed supply}
+\subsection{The chiller envelope is reached before the power limit}
 
-We scaled three synthetic campuses to published totals (Table~\ref{tab:cases}). In the hottest 0.4 percent of hours the median rise is \RiseOne{}, \RiseTwo{} and \RiseThree{}\,K. The usable
-IT power falls by \LossOne{} (\LossOneLow{} to \LossOneHigh{}), \LossTwo{} (\LossTwoLow{} to \LossTwoHigh{}) and \LossThree{} percent (\LossThreeLow{} to \LossThreeHigh{}), which is
-\LostOne{}, \LostTwo{} and \LostThree{}\,MW (Fig.~\ref{fig:capacity}). If the rises are only half as large, as the comparison with measurements allows, the losses are \HalfOne{}, \HalfTwo{} and
-\HalfThree{} percent. In \BeyondOne{} percent of the hot hours in the Sonoran case the intake air leaves the range of the published chiller curves, so that plant would be limited by its
-chillers and not by its supply.
+We scaled three synthetic campuses to published totals (Table~\ref{tab:cases}). Their compounds reject 15 to 25\,kW\,m$^{-2}$, the range of the published compound study. In the hottest
+0.4 percent of hours the median rise is \RiseOne{}, \RiseTwo{} and \RiseThree{}\,K, so the air entering the chillers often exceeds \EnvelopeC{}\,\textdegree C, the upper end of the published
+performance curves. This happens in \BeyondOne{}, \BeyondTwo{} and \BeyondThree{} percent of these hours in the median scenario. If true rises are half of the simulated ones the shares are
+\BeyondHalfOne{}, \BeyondHalfTwo{} and \BeyondHalfThree{} percent. Beyond the envelope a chiller sheds load or stops, and the campus is limited by its heat rejection and not by its supply.
+
+The envelope sets a heat density for each climate. A 63\,m yard uses up the margin between the design temperature and the envelope at \DensityOne{}\,kW\,m$^{-2}$ in Phoenix, \DensityTwo{}
+in Waco and \DensityThree{} in Springfield. With halved rises the values are \DensityHalfOne{} in Phoenix and above 40 in the other two. Air-cooled plants do operate in Phoenix, which
+is consistent with lower densities than the study range, with taller intakes, or with our rises being too high. A single measurement of intake temperature in such a yard would separate these
+explanations.
+
+Below the envelope the loss follows Eq.~(\ref{eq:capacity}). With intake air capped at the envelope, the usable IT power in the hottest hours falls by \LossOne{} percent
+(\LossOneLow{} to \LossOneHigh{}), \LossTwo{} percent (\LossTwoLow{} to \LossTwoHigh{}) and \LossThree{} percent (\LossThreeLow{} to \LossThreeHigh{}), or \LostOne{}, \LostTwo{} and
+\LostThree{}\,MW (Fig.~\ref{fig:capacity}). The cap makes these values lower bounds for the hot climates. With halved rises the medians are \HalfOne{}, \HalfTwo{} and \HalfThree{} percent,
+and the lower ends of the intervals are \HalfOneLow{}, \HalfTwoLow{} and \HalfThreeLow{} percent. The uncertainty of the rise dominates the uncertainty of the loss in the two milder
+climates (Supplementary Fig.~\ref{fig:sensitivity}).
 
 \begin{table}[tb]\centering\footnotesize
 \caption{Representative campuses. Only the total and the climate come from public sources. Layout, equipment and heat density are assumed ranges.}\label{tab:cases}
 \input{../tables/cases}\end{table}
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig9_capacity}
-\caption{Loss of usable IT power at fixed site power in the hottest 0.4 percent of hours for three synthetic campuses.}\label{fig:capacity}\end{figure}
+\caption{(a) Loss of usable IT power at fixed site power in the hottest 0.4 percent of hours for three synthetic campuses, with intake air capped at the chiller envelope. Dots: samples. Bars: 50 and
+90 percent intervals. Marks: loss for a fixed rise of 2 and 5\,K. (b) The same losses against the median rise.}\label{fig:capacity}\end{figure}
 
-\subsection{Chiller-free operation}
+\subsection{Self-heating removes most of the chiller-free range}
 
-For a dry cooler the rise has a stronger effect. One kelvin changes the hours above the limit by \LeverageMin{} to \LeverageMax{} times the relative change it causes in chiller power, and the ratio
-grows as the limit moves into the tail of the temperature record (Fig.~\ref{fig:free}). The lower 95 percent bound reaches 5 in \LeverageCount{} of \LeverageEligible{} combinations of
-climate and supply temperature, so the fivefold effect we had predicted for every combination holds only for the hotter limits. With 45\,\textdegree C supply and a 6\,K approach a yard of
-20\,kW\,m$^{-2}$ needs \HoursWaco{} hours of mechanical cooling a year in Waco where an unheated intake needs \HoursWacoBase{}.
+A dry cooler has no reserve against warm intake air. One kelvin changes the hours above its limit by \LeverageMin{} to \LeverageMax{} times the relative change it causes in chiller power, and the
+ratio grows as the limit moves into the tail of the temperature record. The lower 95 percent bound reaches 5 in \LeverageCount{} of \LeverageEligible{} combinations of climate and supply
+temperature. With a supply of 45\,\textdegree C and an approach of 6\,K, undisturbed air exceeds the limit for \HoursWaco{} hours a year in Waco and \HoursSpringfield{} in Springfield. A 63\,m yard at
+5\,kW\,m$^{-2}$ raises this to \HoursWacoFive{} and \HoursSpringfieldFive{} hours, and at 20\,kW\,m$^{-2}$ to \HoursWacoTwenty{} and \HoursSpringfieldTwenty{} (Fig.~\ref{fig:free}). Among the
+\LimitCases{} combinations in which undisturbed air stays above the limit for at most 100 hours a year, \LimitCount{} still do so with a yard of any density in the studied range, and none above
+\LimitMax{}\,kW\,m$^{-2}$.
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig10_chiller_free}
-\caption{(a) Annual hours above the limit of a dry cooler. (b) Largest heat density that keeps these hours within an allowance.}\label{fig:free}\end{figure}
+\caption{(a) Annual hours with intake air above 34\,\textdegree C, the limit for 40\,\textdegree C supply. (b) Largest heat density that keeps the hours above the limit within an allowance. A dash marks
+combinations that fail at every density from 3\,kW\,m$^{-2}$.}\label{fig:free}\end{figure}
 
-\subsection{Merging or separating blocks}
+\subsection{Separate blocks stay cooler than merged ones}
 
-\ConsolidationText{}
+Merging two blocks into one of the same width and heat density raises the heat-weighted intake temperature by \MergeMin{} to \MergeMax{}\,K in the simulations, for all three spacings and both wind
+speeds (Fig.~\ref{fig:layout}a). The gain from removing the downwind neighbor is smaller than the loss from doubling the length. The reduced model gives the same sign at all \LayoutPoints{} points of a
+map over heat density, wind, spacing and block count, with a larger difference than the simulations. We had predicted that some layouts would favor merging. None did.
 
-\begin{figure}[tb]\centering\includegraphics[width=0.8\textwidth]{fig11_consolidation}
-\caption{Change of the heat-weighted intake rise when two blocks in line are merged, from the reduced model. Circles: paired simulations.}\label{fig:layout}\end{figure}
+\begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig11_consolidation}
+\caption{(a) Heat-weighted intake rise of two blocks in line and of one merged block, simulated at 15\,kW\,m$^{-2}$. (b) Difference between merged and separated blocks in the reduced model. Bands: range over
+spacings from 12 to 180\,m.}\label{fig:layout}\end{figure}

@@ -1,0 +1,10 @@
+{
+ "artifact": "results/e18.json",
+ "sha256": "ff6c0b55c85a7e65879cb5f64cafebd935dbcdc415af0e7d2700e4e5a969b5fa",
+ "inputs": [],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 18,
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "mode": "full"
+}

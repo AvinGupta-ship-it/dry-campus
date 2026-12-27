@@ -1,0 +1,23 @@
+\begin{tabular}{@{}p{0.20\textwidth}p{0.17\textwidth}p{0.29\textwidth}p{0.21\textwidth}l@{}}
+\toprule
+Comparison & Reference & Result & Criterion & Outcome \\
+\midrule
+heat balance & exact & largest departure 1.5\% & 2\% & met \\
+order of accuracy & exact solutions & momentum 1.87, scalar 1.91 & 1.8 & met \\
+chiller selections & Watson and de Charentenay & rated COP 2.90 to 4.32 & inside the sampled range 2.75 to 4.1 & not met \\
+surface layer & logarithmic law & shear 1.07 (range 1.02 to 1.23) & 1 within 15\% at every height & not met \\
+grid & own refinement & index 1 to 67\% (mean), 12 to 67\% (worst unit) & 10\% and 15\% & not met \\
+second code, blended scheme, 2 m grid & OpenFOAM & ratio 1.73 & within 15\% & not met \\
+second code, blended scheme, 1 m grid & OpenFOAM & ratio 1.52 & within 15\% & not met \\
+plume in still air & similarity & exponents -0.37 and -1.66 & -0.33 and -1.67 within 10\% & not met \\
+plume in crossflow & two-thirds law & exponent 0.77, coefficient 0.90 & 0.67 within 0.07; 1.6 within 20\% & not met \\
+buoyant release from a block & Hall and Waters & FAC2 0.71, geometric bias 1.38 & FAC2 0.7; bias 0.77 to 1.30 & not met \\
+worst buoyancy ratio near a block & Hall and Waters & simulated 0.31, measured 0.21 & 0.14 to 0.31 & met \\
+condenser re-entrainment & UC Davis tunnel & FAC2 0.44, order N-W-SW & FAC2 0.6; same order of directions & not met \\
+chiller compounds, 25 to 65 m & Watson and de Charentenay & median ratio 1.22 & 0.67 to 1.5 & met \\
+field condenser & Maulbetsch and co-authors & rise up to 8.8 F & within 0 to 10 F & met \\
+air downwind of data centers & Sailor and co-authors & FAC2 0.00, mean ratio 0.15 & FAC2 0.5; bias within 50\% & not met \\
+reduced model & 12 unseen runs & error 2.83 K, FAC2 0.75, bias 0.16 & 1.2 K, 0.9, 0.15; 70\% of the best reference rule (5.7 K) & not met \\
+coverage of 90\% intervals & 12 unseen runs & 42\% & 82 to 97\% & not met \\
+\bottomrule
+\end{tabular}

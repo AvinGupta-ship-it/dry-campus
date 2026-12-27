@@ -1,6 +1,6 @@
 {
  "artifact": "results/les_summary.parquet",
- "sha256": "6d0ff33eec77766bb03e2a3366b3bdffea526d1da9b24ca9db5cc9df0719d16d",
+ "sha256": "a601f315d8403943553138e2e835f827783681cbbb6a652e2dc7a0a0217faab0",
  "inputs": [],
  "code_version": "1.0.0",
  "parameters_file": "analysis/common.py",

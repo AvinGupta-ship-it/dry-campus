@@ -1,0 +1,10 @@
+{
+ "artifact": "results/hypotheses.json",
+ "sha256": "06a9543a04c283334e134cb990b5c7099be88dacf711e5cf7293efaab751a49d",
+ "inputs": [],
+ "code_version": "1.0.0",
+ "parameters_file": "analysis/common.py",
+ "seed": 0,
+ "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+ "mode": "full"
+}

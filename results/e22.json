@@ -1,0 +1,164 @@
+{
+ "transfer": {
+  "Phoenix": {
+   "rise_k": 15.578509118317015,
+   "loss": 0.05489936149689034,
+   "mw_lost_per_gw_site": 37.966190930815834
+  },
+  "Waco": {
+   "rise_k": 15.543572604455221,
+   "loss": 0.08874426223693654,
+   "mw_lost_per_gw_site": 63.651376211433295
+  },
+  "Springfield": {
+   "rise_k": 14.983284919033192,
+   "loss": 0.09348094549206853,
+   "mw_lost_per_gw_site": 68.95268339783755
+  },
+  "Dallas Fort Worth": {
+   "rise_k": 15.409829164309127,
+   "loss": 0.08874426223693654,
+   "mw_lost_per_gw_site": 63.651376211433295
+  },
+  "San Antonio": {
+   "rise_k": 15.343204046788355,
+   "loss": 0.09473798659581534,
+   "mw_lost_per_gw_site": 68.40024296875599
+  },
+  "Washington Dulles": {
+   "rise_k": 15.112924282304636,
+   "loss": 0.09567623362193967,
+   "mw_lost_per_gw_site": 70.39115551512222
+  },
+  "Chicago O'Hare": {
+   "rise_k": 15.49453252698402,
+   "loss": 0.09424549110415903,
+   "mw_lost_per_gw_site": 69.89676084519746
+  },
+  "Omaha": {
+   "rise_k": 15.729652631283495,
+   "loss": 0.10168405304946426,
+   "mw_lost_per_gw_site": 74.57605814377877
+  },
+  "Columbus": {
+   "rise_k": 15.343204046788355,
+   "loss": 0.09317972174601108,
+   "mw_lost_per_gw_site": 69.1063376104108
+  }
+ },
+ "controls": {
+  "i_no_buoyancy": {
+   "passive_rise": [
+    33.80281391266719,
+    22.525487145283954,
+    18.83007482782595,
+    13.149640326210225
+   ],
+   "buoyant_rise": [
+    13.212223333698594,
+    14.348388601174912,
+    15.811111219361344,
+    15.940380486108838,
+    15.349940140050798,
+    14.179466862383107,
+    12.11863421133298
+   ],
+   "wind": [
+    1.0,
+    3.5,
+    7.0,
+    14.0
+   ],
+   "passive_has_interior_maximum": false,
+   "note": "without buoyancy rise over air-side rise depends on U/w0 only, so the exponent at fixed air-side rise is zero"
+  },
+  "ii_shuffled_wind": {
+   "Phoenix_q10": {
+    "omega": 1.0824430577772337,
+    "shuffled": 1.0191447191944256
+   },
+   "Waco_q10": {
+    "omega": 1.0345757546775616,
+    "shuffled": 1.0032417856382743
+   },
+   "Springfield_q10": {
+    "omega": 1.017745441790004,
+    "shuffled": 0.9678922579127005
+   },
+   "Dallas Fort Worth_q10": {
+    "omega": 1.0100796353356258,
+    "shuffled": 1.0082383519227243
+   },
+   "San Antonio_q10": {
+    "omega": 1.0385844911045923,
+    "shuffled": 1.012403538914499
+   },
+   "Washington Dulles_q10": {
+    "omega": 1.064291045316627,
+    "shuffled": 0.9894810594791331
+   },
+   "Chicago O'Hare_q10": {
+    "omega": 1.0312189550220323,
+    "shuffled": 0.986881570322951
+   },
+   "Omaha_q10": {
+    "omega": 1.0317811500161205,
+    "shuffled": 0.9986417079130435
+   },
+   "Columbus_q10": {
+    "omega": 1.0476294444357295,
+    "shuffled": 0.9772370095042031
+   },
+   "Phoenix_q20": {
+    "omega": 1.0723465609904854,
+    "shuffled": 1.0186739047312063
+   },
+   "Waco_q20": {
+    "omega": 1.0281198347423817,
+    "shuffled": 1.0050046139036486
+   },
+   "Springfield_q20": {
+    "omega": 1.0057770343202563,
+    "shuffled": 0.9676251667873556
+   },
+   "Dallas Fort Worth_q20": {
+    "omega": 1.0026074971992227,
+    "shuffled": 0.9985011091516408
+   },
+   "San Antonio_q20": {
+    "omega": 1.0311544026655024,
+    "shuffled": 1.0092431797359063
+   },
+   "Washington Dulles_q20": {
+    "omega": 1.0443524826524067,
+    "shuffled": 0.9893917704350554
+   },
+   "Chicago O'Hare_q20": {
+    "omega": 1.0322328581220543,
+    "shuffled": 0.9843670317002796
+   },
+   "Omaha_q20": {
+    "omega": 1.0466219983165654,
+    "shuffled": 0.9981325669696268
+   },
+   "Columbus_q20": {
+    "omega": 1.0403809568361604,
+    "shuffled": 0.9808064508710223
+   }
+  },
+  "iii_isolated_unit": {
+   "rise_k": 0.29528734016099617
+  },
+  "iv_permuted_heat": {
+   "unexplained_variance": 0.02748896081410045,
+   "permuted_median": 1.6368744401623645,
+   "permuted_low": 1.231943664112172,
+   "unexplained_all_yard_runs": 0.12328266720296718
+  }
+ },
+ "training_runs": 134,
+ "worst_wind_20": [
+  6.211135089661791,
+  16.22059961345007
+ ]
+}

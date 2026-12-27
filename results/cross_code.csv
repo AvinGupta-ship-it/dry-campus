@@ -1,3 +1,4 @@
 case,scheme,wind_m_s,heat_kw_m2,dx_m,dz_m,openfoam_k,openfoam_se_k,ventles_k,ventles_se_k,ventles_worst_k,ventles_amd_k,ventles_amd_se_k,ventles_amd_worst_k
 V0f_small_array_coarse,blended,5,20,2,1.5,5.4728,0.035378,9.4777,0.055365,19.286,8.655,0.13215,18.371
 V0f_small_array_fine,blended,5,20,1,0.75,7.3662,0.040952,11.216,0.13968,25.964,10.924,0.27223,25.102
+V0f_small_array_coarse,central,5,20,2,1.5,7.1373,0.12621,9.4777,0.055365,19.286,8.655,0.13215,18.371

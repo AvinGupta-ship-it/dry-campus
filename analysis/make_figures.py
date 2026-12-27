@@ -82,7 +82,7 @@ def fig1() -> None:
     ax.text(66.5, 6.0, "downdraft through lanes", ha="left", **label)
     ax.annotate("", (56.5, 6.6), (66.0, 6.8), arrowprops={"arrowstyle": "-", "lw": 0.5, "color": MUTED})
     ax.text(72, 36.5, "buoyant plume, velocity $u_B$", ha="center", **label)
-    ax.text(66.5, 13.0, "part of the plume caught\nin the building wake", ha="left", va="center", **label)
+    ax.text(63.5, 12.6, "part of the plume caught\nin the building wake", ha="left", va="center", **label)
     ax.annotate("", xy=(20, 7.6), xytext=(65, 7.6), arrowprops={"arrowstyle": "<->", "lw": 0.0, "color": MUTED})
     ax.text(42, -2.6, "array length $L$", ha="center", **label)
     ax.annotate("", (20, -0.9), (60.4, -0.9), arrowprops={"arrowstyle": "<->", "lw": 0.6, "color": MUTED})
@@ -94,7 +94,7 @@ def fig2() -> None:
     sim, obs, summary = pd.read_csv(RESULTS / "e04_simulated.csv"), pd.read_csv(ROOT / "data/digitized/hall_waters_fig4_1.csv"), read("e04")
     from drywake.wake import response
 
-    fig, axes = plt.subplots(1, 4, figsize=(DOUBLE, 2.25), width_ratios=(1, 1, 1, 1))
+    fig, axes = plt.subplots(1, 4, figsize=(DOUBLE, 2.45), width_ratios=(1, 1, 1, 1))
     grid = np.geomspace(6e-5, 0.6, 200)
     for ax, x, letter in zip(axes, (1.2, 12.0, 40.0), "abc", strict=False):
         for z0, marker, name in ((0.004, "o", "smooth"), (0.012, "s", "rough")):
@@ -102,6 +102,7 @@ def fig2() -> None:
             ax.errorbar(o.f_star, o.c_star, yerr=[o.c_star * (1 - np.exp(-1.96 * o.u_ln_c)), o.c_star * (np.exp(1.96 * o.u_ln_c) - 1)],
                         fmt=marker, color=INK, mfc="white", ms=4, lw=0.8, label=f"measured, {name} ground")  # fmt: skip
             s = sim[(sim.series == name) & (sim.x_over_h == x)].sort_values("f_star")
+            s = s[s.c_star > 3e-4]
             ax.plot(s.f_star, s.c_star, color=BLUE if z0 < 0.01 else ORANGE, marker=marker, ms=3, label=f"simulated, {name} ground")
         ax.plot(grid, response(grid, x), color=MUTED, lw=1, ls="--", label="published fit")
         ax.set(xscale="log", yscale="log", xlabel="$F_{**}$", ylim=(5e-4, 5))
@@ -120,7 +121,7 @@ def fig2() -> None:
     ax.set(xlabel="$\\Lambda = u_B/U$", ylabel="$\\Lambda\\,\\theta\\,\\rho c_p U R^2/Q_r$")
     panel(ax, "d", "$x/H$ = 1.2, fixed heat")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncol=5)
+    fig.legend(handles, labels, loc="outside lower center", ncol=3)
     save(fig, "fig2_wind_tunnel")
 
 
@@ -168,6 +169,8 @@ def fig3() -> None:
     ax.set(
         xscale="log", xlabel="array Froude number $\\mathrm{Fr}_a$", ylabel="local exponent of $\\theta_{\\max}$ in $q$", ylim=(-0.35, 1.5)
     )
+    ax.set_xticks([0.2, 0.5, 1, 2, 5], ["0.2", "0.5", "1", "2", "5"])
+    ax.minorticks_off()
     ax.legend(loc="lower left", fontsize=6.2)
     panel(ax, "c")
     save(fig, "fig3_worst_wind")
@@ -190,7 +193,7 @@ def fig4() -> None:
         ax.plot(s["length"], s["rise"], marker, color=color, label=f"{u} m s$^{{-1}}$")
         ax.plot(lengths, [float(mean_rise(compound(20e3, x), u, closure)) for x in lengths], color=color, lw=1.2)
     ax.plot(lengths, 8.7 * np.maximum((lengths - 38.9) / 26.8, -1) + 9.0, color=MUTED, ls="--", lw=1)
-    ax.text(108, 33.5, "published line,\n10 m s$^{-1}$", fontsize=6.5, color=MUTED)
+    ax.text(128, 31.5, "published line,\n10 m s$^{-1}$", fontsize=6.5, color=MUTED)
     ax.set(xlabel="array length $L$ (m)", ylabel="mean intake rise $\\bar\\theta$ (K)", ylim=(0, 38), xlim=(0, 225))
     ax.legend(title="20 kW m$^{-2}$, wind", loc="lower right")
     panel(ax, "a")
@@ -262,8 +265,8 @@ def fig5() -> None:
 def fig6() -> None:
     e = read("e15")["traverses"]
     fig, axes = plt.subplots(1, len(e), figsize=(DOUBLE, 2.5), sharey=True)
-    order = ["published_passive_k", "passive", "neutral", "flat", "fragmented", "full", "published_lofted_k"]
-    names = {"published_passive_k": "fit, no lift-off", "passive": "simulated, no buoyancy", "neutral": "neutral air", "flat": "low building",
+    order = ["published_passive_k", "passive", "neutral", "fragmented", "full", "published_lofted_k"]
+    names = {"published_passive_k": "fit, no lift-off", "passive": "simulated, no buoyancy", "neutral": "neutral air",
              "fragmented": "many small sources", "full": "convective air", "published_lofted_k": "fit, with lift-off"}  # fmt: skip
     for ax, letter, s in zip(axes, "abc", e.values(), strict=True):
         values = [s.get(k, s["simulated_k"].get(k)) for k in order]
@@ -279,7 +282,7 @@ def fig6() -> None:
         ax.set_yticks(range(len(order)), [names[k] for k in order])
         ax.grid(axis="y", visible=False)
         panel(ax, letter, s["site"])
-    axes[0].text(e["a"]["observed_k"] * 0.8, len(order) - 0.45, "measured", color=INK, fontsize=6.5, ha="right")
+    axes[0].text(e["a"]["observed_k"] * 1.4, 1.5, "measured", color=INK, fontsize=6.5, va="center")
     save(fig, "fig6_field")
 
 
@@ -375,7 +378,7 @@ def fig9() -> None:
     ax = axes[1]
     for color, marker, (key, c) in zip((BLUE, ORANGE, AQUA), "osD", e["cases"].items(), strict=True):
         ax.plot(c["samples"]["rise"], np.array(c["samples"]["loss_t996"]) * 100, marker, color=color, ms=2.5, alpha=0.6, lw=0, label=key)
-    ax.set(xlabel="median intake rise in the same hours (K)", ylabel="IT power lost (%)", xlim=(0, None), ylim=(0, None))
+    ax.set(xlabel="median intake rise in the same hours (K)", ylabel="IT power lost (%)", xlim=(0, 50), ylim=(0, None))
     ax.legend(markerscale=1.8)
     panel(ax, "b")
     save(fig, "fig9_capacity")
@@ -389,8 +392,8 @@ def fig10() -> None:
     y = np.arange(len(names))
     for color, marker, key, label in ((INK, "o", None, "none"), (BLUE, "s", "q5", "5"), (ORANGE, "D", "q20", "20")):
         v = [e["leverage"][f"{n}_40"]["hours_without_rise"] if key is None else e["hours"][f"{n}_40_{key}"]["hours"] for n in names]
-        ax.plot(np.maximum(v, 0.03), y, marker, color=color, ms=4.5, label=label)
-    ax.set(xscale="log", xlabel="hours per year above 34 °C at the intake", xlim=(0.03, 9000))
+        ax.plot(np.maximum(v, 5), y, marker, color=color, ms=4.5, label=label)
+    ax.set(xscale="log", xlabel="hours per year above 34 °C at the intake", xlim=(5, 9000))
     ax.set_yticks(y, names)
     ax.invert_yaxis()
     ax.legend(title="heat density (kW m$^{-2}$)", loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=3)
@@ -425,26 +428,30 @@ def fig10() -> None:
 
 
 def fig11() -> None:
+    runs = {r["name"]: r for r in read("e13_e14")["superposition_ground_constants"]["runs"]}
     e = pd.DataFrame(read("e21")["map"])
-    fig, axes = plt.subplots(1, 3, figsize=(DOUBLE, 2.5), sharey=True)
-    norm = mpl.colors.TwoSlopeNorm(0, -6, 6)
-    cmap = mpl.colors.LinearSegmentedColormap.from_list("d", ["#1757ac", "#84b9f3", "#efefef", "#f4a3a3", "#b52a2b"])
-    for ax, letter, (q, g) in zip(axes, "abc", e[e["count"] == 4].groupby("q"), strict=True):
-        p, low, high = (g.pivot(index="spacing", columns="wind", values=c) for c in ("net_k", "low", "high"))
-        x, y = np.arange(p.shape[1]), np.arange(p.shape[0])
-        mesh = ax.pcolormesh(x, y, p.values, cmap=cmap, norm=norm, shading="nearest", edgecolors="white", lw=0.5)
-        unsure = ~((low.values > 0) | (high.values < 0))
-        yy, xx = np.nonzero(unsure)
-        ax.plot(xx, yy, ".", color=INK, ms=2)
-        ticks = [i for i, u in enumerate(p.columns) if i % 3 == 0]
-        ax.set_xticks(ticks, [f"{p.columns[i]:.1f}" for i in ticks])
-        ax.set_yticks(y, [f"{s:.0f}" for s in p.index])
-        ax.set_xlabel("wind speed (m s$^{-1}$)")
-        ax.grid(False)
-        panel(ax, letter, f"{q / 1e3:g} kW m$^{{-2}}$")
-    axes[0].set_ylabel("spacing between blocks (m)")
-    bar = fig.colorbar(mesh, ax=axes, shrink=0.9, pad=0.01)
-    bar.set_label("merged minus separated (K)")
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.5), width_ratios=(1, 1.15))
+    ax = axes[0]
+    for color, marker, u in ((BLUE, "o", 4), (ORANGE, "s", 8)):
+        spacing = (2, 6, 12)
+        pair = [np.mean(runs[f"E14_line2_S{s}_q15_U{u}"]["rise"]) for s in spacing]
+        ax.plot(spacing, pair, color=color, marker=marker, ms=4, label=f"{u} m s$^{{-1}}$")
+        ax.plot(0, runs[f"E14_merged2_q15_U{u}"]["rise"][0], marker, color="white", mec=color, mew=1.3, ms=5)
+    ax.text(0.5, 9.75, "merged", fontsize=6.5, color=MUTED)
+    ax.set(xlabel="spacing over block height", ylabel="heat-weighted rise (K)", xlim=(-0.8, 12.8), ylim=(0, 11))
+    ax.legend(title="two blocks, wind")
+    panel(ax, "a", "simulated")
+    ax = axes[1]
+    for color, (q, g) in zip((RAMP[1], RAMP[3], RAMP[6]), e[e["count"] == 2].groupby("q"), strict=True):
+        band = g.groupby("wind").net_k.agg(["min", "max"])
+        ax.fill_between(band.index, band["min"], band["max"], color=color, alpha=0.45, lw=0)
+        ax.plot(band.index, g.groupby("wind").net_k.median(), color=color, lw=1.4, label=f"{q / 1e3:g}")
+    ax.axhline(0, color=MUTED, lw=0.8)
+    ax.set(xscale="log", xlabel="wind speed (m s$^{-1}$)", ylabel="merged minus separated (K)", ylim=(-1, None))
+    ax.set_xticks([1.5, 3, 5, 8, 14], ["1.5", "3", "5", "8", "14"])
+    ax.minorticks_off()
+    ax.legend(title="kW m$^{-2}$")
+    panel(ax, "b", "reduced model, all spacings")
     save(fig, "fig11_consolidation")
 
 
@@ -489,6 +496,11 @@ def figs2() -> None:
     ):
         ax.set(xscale="log", yscale="log", xlabel=xl, ylabel=yl)
         panel(ax, letter)
+    ticks = (((20, 40, 80), (2.2, 2.6, 3.0, 3.5)), ((20, 40, 80), (1, 2, 5, 10)), ((100, 200, 300), (15, 20, 30, 40)))
+    for ax, (xt, yt) in zip(axes, ticks, strict=True):
+        ax.minorticks_off()
+        ax.set_xticks(xt, [f"{v:g}" for v in xt])
+        ax.set_yticks(yt, [f"{v:g}" for v in yt])
     axes[0].legend(fontsize=6)
     save(fig, "figS2_plumes")
 
@@ -500,22 +512,25 @@ def figs3() -> None:
     x = np.linspace(12, 110, 50)
     ax = axes[0]
     ax.plot(x, 8.7 * np.maximum((x - 38.9) / 26.8, -1) + 9, color=MUTED, ls="--", label="published line, 10 m s$^{-1}$")
-    for color, marker, u in ((BLUE, "o", 10.0), (ORANGE, "s", 5.0)):
-        g = runs[(runs.wind == u) & (runs.angle == 90)]
-        ax.plot(g.length_along, g.theta, marker, color=color, label=f"simulated, {u:g} m s$^{{-1}}$")
+    for color, marker, angle, name in ((BLUE, "o", 90.0, "along"), (ORANGE, "s", 0.0, "across")):
+        g = runs[runs.angle == angle]
+        ax.plot(g.length_along, g.theta, marker, color=color, label=f"simulated, wind {name} the lanes")
     ax.set(xlabel="compound length (m)", ylabel="mean intake rise (K)", xlim=(0, 110), ylim=(0, None))
     ax.legend()
     panel(ax, "a")
     ax = axes[1]
     c = pd.DataFrame(e.get("cross_code", []))
     if len(c):
-        i = np.arange(len(c))
-        ax.errorbar(i - 0.12, c.openfoam_k, yerr=1.96 * c.openfoam_se_k, fmt="s", color=ORANGE, label="OpenFOAM")
-        ax.errorbar(i, c.ventles_k, yerr=1.96 * c.ventles_se_k, fmt="o", color=BLUE, label="ventles, same subgrid model")
-        ax.errorbar(i + 0.12, c.ventles_amd_k, yerr=1.96 * c.ventles_amd_se_k, fmt="D", color=AQUA, label="ventles, minimum dissipation")
-        ax.set_xticks(i, [f"{r.heat_kw_m2:g} kW m$^{{-2}}$\n{r.wind_m_s:g} m s$^{{-1}}$, {r.dx_m:g} m" for r in c.itertuples()])
-        ax.set(ylabel="mean intake rise (K)", ylim=(0, None))
-        ax.legend()
+        own = c.drop_duplicates("case")
+        for k, color, marker, name in ((0, BLUE, "o", "ventles, same subgrid model"), (1, AQUA, "D", "ventles, minimum dissipation")):
+            column = ("ventles", "ventles_amd")[k]
+            ax.plot(own.dx_m, own[f"{column}_k"], color=color, marker=marker, label=name)
+        for scheme, color, marker in (("central", ORANGE, "s"), ("blended", MUTED, "^")):
+            g = c[c.scheme == scheme]
+            ax.plot(g.dx_m, g.openfoam_k, color=color, marker=marker, label=f"OpenFOAM, {scheme} momentum scheme")
+        ax.set(xlabel="horizontal spacing (m)", ylabel="mean intake rise (K)", ylim=(0, None), xlim=(0.8, 2.2))
+        ax.set_xticks([1, 2])
+        ax.legend(loc="lower left")
     panel(ax, "b")
     save(fig, "figS3_codes")
 
@@ -527,7 +542,7 @@ def figs4() -> None:
         g = g.sort_values("wind")
         ax.plot(g.wind, g.percent, color=color, marker=marker, label=f"{d}, simulated")
         ax.plot(g.wind, g.observed, color=color, marker=marker, mfc="white", ls="--", label=f"{d}, measured")
-    ax.set(xlabel="wind speed at 10 m (m s$^{-1}$)", ylabel="re-entrained share of discharge (%)", ylim=(0, None))
+    ax.set(xlabel="wind speed at 10 m (m s$^{-1}$)", ylabel="re-entrained share of discharge (%)", ylim=(0, 58))
     ax.legend(ncol=2, fontsize=6.2)
     save(fig, "figS4_condenser")
 
@@ -569,7 +584,7 @@ def figs5() -> None:
 def figs6() -> None:
     e = read("e07")
     fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.4))
-    for color, marker, (tag, g) in zip((BLUE, ORANGE, AQUA, INK), "osD^", e["grid"].items(), strict=True):
+    for color, marker, (tag, g) in zip((BLUE, ORANGE, AQUA), "osD", e["grid"].items(), strict=True):
         axes[0].plot(
             [0.75, 1.125, 1.5],
             [g["theta"][k] / g["theta"]["fine"] for k in ("fine", "medium", "coarse")],
