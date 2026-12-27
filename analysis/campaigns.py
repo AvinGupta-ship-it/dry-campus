@@ -118,9 +118,9 @@ def e07() -> list[Case]:
     out.append(compound_case("E07_seed_a", 5.0, 20.0, seed=2, split="convergence"))
     for tag, (q, u) in {"a": (20.0, 5.0), "e": (20.0, 2.0)}.items():
         out.append(compound_case(f"E07_base_{tag}", u, q, split="convergence"))
-    out += [compound_case(f"E07_step_q{q:g}_U{u:g}", u, q, split="convergence") for q, u in ((4.0, 2.0), (14.0, 5.0), (22.0, 7.0))]
+    out += [compound_case(f"E07_step_q{q:g}_U{u:g}", u, q, split="convergence") for q, u in ((4.0, 2.0), (22.0, 7.0))]
     pairs = [(q, u) for q in (4.0, 7.0, 11.0) for u in (1.0, 2.0, 3.5, 5.0, 7.0, 10.0, 14.0) if (q, u) not in ((11.0, 10.0), (11.0, 14.0))]
-    pairs += [(18.0, 5.0), (27.0, 3.5), (27.0, 10.0)]
+    pairs += [(18.0, 5.0), (27.0, 7.0)]
     out += [compound_case(f"E07_smag_q{q:g}_U{u:g}", u, q, closure="smagorinsky", split="convergence") for q, u in pairs]
     return out
 
@@ -140,18 +140,18 @@ def e08() -> list[Case]:
 
 
 def e09() -> list[Case]:
-    """Array length at fixed width and with width equal to length."""
-    lengths = (18.0, 36.0, 63.0, 99.0, 198.0)
-    out = [compound_case(f"E09_L{length:g}_q20_U{u:g}", u, 20.0, length=length) for u in (4.0, 7.0, 10.0) for length in lengths]
-    out += [compound_case(f"E09_L{length:g}_q10_U7", 7.0, 10.0, length=length) for length in lengths]
-    out += [compound_case(f"E09_sq{length:g}_q20_U7", 7.0, 20.0, length=length, width=length) for length in (99.0,)]
+    """Array length at fixed width and heat density."""
+    out = [compound_case(f"E09_L{length:g}_q20_U7", 7.0, 20.0, length=length) for length in (18.0, 36.0, 63.0, 99.0, 198.0)]
+    out += [
+        compound_case(f"E09_L{length:g}_q20_U{u:g}", u, 20.0, length=length) for u in (4.0, 10.0) for length in (18.0, 36.0, 63.0, 198.0)
+    ]
     return out
 
 
 def e10() -> list[Case]:
     """Discharge momentum in control: low air-side rise and small discharge fraction."""
     out = []
-    for q, rise, lane in ((12, 6, 9), (20, 6, 9), (27, 6, 13.5), (40, 6, 13.5)):
+    for q, rise, lane in ((12, 6, 9), (24, 6, 9)):
         pitch = STRIP + lane
         n = max(1, round(27 / pitch))
         out += [
@@ -181,12 +181,8 @@ def e11() -> list[Case]:
 
 
 def e12() -> list[Case]:
-    """Mounting height, side intake and open deck."""
-    out = [
-        compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h, u in ((12.0, 3.0), (12.0, 6.0), (12.0, 10.0), (20.0, 6.0))
-    ]
-    out += [compound_case(f"E12_H0_U{u:g}", u, 15.0, domain="M") for u in (3.0, 6.0, 10.0)]
-    return out
+    """The same array on the ground and on a roof."""
+    return [compound_case(f"E12_H{h:g}_U{u:g}", u, 15.0, base=h, domain="M") for h in (0.0, 12.0) for u in (3.0, 6.0, 10.0)]
 
 
 def pitch() -> list[Case]:
@@ -203,7 +199,7 @@ def pitch() -> list[Case]:
 def c1() -> list[Case]:
     """Space-filling design over compounds; the held-out set uses a separate sequence."""
     out = []
-    for split, n, seed in (("train", 30, 20261), ("heldout", 14, 77003)):
+    for split, n, seed in (("train", 18, 20261), ("heldout", 12, 77003)):
         points = qmc.Sobol(8, scramble=True, seed=seed).random(64 if split == "train" else 32)[:n]
         for m, p in enumerate(points):
             lane = (3.0, 4.5, 6.0, 9.0, 12.0)[int(p[3] * 5)]
@@ -331,9 +327,9 @@ def v5() -> list[Case]:
             fringe_fraction=0.15,
         )
 
-    for n in (2, 3, 4, 6):
+    for n in (3, 4, 6):
         out.append(case(n, 10.0, 1))
-    out += [case(4, 5.0, 1), case(6, 5.0, 1), case(6, 10.0, 3)]
+    out += [case(6, 10.0, 3)]
     return out
 
 
@@ -429,10 +425,8 @@ def e14() -> list[Case]:
         "line2_S6": [(0, 0), (step(6), 0)],
         "line2_S12": [(0, 0), (step(12), 0)],
         "line3_S2": [(0, 0), (step(2), 0), (2 * step(2), 0)],
-        "line3_S6": [(0, 0), (step(6), 0), (2 * step(6), 0)],
-        "stagger3_S4": [(0, -side(4) / 2), (0, side(4) / 2), (step(4), 0)],
     }
-    held = {"line2_S6", "line3_S6"}
+    held = {"line2_S6"}
     out = [
         campus_case(f"E14_{name}_q15_U{u:g}", centres, 15.0, u, split="heldout" if name in held else "train")
         for name, centres in layouts.items()
