@@ -256,6 +256,10 @@ rule paper:
         "paper/figures/done.txt",
         "paper/manuscript.tex",
         "paper/references.bib",
+        sorted(str(p.relative_to(ROOT)) for d in ("sections", "si") for p in (ROOT / "paper" / d).glob("*.tex")),
+        "paper/supplement.tex",
+        "paper/report.tex",
+        "paper/summary.tex",
     output:
         "paper/manuscript.pdf",
         "paper/supplement.pdf",

@@ -66,7 +66,9 @@ def main() -> None:
         dependence[name] = {"station": before, "site": after}
         if abs(before - after) > 0.02:
             failures.append(f"rank correlation of temperature and wind changed at {name}")
-    save_json("record_check", {"records": counts, "profiles": profiles, "raw_files": raw, "rank_correlation": dependence, "failures": failures})
+    save_json(
+        "record_check", {"records": counts, "profiles": profiles, "raw_files": raw, "rank_correlation": dependence, "failures": failures}
+    )
     print(json.dumps({"records": counts, "profiles": profiles, "raw_files": raw, "rank_correlation": dependence}, indent=1))
     if failures:
         sys.exit("\n".join(failures[:40]))

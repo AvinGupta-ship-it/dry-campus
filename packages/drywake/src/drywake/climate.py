@@ -135,7 +135,7 @@ def solar_elevation(times: pd.DatetimeIndex, latitude: float, longitude: float) 
     """Solar elevation in degrees (low-precision formula, error below 0.5 degrees)."""
     utc = times.tz_convert("UTC")
     hour = utc.hour + utc.minute / 60
-    gamma = 2 * np.pi / 365.25 * (utc.dayofyear - 1 + (hour - 12) / 24)
+    gamma = 2 * np.pi / 365.25 * (utc.day_of_year - 1 + (hour - 12) / 24)
     equation = 229.18 * (
         0.000075
         + 0.001868 * np.cos(gamma)

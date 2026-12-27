@@ -1,4 +1,5 @@
 """Checks TH-1 to TH-8 of docs/specs/THEORY.md."""
+
 import numpy as np
 import sympy as sp
 

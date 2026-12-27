@@ -104,8 +104,9 @@ def ensemble_sample(
                 proposal, weight = partner + z[:, None] * (x[active] - partner), (n - 1) * np.log(z)
             else:
                 scale = 1.0 if rng.random() < 0.1 else 2.38 / np.sqrt(2 * n) * rng.uniform(0.5, 1.2)
-                jitter = 1e-4 * rng.standard_normal((len(active), n))
-                proposal, weight = x[active] + scale * (partner - x[rng.choice(other, len(active))]) + jitter, np.zeros(len(active))
+                difference = partner - x[rng.choice(other, len(active))]
+                proposal = x[active] + scale * difference + 1e-4 * rng.standard_normal((len(active), n))
+                weight = np.zeros(len(active))
             new = log_prob(proposal)
             accept = np.log(rng.random(len(active))) < weight + new - lp[active]
             x[active[accept]], lp[active[accept]] = proposal[accept], new[accept]

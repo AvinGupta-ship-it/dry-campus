@@ -4,6 +4,7 @@ Air-cooled chiller curves: AirCooled_Chiller_2010_PathA_CAPFT and _EIRFT, OpenSt
 (ASHRAE 90.1). Assumed: rated COP 3.0 at 6.7 C water and 35 C air, non-cooling overhead 8 percent of
 IT power, half of it released indoors.
 """
+
 import numpy as np
 
 CAPFT = (1.043383, 0.040707, 0.000451, -0.004151, -8.9e-05, -0.000347)
@@ -51,8 +52,10 @@ def main():
     flux = 9.81 * heat / (temp * rho_cp)
     fss = flux / np.pi / wind**3 / width
     scale = heat / rho_cp / (wind * height ** (4 / 3) * min(width, 8 * height) ** (2 / 3))
-    print(f"\nfield-size case: F** = {fss:.2f}, lofted rise = {scale * wake_response(np.array(fss), dist / height):.4f} K,"
-          f" passive rise = {scale * wake_response(np.array(0.0), dist / height):.1f} K")
+    print(
+        f"\nfield-size case: F** = {fss:.2f}, lofted rise = {scale * wake_response(np.array(fss), dist / height):.4f} K,"
+        f" passive rise = {scale * wake_response(np.array(0.0), dist / height):.1f} K"
+    )
 
 
 if __name__ == "__main__":

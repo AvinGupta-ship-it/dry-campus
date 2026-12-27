@@ -130,14 +130,18 @@ def collect() -> dict[str, str]:
     put("PitchPercent", fmt(100 * (e11["pitch"]["ratio_4.5_to_2.25"] - 1), 0))
     put("ExpFine", fmt(e07["crest"]["exponent_finer_grid"], 2))
     put("ExpSmag", fmt(e07["crest"]["exponent_smagorinsky"], 2))
-    put("FineChange", fmt(100 * max(abs(a / b - 1) for a, b in zip(e07["crest"]["finer_grid"], e07["crest"]["production"], strict=True)), 0))
+    put(
+        "FineChange", fmt(100 * max(abs(a / b - 1) for a, b in zip(e07["crest"]["finer_grid"], e07["crest"]["production"], strict=True)), 0)
+    )
     ratios = e07["summary"]["production_over_fine_theta"]
     put("GridLowMin", fmt(100 * (1 - max(ratios)), 0))
     put("GridLowMax", fmt(100 * (1 - min(ratios)), 0))
     passive = dict(zip(e08["passive"]["wind"], e08["passive"]["rise"], strict=True))
     put("PassiveSlow", fmt(passive[1.0]))
     put("PassiveFast", fmt(passive[14.0]))
-    flat = [t.set_index("name").loc[f"E08_q{q}_U{u}"].theta / base[f"{q}000.0"]["rise"] for q in (11, 14, 18, 22, 27) for u in ("3.5", "5", "7")]
+    flat = [
+        t.set_index("name").loc[f"E08_q{q}_U{u}"].theta / base[f"{q}000.0"]["rise"] for q in (11, 14, 18, 22, 27) for u in ("3.5", "5", "7")
+    ]
     put("FlatCrest", fmt(100 * (1 - min(flat)), 0))
     momentum = e08["tests"]["H1c_momentum"][0]
     put("MomentumN", fmt(momentum["n"], 2))
@@ -168,7 +172,9 @@ def collect() -> dict[str, str]:
     put("CloseExtraMax", fmt(max(extra(2))))
     put("WideExtraMin", fmt(min(extra(6) + extra(12))))
     put("WideExtraMax", fmt(max(extra(6) + extra(12))))
-    gain = [rows[f"E14_merged2_q15_U{u}"]["rise"][0] - np.mean(rows[f"E14_line2_S{s}_q15_U{u}"]["rise"]) for u in (4, 8) for s in (2, 6, 12)]
+    gain = [
+        rows[f"E14_merged2_q15_U{u}"]["rise"][0] - np.mean(rows[f"E14_line2_S{s}_q15_U{u}"]["rise"]) for u in (4, 8) for s in (2, 6, 12)
+    ]
     put("MergeMin", fmt(min(gain)))
     put("MergeMax", fmt(max(gain)))
     errors = e13["superposition_roof_constants"]
@@ -178,7 +184,11 @@ def collect() -> dict[str, str]:
     down = t.set_index("name")
     for u, tag in ((4, "Light"), (11, "Strong")):
         a, b = (down.loc[f"E13_q{q}_U{u}"] for q in (4, 32))
-        column = "r_x4_z2" if "r_x4_z2" in down.columns else next(c for c in down.columns if c.startswith("r_") and c.endswith("_z2") and "4" in c)
+        column = (
+            "r_x4_z2"
+            if "r_x4_z2" in down.columns
+            else next(c for c in down.columns if c.startswith("r_") and c.endswith("_z2") and "4" in c)
+        )
         put(f"Down{tag}Low", fmt(a[column]))
         put(f"Down{tag}High", fmt(b[column]))
     # field
@@ -261,7 +271,13 @@ def collect() -> dict[str, str]:
     put("HypothesisSupported", words[verdicts.count("supported")])
     put("HypothesisContradicted", words[verdicts.count("contradicted")])
     put("HypothesisOpen", words[len(verdicts) - verdicts.count("supported") - verdicts.count("contradicted")])
-    put("CrossMet", "yes" if abs(1 / next(c["openfoam_k"] / c["ventles_k"] for c in e05["cross_code"] if c["scheme"] == "central" and c["dx_m"] < 1.5) - 1) <= 0.15 else "no")
+    put(
+        "CrossMet",
+        "yes"
+        if abs(1 / next(c["openfoam_k"] / c["ventles_k"] for c in e05["cross_code"] if c["scheme"] == "central" and c["dx_m"] < 1.5) - 1)
+        <= 0.15
+        else "no",
+    )
     put("Isolated", fmt(e22["controls"]["iii_isolated_unit"]["rise_k"], 2))
     return out
 

@@ -12,6 +12,7 @@ This manual is the authoritative specification of the research program. Linked s
 | [`docs/specs/EXPERIMENT_REGISTER.yaml`](docs/specs/EXPERIMENT_REGISTER.yaml) | Machine-readable definition of experiments E01 to E22 |
 | [`docs/specs/schemas.json`](docs/specs/schemas.json) | Data contracts (JSON Schema) |
 | [`docs/specs/DESIGN_CHANGES.md`](docs/specs/DESIGN_CHANGES.md) | Every change of the design during execution, its reason, and what had been observed at that point |
+| [`docs/acceptance.md`](docs/acceptance.md) | Status of every acceptance criterion |
 | [`sources/SOURCE_REGISTRY.csv`](sources/SOURCE_REGISTRY.csv) | Every external source, its access test, reading depth, terms and limitations |
 | [`sources/CYRUSONE_CONTEXT.csv`](sources/CYRUSONE_CONTEXT.csv) | Every company-specific fact, its evidence class and what it does not establish |
 | [`feasibility/`](feasibility/FEASIBILITY.md) | Pilot computations used to select the problem and set ranges |
@@ -627,18 +628,36 @@ dry-campus/
 ```python
 @dataclass(frozen=True)
 class Array:
-    length_m: float; width_m: float; heat_w: float; air_rise_k: float; height_m: float
-    discharge_fraction: float; intake_height_m: float; lane_width_m: float; mounting: Literal["yard", "roof"]
+    length_m: float
+    width_m: float
+    heat_w: float
+    air_rise_k: float
+    height_m: float
+    discharge_fraction: float
+    intake_height_m: float
+    lane_width_m: float
+    mounting: Literal["yard", "roof"]
+
 
 @dataclass(frozen=True)
 class Ambient:
-    temperature_k: float; wind_m_s: float; direction_deg: float
+    temperature_k: float
+    wind_m_s: float
+    direction_deg: float
 
-def intake_rise(array: Array, ambient: Ambient, closure: IntakeClosure | None = None, *, strict: bool = False) -> IntakeRise: ...
+
+def intake_rise(
+    array: Array, ambient: Ambient, closure: IntakeClosure | None = None, *, strict: bool = False
+) -> IntakeRise: ...
 def worst_wind(array: Array, closure: IntakeClosure | None = None, angle_deg: float = 0.0) -> tuple[float, float]: ...
-def campus_rise(campus: Campus, ambient: Ambient, closure=None, wake=None, superposition: Literal["linear", "pooled"] = "pooled") -> NDArray: ...
+def campus_rise(
+    campus: Campus, ambient: Ambient, closure=None, wake=None, superposition: Literal["linear", "pooled"] = "pooled"
+) -> NDArray: ...
 def usable_it_power(site: Site, plant: CoolingPlant, t_intake_k: float) -> CapacityResult: ...
-def chiller_free_density(plant: DryPlant, hours: DataFrame, layout: Callable[[float], Array], hours_allowed: float) -> DensityLimit: ...
+def chiller_free_density(
+    plant: DryPlant, hours: DataFrame, layout: Callable[[float], Array], hours_allowed: float
+) -> DensityLimit: ...
+
 
 class CoolingPlant(Protocol):
     def power_w(self, load_w: float, t_intake_k: float) -> float: ...
@@ -782,7 +801,7 @@ Each package release contains source archive, source distribution, wheels, `CITA
 | OpenFOAM comparison, four runs | 7 |
 | Calibration, climate, capacity, sensitivity and layout analyses | 2 |
 
-Peak memory is 0.8 GB for the largest simulation. The archive of simulation summaries and mean fields is below 0.1 GB, the raw weather files are 0.25 GB. The reduced-order model evaluates one array and wind in under 1 ms and a twenty-year record
+Peak memory is 0.8 GB for the largest simulation. The archive of simulation summaries and mean fields is 0.13 GB, the raw weather files are 0.25 GB. The reduced-order model evaluates one array and wind in under 1 ms and a twenty-year record
 in about a second through a tabulated response.
 
 **Essential and optional work.** Essential: V0 to V8, C1 to C4, E01 to E22. Optional refinement: resolved coil geometry, terrain, larger compounds at 0.55 m.

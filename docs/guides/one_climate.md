@@ -15,14 +15,14 @@ from drywake.types import Array
 files = sorted(Path("data/raw/isd").glob("72259003927_*.csv"))
 climate = read_isd(files, latitude=32.90, longitude=-97.02)
 hours = fill_calms(climate.complete, np.random.default_rng(0))
-print(return_value(annual_maxima(climate)))        # 20-year return value of temperature
+print(return_value(annual_maxima(climate)))  # 20-year return value of temperature
 
 yard = Array(63, 63, 60e6, intake_height_m=2.0)
 rise = hourly_rise(yard, hours)
 hot = (hours.t_c >= hours.t_c.quantile(0.996)).to_numpy()
 air, chiller = hours.t_c[hot].to_numpy() + 273.15, AirCooledChiller(1e12)
-margin = chiller.maximum_intake_k - air            # distance to the end of the chiller curves
-print((rise[hot] > margin).mean())                 # share of hot hours beyond the envelope
+margin = chiller.maximum_intake_k - air  # distance to the end of the chiller curves
+print((rise[hot] > margin).mean())  # share of hot hours beyond the envelope
 print(capacity_loss(Site(400e6), chiller, air, np.minimum(rise[hot], margin)).mean())
 
 layout = lambda q: Array(63, 63, q * 63 * 63, intake_height_m=2.0)

@@ -10,6 +10,8 @@
 | [Simulation cases](guides/simulation_cases.md) | writing, running and reading `ventles` cases |
 | [Validity](guides/validity.md) | what the models cover and what they leave out |
 | [Validation report](validation_report.md) | every comparison with measurements and other codes, including failures |
+| [Acceptance criteria](acceptance.md) | status of every criterion of the research manual |
+| [Design changes](specs/DESIGN_CHANGES.md) | what differs from the first design, and why |
 | [Data dictionary](data_dictionary.md) | files, columns and units |
 | [Experiment workflow](guides/workflow.md) | reproducing all results |
 | [Extending the packages](guides/extending.md) | new plants, closures and climates |

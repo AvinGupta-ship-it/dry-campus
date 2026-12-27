@@ -4,6 +4,7 @@ Prints worst-wind estimates, the heat elasticity of downwind warming, a comparis
 exchange-depth closures, and the exponents each closure implies (check TH-8). The fits are in-sample
 and support no claim.
 """
+
 import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
@@ -72,10 +73,14 @@ def main():
     speeds = np.geomspace(0.8, 60, 300)
     for depth in ("L", "min(L, W)", "constant"):
         r = fit(depth, args, obs)
-        print(f"\nexchange depth {depth}: rms log residual {np.sqrt(np.mean(r.fun**2)):.3f}, "
-              f"largest {np.abs(r.fun).max():.2f}, runs {len(obs)}")
+        print(
+            f"\nexchange depth {depth}: rms log residual {np.sqrt(np.mean(r.fun**2)):.3f}, "
+            f"largest {np.abs(r.fun).max():.2f}, runs {len(obs)}"
+        )
         print("  " + ", ".join(f"{k} {v:.3g}" for k, v in zip(NAMES, np.exp(r.x), strict=True)))
-        lengths = ", ".join(f"{x} m: {mean_rise(r.x, depth, 20.0, 8.0, x, 48.0, 12.0, 4.0):.1f} K" for x in (32, 64, 96, 200))
+        lengths = ", ".join(
+            f"{x} m: {mean_rise(r.x, depth, 20.0, 8.0, x, 48.0, 12.0, 4.0):.1f} K" for x in (32, 64, 96, 200)
+        )
         print("  20 kW/m2, 8 m/s, by length: " + lengths)
         last, line = None, []
         for q in (5.0, 10.0, 20.0, 40.0, 160.0):
@@ -83,7 +88,9 @@ def main():
             i = int(y.argmax())
             if last:
                 step = np.log(q / last[0])
-                line.append(f"{last[0]:.0f}-{q:.0f}: n {np.log(y[i] / last[2]) / step:.2f} p {np.log(speeds[i] / last[1]) / step:.2f}")
+                line.append(
+                    f"{last[0]:.0f}-{q:.0f}: n {np.log(y[i] / last[2]) / step:.2f} p {np.log(speeds[i] / last[1]) / step:.2f}"
+                )
             last = (q, speeds[i], y[i])
         print("  exponents by q range, " + "; ".join(line))
 

@@ -12,7 +12,7 @@ The criteria are defined in section 20 of `RESEARCH_MANUAL.md`. They were fixed 
 | AC-08 | met | largest departure 1.5 percent in 269 runs |
 | AC-09 | met | orders 1.87 to 1.99 for momentum and 1.91 for temperature |
 | AC-10 | not met | the index stays below 10 percent for the mean in two of three conditions. In the third the observed order is low and the index is 67 percent, while the change from the production grid to the finest is 13 percent |
-| AC-11 | met | sampling error up to 3 percent; see `results/les_summary.parquet` |
+| AC-11 | not met in 14 runs | sampling error above 3 percent, up to 8 percent, in 14 array runs, most of them with a rise below 3 K |
 | AC-12 | not met | mean dimensionless shear 7 percent high; 23 percent high at the lowest point of the range |
 | AC-13 | not met | OpenFOAM gives 0.49 to 0.75 times the rise of `ventles`, depending on grid and momentum scheme. Pitch series: 9 percent between 4.5 and 2.25 m strips |
 | AC-14 | not met for one station | complete years: Phoenix 19, Springfield 19, Waco 17 |
@@ -39,14 +39,14 @@ The criteria are defined in section 20 of `RESEARCH_MANUAL.md`. They were fixed 
 | AC-38 | met | the sampled range of rated efficiency includes all six selections |
 | AC-39 | met | manuscript Table 1 and `docs/validation_report.md` |
 | AC-40 | not met | coverage 42 percent; later results use the held-out error |
-| AC-41 | see `results/e20.json` | half-widths are stored with every index |
+| AC-41 | met | largest half-width 0.047 |
 | AC-42 | met for the exponent and the losses | second subgrid model and finer grid for the exponent; halved rises for the losses |
 | AC-43 | met | `results/hypotheses.json` |
-| AC-44 | Linux verified; macOS defined in continuous integration | clean environment test of the release archives |
+| AC-44 | met on Linux; open on macOS | clean-environment test of the source archive on Linux. The macOS job is defined in `.github/workflows/ci.yml` and runs once the repository is hosted |
 | AC-45 | met | test suites of both packages |
 | AC-46 | met | full workflow run from archived simulations |
 | AC-47 | met | the check mode writes to `results/check` only |
-| AC-48 | met | `docs/run_examples.py` in continuous integration |
+| AC-48 | met on Linux | `docs/run_examples.py`, also a step of the continuous integration |
 | AC-49 | met | `analysis/paper_numbers.py` writes every number of the text |
 | AC-50 | met | identifiers of all references resolved against bibliographic services |
 | AC-51 | met | manuscript, supplement and reports compile without errors |
