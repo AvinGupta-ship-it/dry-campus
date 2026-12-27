@@ -20,7 +20,7 @@ The criteria are defined in section 20 of `RESEARCH_MANUAL.md`. They were fixed 
 | AC-16 | met | `results/record_check.json` |
 | AC-17 | met | about 3,800 effective samples; the chain is longer than 50 autocorrelation times |
 | AC-18 | met | Supplement, posterior table. Capture, side supply, lane alignment and the roof factor are not identified |
-| AC-19 | met | the version tagged `model-fixed` precedes the first comparison with held-out runs |
+| AC-19 | met | commit `5e2f4838e9` fixes the model and precedes the first comparison with held-out runs |
 | AC-20 | met | `training()` in `analysis/calibration.py` selects training runs only |
 | AC-21 | met | paired cases share heat, airflow and wind by construction in `analysis/campaigns.py` |
 | AC-22 | not met | three terms (discharge momentum, fetch, wind mixing) raise the held-out error by at least 5 percent when removed; the others matter on the training runs only |
