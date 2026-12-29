@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a dry-cooled data center campus breathes: thermal self-interference in heat rejection to air</title>
+<meta name="description" content="Data centers that reject heat to air draw the same air back into their chillers and dry coolers. Design practice adds a small allowance for this effect or none. We use 269 large-eddy simulations, a reduced model and twenty years of weather records to ask what sets the intake temperature and what it">
+<meta name="citation_title" content="What a dry-cooled data center campus breathes: thermal self-interference in heat rejection to air">
+<meta name="citation_author" content="Gupta, Avin">
+<meta name="citation_publication_date" content="2026/12/29">
+<meta name="citation_language" content="en">
+<meta name="citation_keywords" content="data center; heat rejection; recirculation; large-eddy simulation; buoyant plume; dry cooling">
+<meta name="citation_abstract_html_url" content="https://avingupta-ship-it.github.io/dry-campus/">
+<meta name="citation_pdf_url" content="https://avingupta-ship-it.github.io/dry-campus/gupta-2026-dry-cooled-campus.pdf">
+<link rel="canonical" href="https://avingupta-ship-it.github.io/dry-campus/">
+<style>
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;src:url(title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Source Serif 4";font-weight:200 900;src:url(text.woff2) format("woff2");font-display:swap}
+:root{--air:#e8eff3;--steel:#1b2a33;--soft:#4c5f6b;--hot:#a3123f;--rule:#b9c8d1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--air);color:var(--steel);font:400 1.0625rem/1.5 "Source Serif 4",Georgia,serif}
+main{max-width:76rem;margin:0 auto;padding:clamp(1.25rem,2.6vw,2.25rem) clamp(1.1rem,4vw,3.5rem) 3rem}
+h1{font:600 clamp(1.9rem,3.5vw,3rem)/1.08 "Barlow Semi Condensed","Arial Narrow",sans-serif;margin:0;max-width:26ch;max-width:min(100%,58rem);text-wrap:balance}
+h2{font:600 1.35rem/1.2 "Barlow Semi Condensed","Arial Narrow",sans-serif;margin:0 0 .5rem}
+h3{font:400 1.3rem/1.3 "Source Serif 4",Georgia,serif;margin:.7rem 0 0}
+.status{margin:.1rem 0 0;color:var(--soft)}
+a{color:var(--hot);text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.body{display:grid;grid-template-columns:minmax(0,34rem) minmax(0,1fr);gap:clamp(1.75rem,4vw,3.75rem);margin-top:clamp(1.25rem,2.4vw,2rem);align-items:start}
+.abstract p{margin:0}
+.links{margin:1.4rem 0 0;padding:0;list-style:none}
+.links li{padding:.5rem 0;border-top:1px solid var(--rule)}
+.links li:last-child{border-bottom:1px solid var(--rule)}
+.links .pdf{font-weight:600}
+figure{margin:0}
+.slice{margin:0 0 1.15rem}
+.slice img{display:block;width:100%;height:auto}
+.slice p{margin:.35rem 0 0;line-height:1.35}
+.slice b{font-weight:600}
+figcaption{color:var(--soft);font-size:.95rem;line-height:1.45}
+.scale{display:flex;align-items:center;gap:.6rem;margin:0 0 .6rem;color:var(--steel)}
+.scale span{flex:0 1 11rem;height:.7rem;background:linear-gradient(90deg,#e8eff3,#e9cdd4 12%,#d0587a 40%,#a3123f 70%,#4f0420);outline:1px solid var(--rule)}
+.cite{margin-top:clamp(2rem,4vw,3rem);max-width:44rem}
+.cite p{margin:0 0 .8rem}
+.note{color:var(--soft);font-size:.95rem}
+@media (max-width:58rem){.body{grid-template-columns:minmax(0,1fr)}.abstract{max-width:40rem}}
+</style>
+</head>
+<body>
+<main>
+<h1>What a dry-cooled data center campus breathes: thermal self-interference in heat rejection to air</h1>
+<h3>Avin Gupta</h3>
+<p class="status">Preprint, December 2026. Not peer reviewed.</p>
+<div class="body">
+<section class="abstract">
+<h2>Abstract</h2>
+<p>Data centers that reject heat to air draw the same air back into their chillers and dry coolers. Design practice adds a small allowance for this effect or none. We use 269 large-eddy simulations, a reduced model and twenty years of weather records to ask what sets the intake temperature and what it costs. At heat densities of 11 to 27 kW/m² a 63 m compound warms its own intake air by 12.5 to 18.9 K. The rise has a maximum near 5 m/s that is so broad that almost every hot hour is close to the worst hour. It levels off beyond a length of about 100 m, falls by half when the intake opening is raised from 2 to 4 m, and is several kelvin lower for separate blocks than for merged ones. In the hottest climate studied, Phoenix, the intake air leaves the operating range of air-cooled chillers before the site reaches its electrical limit, even if the rise is halved. Self-heating removes most of the range in which 45 °C coolant allows operation without chillers. Comparisons with two wind tunnels and a second code indicate that the simulated rises are too high, by factors between 1.4 and 2.3. Conclusions that survive halving the rise are identified. Three published field traverses near data centers show more warming than the simulations can produce from rejected heat.</p>
+<ul class="links">
+<li class="pdf"><a href="gupta-2026-dry-cooled-campus.pdf">Read the paper (PDF, 14 pages)</a></li>
+<li><a href="gupta-2026-supplement.pdf">Supplementary material (PDF)</a></li>
+<li><a href="https://github.com/AvinGupta-ship-it/dry-campus">Code and simulation results on GitHub</a></li>
+<li><a href="https://doi.org/10.5281/zenodo.25741033">Archived code and data on Zenodo</a></li>
+</ul>
+</section>
+<figure>
+<div class="slice"><img src="wind-1.webp" width="1280" height="356" alt="Side view of a cooling yard in weak wind. The heated air rises steeply away from the units."><p><b>Wind 1 m/s.</b> Heat rises away. Intakes run 13.2 K warm.</p></div>
+<div class="slice"><img src="wind-5.webp" width="1280" height="356" alt="Side view in moderate wind. The heated air is bent over the yard and stays low."><p><b>Wind 5 m/s, the worst case.</b> The plume bends over the yard. Intakes run 15.9 K warm.</p></div>
+<div class="slice"><img src="wind-14.webp" width="1280" height="356" alt="Side view in strong wind. The heated air is swept flat and diluted downwind."><p><b>Wind 14 m/s.</b> The plume is swept flat and diluted. Intakes run 12.1 K warm.</p></div>
+<div class="scale">0 K<span></span>20 K or more</div>
+<figcaption>Simulated air temperature above the undisturbed air, side view through the middle of a 63 m yard that rejects 18 kW/m². Dark blocks are cooling units. Wind blows from the left. The paper finds that these values are probably too high.</figcaption>
+</figure>
+</div>
+<section class="cite">
+<h2>Cite this paper</h2>
+<p>Gupta, A. (2026). What a dry-cooled data center campus breathes: thermal self-interference in heat rejection to air. Preprint. <a href="https://avingupta-ship-it.github.io/dry-campus/">https://avingupta-ship-it.github.io/dry-campus/</a></p>
+<p class="note">Independent work from public information. Layouts are synthetic, and no data center operator commissioned or reviewed it.</p>
+</section>
+</main>
+</body>
+</html>
