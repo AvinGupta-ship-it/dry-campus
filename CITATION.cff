@@ -7,6 +7,14 @@ authors:
     given-names: Avin
 version: 1.0.0
 license: BSD-3-Clause
+doi: 10.5281/zenodo.25741033
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25741033
+    description: All versions
+  - type: doi
+    value: 10.5281/zenodo.25741034
+    description: Version 1.0.0
 repository-code: "https://github.com/AvinGupta-ship-it/dry-campus"
 keywords:
   - data center

@@ -53,6 +53,6 @@ The criteria are defined in section 20 of `RESEARCH_MANUAL.md`. They were fixed 
 | AC-52 | met | Supplement, hypotheses table |
 | AC-53, AC-54 | met | `paper/report.tex`, `paper/summary.tex` |
 | AC-55 | met | release archives installed and tested in a clean environment |
-| AC-56 | met | `.zenodo.json` and `CITATION.cff` parse; no identifier is claimed before a deposit exists |
+| AC-56 | met | `.zenodo.json` and `CITATION.cff` parse; version 1.0.0 is deposited as doi:10.5281/zenodo.25741034, all versions as doi:10.5281/zenodo.25741033 |
 | AC-57 | met | `THIRD_PARTY.md` |
 | AC-58, AC-59 | met | about 40 core-hours, below 1 GB of memory, no proprietary software or data |

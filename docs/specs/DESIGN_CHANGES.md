@@ -22,3 +22,4 @@ below changed how the evidence was produced. "Seen" states what had been observe
 | Field-condition runs | five traverses | three traverses that span the range of wind and heating | computing time | none |
 | Cross-code comparison | two cases, 15 percent | one array on two grids | cost of the second code | coarse-grid result |
 | Steady RANS baseline B5 | OpenFOAM k-epsilon | not run | cost; the published compound study serves as an independent simulation | none |
+| Deposit of the simulation archive | separate dataset | part of the single deposit with code and analysis | the repository already holds every simulation summary, so a second deposit would duplicate it | none, results unaffected |

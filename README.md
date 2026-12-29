@@ -53,3 +53,6 @@ of any facility. The models support concept studies and do not replace site-spec
 ## License and citation
 
 BSD-3-Clause; see `LICENSE` and `THIRD_PARTY.md`. Citation metadata are in `CITATION.cff`.
+
+Gupta, A. (2026). *Thermal self-interference of dry-cooled data center campuses: simulations, reduced-order model and analysis*.
+Zenodo. [doi:10.5281/zenodo.25741033](https://doi.org/10.5281/zenodo.25741033) (all versions), [doi:10.5281/zenodo.25741034](https://doi.org/10.5281/zenodo.25741034) (version 1.0.0)
