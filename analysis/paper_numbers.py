@@ -95,6 +95,8 @@ def collect() -> dict[str, str]:
     put("CompoundRatioWorst", fmt(e05["median_ratio_worst"], 2))
     put("CondenserFac", fmt(100 * e06["fac2"], 0))
     put("CondenserBias", fmt(e06["fractional_bias"], 2))
+    pairs = e06["pairs"]
+    put("CondenserRatio", fmt(sum(p["percent"] for p in pairs) / sum(p["observed"] for p in pairs)))
     put("CondenserBuoyantMax", fmt(e06["buoyant_max_f"], 1))
     # scaling
     h = e08["tests"]["H1a_H1b"]

@@ -15,7 +15,7 @@ Evidence & Result & Criterion & Met \\
 \midrule
 Wind tunnel, buoyant gas from a block, \TunnelN{} points~\cite{hallwaters1986,hanna1997} & \TunnelFac{}\% within a factor of 2; simulated concentration \TunnelBias{} times the measured & 70\%; ratio 0.77 to 1.30 & yes; no \\
 Same, buoyancy ratio of largest response & $\Lambda = \LambdaSim$ against \LambdaObs{} & \LambdaLow{} to \LambdaHigh{} & yes \\
-Wind tunnel, raised condenser, no buoyancy~\cite{white2009} & order of wind directions reproduced; \CondenserFac{}\% within a factor of 2, simulated values higher & 60\% & no \\
+Wind tunnel, raised condenser, no buoyancy~\cite{white2009} & order of wind directions reproduced; \CondenserFac{}\% within a factor of 2; simulated values \CondenserRatio{} times the measured & 60\% & no \\
 Plume in a crossflow~\cite{briggs1969} & power \BentExponent{}; rise coefficient \BentCoefficient{} in smooth flow and \BentCoefficientNoise{} in disturbed flow & 0.60 to 0.74; 1.6 within 20\% & no \\
 Second code, central scheme, 1\,m grid & OpenFOAM gives \CrossRatioFineCentral{} times our rise & within 15\% & \CrossMet{} \\
 Published steady simulations of compounds~\cite{watson2019} & median ratio \CompoundRatio{} & 0.67 to 1.5 & yes \\
@@ -28,8 +28,8 @@ The misses have one direction. The simulated plume rises less than measured plum
 buoyancy flux and returns to raised intakes more often than in the wind tunnels (Fig.~\ref{fig:tunnel}). The second code gives lower rises too. Part of that
 difference comes from numerics: with the blended momentum scheme that is customary in OpenFOAM the rise is \CrossRatioFineBlended{} times ours, and with a central
 scheme like ours it is \CrossRatioFineCentral{} times ours. Published steady simulations agree with our rise for the longest compound and are lower for short
-ones. We therefore read the magnitudes below as upper estimates. The wind-tunnel ratio near the block (\TunnelNearBias{}) and the condenser ratio suggest that true
-rises could be half as large, and we carry that case through the capacity results. Trends with heat density, length and layout come from paired runs with
+ones. We therefore read the magnitudes below as upper estimates. The wind-tunnel ratio near the block (\TunnelNearBias{}) and the condenser ratio (\CondenserRatio{}) suggest that true
+rises could be about half as large, and we carry that case through the capacity results. Trends with heat density, length and layout come from paired runs with
 common settings and are better resolved than the magnitudes.
 
 \begin{figure}[tb]\centering\includegraphics[width=\textwidth]{fig2_wind_tunnel}

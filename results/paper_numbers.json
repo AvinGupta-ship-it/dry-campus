@@ -24,6 +24,7 @@
  "CondenserBias": "0.80",
  "CondenserBuoyantMax": "8.8",
  "CondenserFac": "44",
+ "CondenserRatio": "2.3",
  "ConsolidationFavored": "0",
  "CoreHours": "27",
  "Coverage": "42",

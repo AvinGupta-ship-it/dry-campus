@@ -50,7 +50,7 @@ The table lists the comparisons that bear on magnitude. All misses point the sam
 Comparison & Result \\
 \midrule
 Wind tunnel, buoyant gas from a block & concentration \TunnelBias{} times the measured on average, \TunnelNearBias{} times near the block \\
-Wind tunnel, raised condenser & right order of wind directions, re-entrainment about twice the measured \\
+Wind tunnel, raised condenser & right order of wind directions, re-entrainment \CondenserRatio{} times the measured \\
 OpenFOAM, same array & \CrossRatioFineBlended{} to \CrossRatioFineCentral{} times our rise, depending on its momentum scheme \\
 Published steady simulations of chiller compounds & our rise is \CompoundRatio{} times theirs in the median \\
 Fast model on unseen simulations & error \ModelRmse{}\,K at a mean of \ModelMean{}\,K; target of 1.2\,K missed \\
