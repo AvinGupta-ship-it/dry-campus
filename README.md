@@ -5,6 +5,8 @@ How much does a data center that rejects its heat to air warm the air it breathe
 This repository holds a theory of the effect, a large-eddy simulation code (`ventles`), a fast predictive model (`drywake`), all
 simulation summaries, the analysis, and the manuscript.
 
+Paper: [What a dry-cooled data center campus breathes: thermal self-interference in heat rejection to air](https://avingupta-ship-it.github.io/dry-campus/)
+
 ```
 packages/ventles     simulation of heat-rejection arrays in the wind (C and Python)
 packages/drywake     intake rise, downwind warming, usable IT power, chiller-free limits (Python)
