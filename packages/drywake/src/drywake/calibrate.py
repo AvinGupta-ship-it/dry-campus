@@ -39,7 +39,8 @@ class Prior:
         """``theta`` holds logarithms; shape (..., n)."""
         z = (theta - np.log(self.center)) / self.sd_ln
         inside = np.all((theta >= np.log(self.bounds[0])) & (theta <= np.log(self.bounds[1])), axis=-1)
-        return np.where(inside, -0.5 * np.sum(z**2, axis=-1), -np.inf)
+        density: Vector = np.where(inside, -0.5 * np.sum(z**2, axis=-1), -np.inf)
+        return density
 
 
 @dataclass(frozen=True)

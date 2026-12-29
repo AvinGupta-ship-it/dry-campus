@@ -4,6 +4,16 @@ on:
     branches: [main]
   pull_request:
 jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install "./packages/drywake[test,calibration]" ruff==0.17.8 mypy==2.5.0 numpy==2.5.5 scipy==1.18.1 pandas==3.1.2
+      - run: ruff check packages
+      - run: cd packages/drywake && mypy src
   test:
     strategy:
       fail-fast: false
@@ -25,12 +35,9 @@ jobs:
           brew install fftw
           echo "CFLAGS=-I$(brew --prefix)/include" >> "$GITHUB_ENV"
           echo "LDFLAGS=-L$(brew --prefix)/lib" >> "$GITHUB_ENV"
-      - run: pip install "./packages/drywake[test,calibration]" ruff mypy pytest numpy
+      - run: pip install "./packages/drywake[test,calibration]" pytest numpy
       - run: pip install ./packages/ventles
         env:
           VENTLES_PORTABLE: "1"
-      - run: ruff check packages
-      - run: cd packages/drywake && mypy src
-        if: runner.os == 'Linux'
       - run: pytest -q packages/drywake/tests packages/ventles/tests
       - run: python docs/run_examples.py

@@ -62,7 +62,8 @@ def parse_isd(raw: pd.DataFrame) -> pd.DataFrame:
     def number(value: pd.Series, flag: pd.Series | None, missing: float, scale: float) -> np.ndarray:
         x = pd.to_numeric(value, errors="coerce").to_numpy(dtype=float)
         bad = (np.abs(x) >= missing) | (~flag.isin(GOOD_FLAGS).to_numpy() if flag is not None else False)
-        return np.where(bad, np.nan, x / scale)
+        kept: np.ndarray = np.where(bad, np.nan, x / scale)
+        return kept
 
     calm = (wnd[2] == "C").to_numpy()
     out = pd.DataFrame(
