@@ -50,7 +50,7 @@ def panel(ax: plt.Axes, letter: str, title: str = "") -> None:
 
 def fig1() -> None:
     fig, ax = plt.subplots(figsize=(DOUBLE, 2.5))
-    ax.set(xlim=(-3, 121), ylim=(-3, 40))
+    ax.set(xlim=(-3, 121), ylim=(-5, 40))
     ax.axis("off")
     ax.grid(False)
     ax.plot([-3, 121], [0, 0], color=MUTED, lw=1)
@@ -77,15 +77,15 @@ def fig1() -> None:
     arrow((82, 21), (89, 14.6), ORANGE, 0.25, lw=1.0)
     label = {"fontsize": 7, "color": INK}
     ax.text(-2, 34, "wind $U$", **label)
-    ax.text(-3, -2.6, "supply along the layer", **label)
-    ax.text(31.0, 17.8, "discharge $w_0$, warmer by $\\Delta T_0$", ha="center", **label)
+    ax.text(-3, -4.4, "supply along the layer", **label)
+    ax.text(40.5, 17.8, "discharge $w_0$, warmer by $\\Delta T_0$", ha="right", **label)
     ax.text(66.5, 6.0, "downdraft through lanes", ha="left", **label)
     ax.annotate("", (56.5, 6.6), (66.0, 6.8), arrowprops={"arrowstyle": "-", "lw": 0.5, "color": MUTED})
     ax.text(72, 36.5, "buoyant plume, velocity $u_B$", ha="center", **label)
     ax.text(63.5, 12.6, "part of the plume caught\nin the building wake", ha="left", va="center", **label)
     ax.annotate("", xy=(20, 7.6), xytext=(65, 7.6), arrowprops={"arrowstyle": "<->", "lw": 0.0, "color": MUTED})
-    ax.text(42, -2.6, "array length $L$", ha="center", **label)
-    ax.annotate("", (20, -0.9), (60.4, -0.9), arrowprops={"arrowstyle": "<->", "lw": 0.6, "color": MUTED})
+    ax.text(40.2, -4.4, "array length $L$", ha="center", **label)
+    ax.annotate("", (20, -1.4), (60.4, -1.4), arrowprops={"arrowstyle": "<->", "lw": 0.6, "color": MUTED})
     ax.text(96, 5.5, "next\nbuilding", ha="center", va="center", **label)
     save(fig, "fig1_mechanism")
 
@@ -167,7 +167,7 @@ def fig3() -> None:
         ax.axhline(level, color=MUTED, lw=0.8, ls=":")
         ax.text(0.99, level + 0.02, name, transform=ax.get_yaxis_transform(), ha="right", fontsize=6.5, color=MUTED)
     ax.set(
-        xscale="log", xlabel="array Froude number $\\mathrm{Fr}_a$", ylabel="local exponent of $\\theta_{\\max}$ in $q$", ylim=(-0.35, 1.5)
+        xscale="log", xlabel="array Froude number $\\mathrm{Fr}_a$", ylabel="local exponent of $\\theta_{\\max}$ in $q$", ylim=(-0.95, 1.5)
     )
     ax.set_xticks([0.2, 0.5, 1, 2, 5], ["0.2", "0.5", "1", "2", "5"])
     ax.minorticks_off()
@@ -244,15 +244,15 @@ def fig5() -> None:
     ax.plot([float(k) for k in m], list(m.values()), color=INK, lw=1, marker="v", mfc="white", ms=4, label="wind tunnel, $x/H$ = 1.2")
     ax.axhline(0, color=MUTED, lw=0.8)
     ax.axhline(1, color=MUTED, lw=0.8, ls=":")
-    ax.set(xscale="log", xlabel="$F_{**}$", ylabel="elasticity of rise to heat", ylim=(-2, 1.6))
+    ax.set(xscale="log", xlabel="$F_{**}$", ylabel="elasticity of rise to heat", ylim=(-2.9, 1.6))
     ax.legend(fontsize=6.2, loc="lower left")
     panel(ax, "b")
     ax = axes[2]
     runs = [r for r in e["superposition_ground_constants"]["runs"] if "extra" in r and r["layout"].startswith("line")]
-    for color, marker, rule in ((BLUE, "o", "pooled"), (ORANGE, "s", "linear")):
+    for color, marker, rule, size, fill in ((ORANGE, "s", "linear", 6.5, "white"), (BLUE, "o", "pooled", 3.5, BLUE)):
         x = np.concatenate([np.array(r["extra"])[1:] for r in runs])
         y = np.concatenate([np.array(r[rule])[1:] for r in runs])
-        ax.plot(x, y, marker, color=color, ms=4, mec="white", mew=0.4, label=f"{rule} buoyancy" if rule == "pooled" else "linear sum")
+        ax.plot(x, y, marker, color=color, ms=size, mfc=fill, mew=1, label="pooled buoyancy" if rule == "pooled" else "linear sum")
     top = max(ax.get_xlim()[1], ax.get_ylim()[1])
     low = min(ax.get_xlim()[0], ax.get_ylim()[0])
     ax.plot([low, top], [low, top], color=MUTED, lw=0.8)
@@ -272,13 +272,13 @@ def fig6() -> None:
         values = [s.get(k, s["simulated_k"].get(k)) for k in order]
         shown = [max(v, 1.2e-4) if v is not None else np.nan for v in values]
         colors = [MUTED if k.startswith("published") else BLUE for k in order]
-        ax.hlines(range(len(order)), 1e-4, shown, color=colors, lw=1)
+        ax.hlines(range(len(order)), 5e-5, shown, color=colors, lw=1)
         ax.scatter(shown, range(len(order)), color=colors, s=22, zorder=3)
         for i, v in enumerate(values):
             if v is not None and v < 1.2e-4:
                 ax.text(1.6e-4, i, "< 0.0001", fontsize=6.2, va="center", color=MUTED)
         ax.axvline(s["observed_k"], color=ORANGE, lw=1.5)
-        ax.set(xscale="log", xlim=(1e-4, 100), xlabel="rise downwind (K)")
+        ax.set(xscale="log", xlim=(5e-5, 250), xlabel="rise downwind (K)")
         ax.set_yticks(range(len(order)), [names[k] for k in order])
         ax.grid(axis="y", visible=False)
         panel(ax, letter, s["site"])
@@ -368,17 +368,17 @@ def fig9() -> None:
         ax.plot(100 * q["median"], i - 0.12, "o", color="white", mec=BLUE, ms=5)
         for a, v in e["loss_for_fixed_rise"][key].items():
             if a in ("2", "5"):
-                ax.plot([100 * v] * 2, [i - 0.42, i - 0.27], color=MUTED, lw=1)
-                ax.text(100 * v, i - 0.43, f"{a} K", ha="center", va="top", fontsize=6, color=MUTED)
+                ax.plot([100 * v] * 2, [i - 0.38, i - 0.26], color=MUTED, lw=1)
+                ax.text(100 * v, i - 0.44, f"{a} K", ha="center", va="top", fontsize=6, color=MUTED)
     ax.axvline(2, color=MUTED, ls=":", lw=0.8)
     ax.set_yticks(range(len(e["cases"])), [f"{k}  {c['climate']}\n{c['site_mw']:.0f} MW" for k, c in e["cases"].items()])
-    ax.set(xlabel="IT power lost in the hottest 0.4% of hours (%)", ylim=(-0.65, 2.55), xlim=(0, None))
+    ax.set(xlabel="IT power lost in the hottest 0.4% of hours (%)", ylim=(-0.75, 2.55), xlim=(0, None))
     ax.grid(axis="y", visible=False)
     panel(ax, "a")
     ax = axes[1]
     for color, marker, (key, c) in zip((BLUE, ORANGE, AQUA), "osD", e["cases"].items(), strict=True):
         ax.plot(c["samples"]["rise"], np.array(c["samples"]["loss_t996"]) * 100, marker, color=color, ms=2.5, alpha=0.6, lw=0, label=key)
-    ax.set(xlabel="median intake rise in the same hours (K)", ylabel="IT power lost (%)", xlim=(0, 50), ylim=(0, None))
+    ax.set(xlabel="median intake rise in the same hours (K)", ylabel="IT power lost (%)", xlim=(0, 95), ylim=(0, None))
     ax.legend(markerscale=1.8)
     panel(ax, "b")
     save(fig, "fig9_capacity")
@@ -447,24 +447,24 @@ def fig11() -> None:
         ax.fill_between(band.index, band["min"], band["max"], color=color, alpha=0.45, lw=0)
         ax.plot(band.index, g.groupby("wind").net_k.median(), color=color, lw=1.4, label=f"{q / 1e3:g}")
     ax.axhline(0, color=MUTED, lw=0.8)
-    ax.set(xscale="log", xlabel="wind speed (m s$^{-1}$)", ylabel="merged minus separated (K)", ylim=(-1, None))
+    ax.set(xscale="log", xlabel="wind speed (m s$^{-1}$)", ylabel="merged minus separated (K)", ylim=(-0.5, 11.5))
     ax.set_xticks([1.5, 3, 5, 8, 14], ["1.5", "3", "5", "8", "14"])
     ax.minorticks_off()
-    ax.legend(title="kW m$^{-2}$")
+    ax.legend(title="kW m$^{-2}$", loc="upper left", ncol=3)
     panel(ax, "b", "reduced model, all spacings")
     save(fig, "fig11_consolidation")
 
 
 def figs1() -> None:
     d, e = np.load(RESULTS / "e02_profiles.npz"), read("e01_e03")["surface_layer"]
-    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.6))
+    fig, axes = plt.subplots(1, 2, figsize=(DOUBLE, 2.95))
     for color, tag in zip((BLUE, ORANGE, AQUA, INK), e, strict=False):
         label = tag.replace("_z0_", ", $z_0$ = ").replace("smagorinsky", "Smagorinsky").replace("amd", "minimum dissipation") + " m"
         axes[0].plot(d[f"{tag}_u"] / 0.4, d[f"{tag}_zc"], color=color, label=label)
         axes[0].plot(d[f"{tag}_log"] / 0.4, d[f"{tag}_zc"], color=color, lw=0.8, ls="--")
         axes[1].plot(d[f"{tag}_shear"], d[f"{tag}_z"], color=color)
     axes[0].set(yscale="log", xlabel="$u/u_*$", ylabel="height (m)", ylim=(0.4, 60))
-    axes[0].legend(fontsize=6)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncol=2)
     axes[1].axvspan(0.85, 1.15, color="#ececec", lw=0)
     axes[1].axhspan(4.5, 12.8, color="#cce3fd", alpha=0.5, lw=0)
     axes[1].set(yscale="log", xlabel="dimensionless shear", xlim=(0.5, 2.5), ylim=(0.4, 60))
@@ -491,7 +491,7 @@ def figs2() -> None:
         axes,
         "abc",
         ("height (m)", "height (m)", "distance (m)"),
-        ("centre velocity (m s$^{-1}$)", "centre rise (K)", "plume rise (m)"),
+        ("center velocity (m s$^{-1}$)", "center rise (K)", "plume rise (m)"),
         strict=True,
     ):
         ax.set(xscale="log", yscale="log", xlabel=xl, ylabel=yl)
@@ -528,7 +528,7 @@ def figs3() -> None:
         for scheme, color, marker in (("central", ORANGE, "s"), ("blended", MUTED, "^")):
             g = c[c.scheme == scheme]
             ax.plot(g.dx_m, g.openfoam_k, color=color, marker=marker, label=f"OpenFOAM, {scheme} momentum scheme")
-        ax.set(xlabel="horizontal spacing (m)", ylabel="mean intake rise (K)", ylim=(0, None), xlim=(0.8, 2.2))
+        ax.set(xlabel="horizontal spacing (m)", ylabel="mean intake rise (K)", ylim=(0, 12.5), xlim=(0.8, 2.2))
         ax.set_xticks([1, 2])
         ax.legend(loc="lower left")
     panel(ax, "b")
@@ -564,7 +564,7 @@ def figs5() -> None:
     panel(ax, "a")
     p = e["pitch"]
     axes[1].plot(p["strip_m"], p["theta"], color=BLUE, marker="o")
-    axes[1].set(xlabel="strip width at equal area share (m)", ylabel="mean rise (K)", ylim=(0, None))
+    axes[1].set(xlabel="strip width at equal area share (m)", ylabel="mean rise (K)", ylim=(0, 12))
     panel(axes[1], "b")
     for color, marker, u in ((BLUE, "o", "3"), (ORANGE, "s", "6"), (AQUA, "D", "10")):
         m = e["mounting"]
@@ -575,7 +575,7 @@ def figs5() -> None:
             marker=marker,
             label=f"{u} m s$^{{-1}}$",
         )
-    axes[2].set(xlabel="mounting height (m)", ylabel="mean rise (K)", ylim=(0, None))
+    axes[2].set(xlabel="mounting height (m)", ylabel="mean rise (K)", ylim=(0, 16))
     axes[2].legend()
     panel(axes[2], "c")
     save(fig, "figS5_geometry")

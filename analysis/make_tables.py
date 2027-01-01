@@ -131,7 +131,9 @@ def validation_rows() -> list[dict[str, str]]:
 
 def main() -> None:
     rows = validation_rows()
-    tabular("@{}p{0.20\\textwidth}p{0.17\\textwidth}p{0.29\\textwidth}p{0.21\\textwidth}l@{}", ["Comparison", "Reference", "Result", "Criterion", "Outcome"],
+    left = ">{\\raggedright\\arraybackslash}p{%.2f\\textwidth}"
+    columns = "@{}" + "".join(left % width for width in (0.18, 0.16, 0.28, 0.20)) + "l@{}"
+    tabular(columns, ["Comparison", "Reference", "Result", "Criterion", "Outcome"],
             [[escape(r[k]) for k in ("name", "reference", "result", "criterion", "outcome")] for r in rows], "validation")  # fmt: skip
     h = read("hypotheses")
     tabular("@{}lp{0.42\\textwidth}p{0.34\\textwidth}l@{}", ["", "Estimate", "Criterion", "Outcome"],
